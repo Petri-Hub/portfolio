@@ -25,6 +25,10 @@ export const getLanguageDetails = (language: Language): LanguageDetails => {
   return details[language]
 }
 
+export const toOpenGraphLocale = (language: Language): string => {
+  return getLanguageDetails(language).tag.replace('-', '_')
+}
+
 export const getOtherLanguage = (language: Language): Language => {
   const other = languages.find((candidate) => candidate !== language)
 
