@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config'
 import vercel from '@astrojs/vercel'
 import sitemap from '@astrojs/sitemap'
+import { defaultLanguage, getLanguageDetails, languages } from './src/utils/locale.utils'
 import { isSitemapPage, toSitemapItem } from './src/utils/sitemap.utils'
 
 export default defineConfig({
@@ -10,20 +11,19 @@ export default defineConfig({
       filter: isSitemapPage,
       serialize: toSitemapItem,
       i18n: {
-        defaultLocale: 'pt-br',
-        locales: {
-          'pt-br': 'pt-BR',
-          'en-us': 'en-US',
-        },
+        defaultLocale: defaultLanguage,
+        locales: Object.fromEntries(
+          languages.map((language) => [language, getLanguageDetails(language).tag]),
+        ),
       },
     }),
   ],
   redirects: {
-    '/': { status: 302, destination: '/pt-br/' },
+    '/': { status: 302, destination: `/${defaultLanguage}/` },
   },
   i18n: {
-    locales: ['pt-br', 'en-us'],
-    defaultLocale: 'pt-br',
+    locales: languages,
+    defaultLocale: defaultLanguage,
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false,
