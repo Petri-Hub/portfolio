@@ -1,30 +1,14 @@
 import { defineConfig } from 'astro/config'
 import vercel from '@astrojs/vercel'
 import sitemap from '@astrojs/sitemap'
-
-const site = 'https://petri.zip'
+import { isSitemapPage, toSitemapItem } from './src/utils/sitemap.utils'
 
 export default defineConfig({
-  site,
+  site: 'https://petri.zip',
   integrations: [
     sitemap({
-      filter: (page) => {
-        return page !== `${site}/`
-      },
-      serialize: (page) => {
-        if (!page.links) {
-          page.links = []
-        }
-        if (page.links.some((link) => link.lang === 'x-default')) {
-          return page
-        }
-        page.links.push({
-          lang: 'x-default',
-          url: page.url.replace(/\/\w{2}-\w{2}\//gi, '/pt-br/'),
-        })
-
-        return page
-      },
+      filter: isSitemapPage,
+      serialize: toSitemapItem,
       i18n: {
         defaultLocale: 'pt-br',
         locales: {

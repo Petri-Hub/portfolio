@@ -11,6 +11,8 @@ const isLanguage = (value: string | undefined): value is Language => {
 
 export const languages: Language[] = Object.keys(details).filter(isLanguage)
 
+export const defaultLanguage: Language = 'pt-br'
+
 export const toLanguage = (locale: string | undefined): Language => {
   if (!isLanguage(locale)) {
     throw new Error(`Locale "${locale}" is not a supported language`)
@@ -21,4 +23,14 @@ export const toLanguage = (locale: string | undefined): Language => {
 
 export const getLanguageDetails = (language: Language): LanguageDetails => {
   return details[language]
+}
+
+export const getOtherLanguage = (language: Language): Language => {
+  const other = languages.find((candidate) => candidate !== language)
+
+  if (!other) {
+    throw new Error(`No language other than "${language}" is supported`)
+  }
+
+  return other
 }
