@@ -1,11 +1,30 @@
-node_modules
-.next
-out
-.env*.local
-.vercel
-next-env.d.ts
-*.tsbuildinfo
+# Build output.
+dist/
 
+# Generated types.
+.astro/
+
+# Dependencies.
+node_modules/
+
+# Logs.
+pnpm-debug.log*
+
+# Environment variables.
+.env
+.env.production
+
+# Editors and operating systems.
+.DS_Store
+.idea/
+
+# Vercel.
+.vercel
+
+# Lighthouse CI.
+.lighthouseci/
+
+# Terraform.
 .terraform/
 *.tfstate
 *.tfstate.*

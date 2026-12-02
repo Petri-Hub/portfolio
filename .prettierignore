@@ -1,0 +1,15 @@
+# Cache.
+.vercel
+.astro
+
+# Configuration files.
+.vscode
+
+# Distribution.
+dist
+
+# Infrastructure, formatted by terraform fmt.
+infra
+
+# Lockfile written by pnpm.
+pnpm-lock.yaml
