@@ -4,7 +4,13 @@ import { getStrings } from '@/i18n/strings'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
 import type { AlternateLanguageLinks } from '@/types/language.types'
-import { getLanguageDetails, languages, toLanguage } from '@/utils/locale.utils'
+import {
+  defaultLanguage,
+  getLanguageDetails,
+  getOtherLanguage,
+  languages,
+  toLanguage,
+} from '@/utils/locale.utils'
 
 type Props = {
   title: string
@@ -16,7 +22,7 @@ const { title, description, alternates } = Astro.props
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-const otherLanguage = languages.find((candidate) => candidate !== language) ?? language
+const otherLanguage = getOtherLanguage(language)
 
 const isVercelBuild = process.env.VERCEL === '1'
 ---
@@ -44,7 +50,7 @@ const isVercelBuild = process.env.VERCEL === '1'
     <link
       rel="alternate"
       hreflang="x-default"
-      href={new URL(alternates['pt-br'], Astro.site).href}
+      href={new URL(alternates[defaultLanguage], Astro.site).href}
     />
 
     {isVercelBuild && <SpeedInsights />}
