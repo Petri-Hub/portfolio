@@ -1,7 +1,7 @@
 import type { SitemapItem } from '@astrojs/sitemap'
-import { defaultLanguage } from '@/utils/locale.utils'
+import { defaultLanguage, languages } from '@/utils/locale.utils'
 
-const localePrefix = /\/\w{2}-\w{2}\//i
+const localePrefix = new RegExp(`/(${languages.join('|')})/`)
 
 export const isSitemapPage = (page: string): boolean => {
   return new URL(page).pathname !== '/'
