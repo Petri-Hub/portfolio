@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "private": true,
   "description": "Petri's portfolio at petri.zip: a static Astro site in Portuguese and English.",
+  "license": "MIT",
   "homepage": "https://petri.zip",
   "repository": {
     "type": "git",

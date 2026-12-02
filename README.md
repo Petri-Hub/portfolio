@@ -17,8 +17,9 @@
 ## What's inside
 
 ```sh
+├── .claude  # rules agents follow, one concern per file
 ├── .github  # quality gate: format, lint, type check, build and Lighthouse on every pull request
-├── docs     # the rebuild brief, its waves and the research behind them
+├── docs     # the rebuild brief, waves, research and decisions (ADRs)
 ├── infra    # Terraform for the petri.zip DNS records on Cloudflare
 ├── public   # static files served as-is
 └── src      # pages in Portuguese and English, layouts, strings and styles
@@ -40,3 +41,7 @@
 ## Visiting
 
 It's a single page, quicker to see than to describe: [petri.zip](https://petri.zip).
+
+## License
+
+The code is under the [MIT License](LICENSE). The content is not: the text about me, images, my resume and other personal material on the site are © Fernando Petri, all rights reserved.
