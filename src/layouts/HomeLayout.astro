@@ -3,7 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
 import { getStrings } from '@/i18n/strings'
 import type { AlternateLanguageLinks } from '@/types/language.types'
-import { toLanguage } from '@/utils/locale.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
@@ -19,6 +19,32 @@ const links = [
   { name: 'PLOG', href: 'https://blog.petri.zip' },
   { name: 'Email', href: 'mailto:fernando.petri01@gmail.com' },
 ]
+
+const siteUrl = new URL('/', Astro.site).href
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: strings.site.name,
+      inLanguage: getLanguageDetails(language).tag,
+      author: { '@id': `${siteUrl}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}#person`,
+      name: strings.site.name,
+      url: siteUrl,
+      jobTitle: strings.home.title,
+      sameAs: links
+        .filter((link) => new URL(link.href).protocol === 'https:')
+        .map((link) => link.href),
+    },
+  ],
+}
 ---
 
 <BaseLayout
@@ -26,6 +52,7 @@ const links = [
   description={strings.home.description}
   alternates={alternates}
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <h1>{strings.home.heading}</h1>
   {strings.home.paragraphs.map((paragraph) => (
     <p>{paragraph}</p>
