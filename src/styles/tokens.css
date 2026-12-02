@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#ffffff, #0a0a0a);
+  --color-text: light-dark(#171717, #ededed);
+  --color-muted: light-dark(#5c5c5c, #a1a1a1);
+  --color-focus: light-dark(#0059d6, #52a8ff);
+
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --width-column: 40rem;
+}

@@ -1,0 +1,83 @@
+---
+import SpeedInsights from '@vercel/speed-insights/astro'
+import { getStrings } from '@/i18n/strings'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { getLanguageDetails, languages, toLanguage } from '@/utils/locale.utils'
+
+type Props = {
+  title: string
+  description: string
+  alternates: AlternateLanguageLinks
+}
+
+const { title, description, alternates } = Astro.props
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const otherLanguage = languages.find((candidate) => candidate !== language) ?? language
+
+const isVercelBuild = process.env.VERCEL === '1'
+---
+
+<!doctype html>
+<html lang={getLanguageDetails(language).tag}>
+  <head>
+    <title>{`${title} | ${strings.site.name}`}</title>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+
+    <link rel="canonical" href={new URL(alternates[language], Astro.site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {languages.map((alternate) => (
+      <link
+        rel="alternate"
+        hreflang={getLanguageDetails(alternate).tag}
+        href={new URL(alternates[alternate], Astro.site).href}
+      />
+    ))}
+
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(alternates['pt-br'], Astro.site).href}
+    />
+
+    {isVercelBuild && <SpeedInsights />}
+  </head>
+  <body>
+    <header>
+      <a href={alternates[otherLanguage]} hreflang={getLanguageDetails(otherLanguage).tag}>
+        {strings.site.language}
+      </a>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    display: grid;
+    gap: 3rem;
+    align-content: start;
+    width: min(100% - 2rem, var(--width-column));
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+  }
+
+  header {
+    display: flex;
+    justify-content: end;
+    font-size: 0.875rem;
+  }
+
+  header a {
+    color: var(--color-muted);
+  }
+</style>
