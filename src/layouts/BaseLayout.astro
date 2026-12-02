@@ -24,6 +24,7 @@ const { title, description, alternates } = Astro.props
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 const otherLanguage = getOtherLanguage(language)
+const otherLanguageTag = getLanguageDetails(otherLanguage).tag
 
 const isVercelBuild = process.env.VERCEL === '1'
 ---
@@ -59,7 +60,7 @@ const isVercelBuild = process.env.VERCEL === '1'
   </head>
   <body>
     <header>
-      <a href={alternates[otherLanguage]} hreflang={getLanguageDetails(otherLanguage).tag}>
+      <a href={alternates[otherLanguage]} hreflang={otherLanguageTag} lang={otherLanguageTag}>
         {strings.site.language}
       </a>
     </header>
