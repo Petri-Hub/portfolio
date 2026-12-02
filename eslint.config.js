@@ -34,5 +34,14 @@ export default defineConfig(
       ],
     },
   },
+  {
+    name: 'PostHog loader stub, kept verbatim from PostHog',
+    files: ['src/components/PostHog.astro/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-expressions': 'off',
+      'no-var': 'off',
+      'prefer-rest-params': 'off',
+    },
+  },
   prettier,
 )
