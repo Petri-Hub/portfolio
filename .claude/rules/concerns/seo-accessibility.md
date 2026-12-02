@@ -1,0 +1,90 @@
+---
+paths:
+  - 'src/pages/**'
+  - 'src/layouts/**'
+  - 'src/components/**'
+---
+
+# SEO and Accessibility
+
+## Purpose
+
+> The portfolio aims at 100 in every Lighthouse category, performance included, because a site that people can't find, can't read or wait on has failed at its one job (ADR 0005). CI enforces it: `lighthouserc.json` requires a score of 1 in performance, accessibility, best practices and SEO on `/pt-br/`, `/en-us/` and both 404 pages, and a pull request that misses it isn't ready for review. The site is static HTML, so most of the score is decided by the markup that pages, layouts and components produce: the document title, canonical and alternate links, one main heading with an ordered outline beneath it, landmarks, accessible names, and a head that carries nothing it doesn't need. This rule covers that markup and the weight of what loads. It does not cover how `lang` and the alternates are chosen (`i18n.md`) or colors and contrast (`styling.md`).
+
+## Rules
+
+### ✅ Do
+
+| Rule                                     | Directive                                                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Title every page**                     | Pass `BaseLayout` a `title` from the dictionary, which it renders in `<title>` as the page title, a pipe and the site name. The title is what search results and browser tabs show, and a missing one fails the SEO audit.                                                    |
+| **Describe every page**                  | Pass `BaseLayout` a `description`, such as `strings.home.description` or `strings.errors[status].description`; it renders `<meta name="description">`. Search results show it under the title, and a missing one fails the SEO audit.                                         |
+| **Declare one canonical per page**       | Let `BaseLayout` render `<link rel="canonical">` from `alternates[language]`, built as an absolute URL with `new URL(path, Astro.site).href`. The portfolio adds this link, which PLOG lacks, so a page reached through a redirect or a query string still names one address. |
+| **Link every alternate**                 | Let `BaseLayout` render one `hreflang` link per language, using the tag from `getLanguageDetails`, plus `hreflang="x-default"` pointing at `alternates[defaultLanguage]`. `toSitemapItem` adds the same `x-default` to the sitemap, so the head and the sitemap agree.        |
+| **Give each page one h1**                | Render the page's main heading as its only `<h1>`: `strings.home.heading` in `HomeLayout` and `strings.errors[status].heading` in `ErrorLayout`. Search engines and screen readers read the `<h1>` as what the page is about, and a second one splits that signal.            |
+| **Descend one heading level at a time**  | Give sections an `<h2>` and the items inside them an `<h3>`, as `HomeLayout` does with the links section. Screen reader users jump between headings by level, and a skipped level hides where a section begins.                                                               |
+| **Keep content inside the landmarks**    | Put page content in `BaseLayout`'s slot, which it renders inside `<main>` after the `<header>`. Assistive technology offers landmarks as shortcuts, and content outside `<main>` is skipped by them.                                                                          |
+| **Name every control**                   | Give links, buttons and navigation without descriptive visible text an accessible name from the dictionary. Without one, a screen reader announces only the element's role, or a bare URL.                                                                                    |
+| **Mark text in the other language**      | Put `lang` on a link or phrase whose text is not in the page's language, as the header's language link should carry the target `tag` beside its `hreflang`. A screen reader switches voice by `lang`, and reads "Ler em português" with an English voice without it.          |
+| **Use the element that matches the job** | Use `<a href>` to navigate, `<button>` to act and `<ul>` for lists, as `HomeLayout` does for its links. Native elements bring keyboard support and semantics that a styled `<div>` has to fake.                                                                               |
+| **Describe every image**                 | Give every image alternative text that says what it shows, in the page's language, and an empty `alt` only when the image is decoration. Screen readers read the `alt` in place of the image, and search engines index it.                                                    |
+| **Make targets big enough to tap**       | Give every standalone link and button a target of at least 24 by 24 pixels. Lighthouse's `target-size` audit fails smaller targets, and they are hard to hit on a touchscreen.                                                                                                |
+| **Weigh every addition**                 | Run Lighthouse (`pnpm build`, then `pnpm dlx @lhci/cli@0.16.1 autorun`) before adding a font, an image, a script or a third-party embed. Performance has to stay at 100. The site loads three scripts today, Vercel Web Analytics, Speed Insights and PostHog.                |
+
+### 🚫 Don't
+
+| Rule                                 | Directive                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **No labels that hide visible text** | Don't give a link or button an `aria-label` that replaces its visible text; put the longer name in `title` or make the visible text longer. Voice control users say the text they see, and an accessible name that doesn't contain it can't be activated that way. |
+| **No render-blocking additions**     | Don't add a script or stylesheet to `<head>` that blocks rendering, or a third-party request, without Petri's agreement. PostHog goes through the first-party `/relay` proxy (ADR 0004), and Speed Insights renders only in Vercel builds.                         |
+| **No second landmark of a kind**     | Don't write `<main>` or a second `<header>` at page level inside a layout's slot. `BaseLayout` already provides them, and nested landmarks confuse screen readers.                                                                                                 |
+
+## Patterns
+
+### ✅ Correct
+
+```astro
+<BaseLayout
+  title={strings.errors[status].title}
+  description={strings.errors[status].description}
+  alternates={alternates}
+>
+  <h1>{strings.errors[status].heading}</h1>
+  <p>{strings.errors[status].description}</p>
+  <a href={alternates[language]}>{strings.errors[status].back}</a>
+</BaseLayout>
+```
+
+```astro
+<link rel="canonical" href={new URL(alternates[language], Astro.site).href} />
+
+{languages.map((alternate) => (
+  <link
+    rel="alternate"
+    hreflang={getLanguageDetails(alternate).tag}
+    href={new URL(alternates[alternate], Astro.site).href}
+  />
+))}
+
+<link
+  rel="alternate"
+  hreflang="x-default"
+  href={new URL(alternates[defaultLanguage], Astro.site).href}
+/>
+```
+
+### 🚫 Wrong
+
+```astro
+<BaseLayout title="Portfolio" description="" alternates={alternates}>
+  <main>
+    <div class="heading">{strings.home.heading}</div>
+    <h4>{strings.home.links}</h4>
+    <a href={alternates[otherLanguage]} aria-label="English">
+      EN
+    </a>
+  </main>
+</BaseLayout>
+```
+
+> The title is the same on every page and the description is empty, so search results can't tell the pages apart. The real heading is a `<div>`, so the page has no `<h1>`, and the jump to `<h4>` hides where the section starts. The extra `<main>` nests one landmark inside another, the literal text skips the dictionaries, and the `aria-label` replaces the visible "EN", so saying "click EN" does nothing.
