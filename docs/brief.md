@@ -14,17 +14,17 @@ Everything in the repository goes, except what a decision below keeps. The remov
 
 ## Decisions so far
 
-| Area | Decision |
-| --- | --- |
-| Framework | Astro, static output, the same major version as PLOG (Astro 7 at the time of writing). Next.js is dropped. |
-| Hosting | Vercel, through `@astrojs/vercel`, as PLOG does. |
-| Analytics | Vercel Web Analytics (adapter option `webAnalytics`) and Vercel Speed Insights (`@vercel/speed-insights`, rendered only in Vercel builds). |
-| Product analytics | PostHog, set up exactly as in PLOG: inline snippet, `/relay` reverse proxy through `vercel.json` rewrites, typed events helper. It reports to a **new PostHog project** created for the portfolio, not PLOG's. |
-| Package manager | pnpm, pinned the way PLOG pins it. |
+| Area              | Decision                                                                                                                                                                                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework         | Astro, static output, the same major version as PLOG (Astro 7 at the time of writing). Next.js is dropped.                                                                                                                                                                                                             |
+| Hosting           | Vercel, through `@astrojs/vercel`, as PLOG does.                                                                                                                                                                                                                                                                       |
+| Analytics         | Vercel Web Analytics (adapter option `webAnalytics`) and Vercel Speed Insights (`@vercel/speed-insights`, rendered only in Vercel builds).                                                                                                                                                                             |
+| Product analytics | PostHog, set up exactly as in PLOG: inline snippet, `/relay` reverse proxy through `vercel.json` rewrites, typed events helper. It reports to a **new PostHog project** created for the portfolio, not PLOG's.                                                                                                         |
+| Package manager   | pnpm, pinned the way PLOG pins it.                                                                                                                                                                                                                                                                                     |
 | Tooling from PLOG | Prettier and its Astro plugin, the Husky pre-commit hook that formats staged files, `astro check` in the build, the CI quality gate with Lighthouse CI, CODEOWNERS, the author-assignment workflow and the `package.json` metadata. Part of PLOG's source structure carries over; which part is still to be discussed. |
-| Quality bar | Lighthouse 100 in every category, exceptional code, and a clean, modern interface. |
-| Agent context | `AGENTS.md`, `.claude/rules/` and a `docs/` folder (with ADRs in `docs/decisions/`), following PLOG's conventions. |
-| Content sources | The private `atlas` repository and Petri's resume. See `docs/research/content-sources.md` for how to use them without leaking private material. |
+| Quality bar       | Lighthouse 100 in every category, exceptional code, and a clean, modern interface.                                                                                                                                                                                                                                     |
+| Agent context     | `AGENTS.md`, `.claude/rules/` and a `docs/` folder (with ADRs in `docs/decisions/`), following PLOG's conventions.                                                                                                                                                                                                     |
+| Content sources   | The private `atlas` repository and Petri's resume. See `docs/research/content-sources.md` for how to use them without leaking private material.                                                                                                                                                                        |
 
 ## Design: parked
 
@@ -48,12 +48,12 @@ Do not start visual work until Petri gives the new direction.
 
 ## Answered on 2026-12-01
 
-| Question | Answer |
-| --- | --- |
-| Infra | `infra/` (Cloudflare DNS for petri.zip) stays in this repository and survives the clean-out. |
-| Linting | Add ESLint and `.editorconfig` on top of PLOG's Prettier and `astro check`, then back-port them to PLOG later. |
-| Languages | Bilingual from day one, as PLOG: every page and string under `/pt-br` and `/en-us`. |
-| Default branch | Rename `master` to `production`, with PLOG's ruleset, and update Vercel's production branch. |
+| Question       | Answer                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| Infra          | `infra/` (Cloudflare DNS for petri.zip) stays in this repository and survives the clean-out.                   |
+| Linting        | Add ESLint and `.editorconfig` on top of PLOG's Prettier and `astro check`, then back-port them to PLOG later. |
+| Languages      | Bilingual from day one, as PLOG: every page and string under `/pt-br` and `/en-us`.                            |
+| Default branch | Rename `master` to `production`, with PLOG's ruleset, and update Vercel's production branch.                   |
 
 ## Open questions
 

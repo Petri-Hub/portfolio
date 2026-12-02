@@ -6,12 +6,12 @@ The site's facts come from private material. This repository is public, so this 
 
 ## Sources
 
-| Source | Where | Use |
-| --- | --- | --- |
-| atlas | `Petri-Hub/atlas` (private), locally `~/Desktop/Personal/Projects/atlas` | The source of truth for career facts, stories, voice and privacy rules. Its own `CLAUDE.md` gives the reading order and which file wins when they disagree. |
-| Resume | `~/Desktop/Fernando-Petri-Resume.pdf` | A resume tailored to one application. Useful for phrasing and metrics, but not a general resume. A general English resume does not exist yet. |
-| Public repositories | `Petri-Hub/*` | Project pages: READMEs, stacks, links, dates. |
-| PLOG | `blog.petri.zip` | A writing section can link to or list posts. PLOG has no published posts yet. |
+| Source              | Where                                                                    | Use                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| atlas               | `Petri-Hub/atlas` (private), locally `~/Desktop/Personal/Projects/atlas` | The source of truth for career facts, stories, voice and privacy rules. Its own `CLAUDE.md` gives the reading order and which file wins when they disagree. |
+| Resume              | `~/Desktop/Fernando-Petri-Resume.pdf`                                    | A resume tailored to one application. Useful for phrasing and metrics, but not a general resume. A general English resume does not exist yet.               |
+| Public repositories | `Petri-Hub/*`                                                            | Project pages: READMEs, stacks, links, dates.                                                                                                               |
+| PLOG                | `blog.petri.zip`                                                         | A writing section can link to or list posts. PLOG has no published posts yet.                                                                               |
 
 ## Rules for writing copy
 

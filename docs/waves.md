@@ -4,23 +4,30 @@ The rebuild arrives in waves. Petri reviews each one and may reorder, split or d
 
 Every wave ships as one or more pull requests. When a wave starts, list its planned pull requests under its section, then link each one as it opens.
 
-| Wave | Goal | Status |
-| --- | --- | --- |
-| 0 | Research and grounding | Done, pending Petri's review |
-| 1 | Foundation | Not started |
-| 2 | Content | Not started |
-| 3 | Design direction | Not started, waiting on Petri |
-| 4 | Sections | Not started |
-| 5 | Polish and quality | Not started |
-| 6 | Launch | Not started |
+| Wave | Goal                   | Status                        |
+| ---- | ---------------------- | ----------------------------- |
+| 0    | Research and grounding | Done                          |
+| 1    | Foundation             | In progress                   |
+| 2    | Content                | Not started                   |
+| 3    | Design direction       | Not started, waiting on Petri |
+| 4    | Sections               | Not started                   |
+| 5    | Polish and quality     | Not started                   |
+| 6    | Launch                 | Not started                   |
 
 ## 0. Research and grounding
 
-What PLOG gives us, what atlas and the resume hold, how good portfolios are structured, and what Lighthouse 100 costs. Output: `docs/brief.md`, this file and `docs/research/`.
+What PLOG gives us, what atlas and the resume hold, how good portfolios are structured, and what Lighthouse 100 costs. Output: `docs/brief.md`, this file and `docs/research/`, merged in [#2](https://github.com/Petri-Hub/portfolio/pull/2).
 
 ## 1. Foundation
 
-A deployable, empty Astro site with PLOG's engineering setup, replacing the Next.js placeholder in one pull request.
+A deployable, empty Astro site with PLOG's engineering setup, replacing the Next.js placeholder.
+
+Planned pull requests:
+
+1. **Astro foundation:** the scaffold, tooling, CI, Web Analytics, Speed Insights, bilingual routing and a minimal page. [#3](https://github.com/Petri-Hub/portfolio/pull/3)
+2. **PostHog:** the snippet, the `/relay` proxy and typed events, once Petri has created the PostHog project.
+3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/` and the first ADRs.
+4. **Head metadata:** Open Graph and JSON-LD.
 
 - Rename `master` to `production` and point Vercel's production branch at it.
 - Remove the Next.js app and its config. Keep `infra/`.

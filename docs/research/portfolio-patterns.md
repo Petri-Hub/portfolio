@@ -5,19 +5,19 @@
 
 ## Reference sites
 
-| Site | Worth noting |
-| --- | --- |
-| [paco.me](https://paco.me) | Building, Projects, Writing, Now, Connect. One line per item. |
-| [emilkowal.ski](https://emilkowal.ski) | A dated "Today" line, projects and writing as one-liners, no nav. |
-| [leerob.com](https://leerob.com) | Short bio with a purpose, notes indexed by topic. |
-| [rauno.me](https://rauno.me) | Home is a manifesto and bio; everything else on subpages. |
-| [antfu.me](https://antfu.me) | Roles grouped by kind (working at, creator of, maintaining), each linked. |
-| [mitchellh.com](https://mitchellh.com) | Projects and experience as prose, every claim linked to a primary source. |
-| [brandur.org](https://brandur.org) | Writing split by format and cadence, a prominent Now page. |
-| [simonwillison.net](https://simonwillison.net) | Typed feeds and an "Elsewhere" activity stream. |
-| [taniarascia.com](https://www.taniarascia.com) | Career timeline whose entries link to posts; project rows of year, name, line, links. |
-| [brittanychiang.com](https://brittanychiang.com) | Experience timeline with skill tags per role, résumé PDF. |
-| [steipete.me](https://steipete.me) | A plain Markdown version of each page, fitting for agent tooling work. |
+| Site                                             | Worth noting                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [paco.me](https://paco.me)                       | Building, Projects, Writing, Now, Connect. One line per item.                         |
+| [emilkowal.ski](https://emilkowal.ski)           | A dated "Today" line, projects and writing as one-liners, no nav.                     |
+| [leerob.com](https://leerob.com)                 | Short bio with a purpose, notes indexed by topic.                                     |
+| [rauno.me](https://rauno.me)                     | Home is a manifesto and bio; everything else on subpages.                             |
+| [antfu.me](https://antfu.me)                     | Roles grouped by kind (working at, creator of, maintaining), each linked.             |
+| [mitchellh.com](https://mitchellh.com)           | Projects and experience as prose, every claim linked to a primary source.             |
+| [brandur.org](https://brandur.org)               | Writing split by format and cadence, a prominent Now page.                            |
+| [simonwillison.net](https://simonwillison.net)   | Typed feeds and an "Elsewhere" activity stream.                                       |
+| [taniarascia.com](https://www.taniarascia.com)   | Career timeline whose entries link to posts; project rows of year, name, line, links. |
+| [brittanychiang.com](https://brittanychiang.com) | Experience timeline with skill tags per role, résumé PDF.                             |
+| [steipete.me](https://steipete.me)               | A plain Markdown version of each page, fitting for agent tooling work.                |
 
 Patterns across them:
 
@@ -55,14 +55,14 @@ Suggested path: launch as A, grow into B as case studies get written.
 
 Support from MDN browser-compat-data, December 2026:
 
-| Feature | Chrome | Firefox | Safari |
-| --- | --- | --- | --- |
-| `<details name>` (exclusive accordion) | 120 | 130 | 17.2 |
-| `::details-content` | 131 | 143 | 18.4 |
-| Find-in-page opens `<details>` | 97 | 148 | 26.2 |
-| `@starting-style` | 117 | 129 | 17.5 |
-| `interpolate-size` | 129 | no | preview only |
-| Cross-document `@view-transition` | 126 | 162 | 18.2 |
+| Feature                                | Chrome | Firefox | Safari       |
+| -------------------------------------- | ------ | ------- | ------------ |
+| `<details name>` (exclusive accordion) | 120    | 130     | 17.2         |
+| `::details-content`                    | 131    | 143     | 18.4         |
+| Find-in-page opens `<details>`         | 97     | 148     | 26.2         |
+| `@starting-style`                      | 117    | 129     | 17.5         |
+| `interpolate-size`                     | 129    | no      | preview only |
+| Cross-document `@view-transition`      | 126    | 162     | 18.2         |
 
 - Native `<details>` and `<summary>` give keyboard, screen reader state and find-in-page for free.
 - Animate the height with `interpolate-size: allow-keywords` and `::details-content` as an enhancement; other browsers snap open, which is acceptable. No JavaScript polyfill.
