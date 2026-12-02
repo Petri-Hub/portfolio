@@ -25,8 +25,8 @@ A deployable, empty Astro site with PLOG's engineering setup, replacing the Next
 Planned pull requests:
 
 1. **Astro foundation:** the scaffold, tooling, CI, Web Analytics, Speed Insights, bilingual routing and a minimal page. [#3](https://github.com/Petri-Hub/portfolio/pull/3), merged.
-2. **PostHog:** the snippet and the `/relay` proxy; custom events wait until there is something to measure. [#4](https://github.com/Petri-Hub/portfolio/pull/4)
-3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/` and the first ADRs.
+2. **PostHog:** the snippet and the `/relay` proxy; custom events wait until there is something to measure. [#4](https://github.com/Petri-Hub/portfolio/pull/4), merged.
+3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/`, the first ADRs and the MIT license. [#5](https://github.com/Petri-Hub/portfolio/pull/5)
 4. **Head metadata:** Open Graph and JSON-LD.
 
 - Rename `master` to `production` and point Vercel's production branch at it.

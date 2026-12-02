@@ -46,14 +46,15 @@ Do not start visual work until Petri gives the new direction.
 - **Every wave ships as one or more pull requests**, never as direct pushes. A wave too big to review in one pass splits into several, each one reviewable and mergeable on its own.
 - **Domain and DNS.** `infra/` holds the Terraform that points petri.zip at Vercel through Cloudflare. It is live, so it is not deleted blindly (see open questions).
 
-## Answered on 2026-12-01
+## Answered
 
-| Question       | Answer                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| Infra          | `infra/` (Cloudflare DNS for petri.zip) stays in this repository and survives the clean-out.                   |
-| Linting        | Add ESLint and `.editorconfig` on top of PLOG's Prettier and `astro check`, then back-port them to PLOG later. |
-| Languages      | Bilingual from day one, as PLOG: every page and string under `/pt-br` and `/en-us`.                            |
-| Default branch | Rename `master` to `production`, with PLOG's ruleset, and update Vercel's production branch.                   |
+| Question       | Answer                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Infra          | `infra/` (Cloudflare DNS for petri.zip) stays in this repository and survives the clean-out.                           |
+| Linting        | Add ESLint and `.editorconfig` on top of PLOG's Prettier and `astro check`, then back-port them to PLOG later.         |
+| Languages      | Bilingual from day one, as PLOG: every page and string under `/pt-br` and `/en-us`.                                    |
+| Default branch | Rename `master` to `production`, with PLOG's ruleset, and update Vercel's production branch.                           |
+| License        | MIT for the code; the text about Petri, images and the resume stay all rights reserved (ADR 0010). Decided 2026-12-02. |
 
 ## Open questions
 
