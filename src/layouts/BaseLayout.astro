@@ -1,5 +1,6 @@
 ---
 import SpeedInsights from '@vercel/speed-insights/astro'
+import PostHog from '@/components/PostHog.astro'
 import { getStrings } from '@/i18n/strings'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
@@ -53,6 +54,7 @@ const isVercelBuild = process.env.VERCEL === '1'
       href={new URL(alternates[defaultLanguage], Astro.site).href}
     />
 
+    <PostHog />
     {isVercelBuild && <SpeedInsights />}
   </head>
   <body>
