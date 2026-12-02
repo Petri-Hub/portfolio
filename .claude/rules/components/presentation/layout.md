@@ -13,16 +13,16 @@ paths:
 
 ### ✅ Do
 
-| Rule                                  | Directive                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Wrap BaseLayout**                   | Render `BaseLayout` from every other layout with a `title`, a `description` and `alternates`, and write `<html>`, `<head>` and `<body>` only in `BaseLayout`. It is the one place that sets `lang`, the canonical and `hreflang` links, the analytics scripts and the header, so a second document shell would miss them. |
-| **Read the layout's own locale**      | Let each layout compute `language` and `strings` itself with `toLanguage(Astro.currentLocale)` and `getStrings(language)`, and build its `alternates` with `getRelativeLocaleUrl` (`i18n.md`). Pages pass no text, so the text lives in one place per layout.                                                             |
-| **Type the props**                    | Declare `type Props` for whatever the page passes, as `ErrorLayout` does with `status: 404`, and destructure it from `Astro.props`. Astro types `Astro.props` from `Props`, so a page that passes the wrong data fails `astro check`. A layout that takes nothing, as `HomeLayout` does, declares no `Props`.             |
-| **Arrange, then delegate**            | Write the page's structure in the layout, its sections and headings, and move a piece that repeats or grows into a component. The layout stays readable as an outline.                                                                                                                                                    |
-| **Load global styles in BaseLayout**  | Import `@/styles/tokens.css` and then `@/styles/base.css` in `BaseLayout`'s frontmatter and nowhere else. One import point keeps every page on the same global CSS (ADR 0009).                                                                                                                                            |
-| **Load scripts in BaseLayout's head** | Render analytics components and scripts only in `BaseLayout`'s `<head>`: `PostHog` always, and `SpeedInsights` only when `process.env.VERCEL === '1'`, because only Vercel serves its script (ADR 0003).                                                                                                                  |
-| **Use the slot for page content**     | Render `<slot />` where the page's own content goes, as `BaseLayout` does inside `<main>`. The layout that wraps it passes its content without knowing where it ends up.                                                                                                                                                  |
-| **Import the sibling with `./`**      | Import `BaseLayout` into another layout as `./BaseLayout.astro`, and everything outside the folder through `@/` (ADR 0008).                                                                                                                                                                                               |
+| Rule                                  | Directive                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wrap BaseLayout**                   | Render `BaseLayout` from every other layout with a `title`, a `description` and, for a page that exists in both languages, `alternates`, and write `<html>`, `<head>` and `<body>` only in `BaseLayout`. It is the one place that sets `lang`, the canonical and `hreflang` links, the analytics scripts and the header, so a second document shell would miss them. |
+| **Read the layout's own locale**      | Let each layout compute `language` and `strings` itself with `toLanguage(Astro.currentLocale)` and `getStrings(language)`, and build its `alternates` with `getRelativeLocaleUrl` (`i18n.md`). An error layout passes none, because a 404 has no translation to point at. Pages pass no text, so the text lives in one place per layout.                             |
+| **Type the props**                    | Declare `type Props` for whatever the page passes, as `ErrorLayout` does with `status: 404`, and destructure it from `Astro.props`. Astro types `Astro.props` from `Props`, so a page that passes the wrong data fails `astro check`. A layout that takes nothing, as `HomeLayout` does, declares no `Props`.                                                        |
+| **Arrange, then delegate**            | Write the page's structure in the layout, its sections and headings, and move a piece that repeats or grows into a component. The layout stays readable as an outline.                                                                                                                                                                                               |
+| **Load global styles in BaseLayout**  | Import `@/styles/tokens.css` and then `@/styles/base.css` in `BaseLayout`'s frontmatter and nowhere else. One import point keeps every page on the same global CSS (ADR 0009).                                                                                                                                                                                       |
+| **Load scripts in BaseLayout's head** | Render analytics components and scripts only in `BaseLayout`'s `<head>`: `PostHog` always, and `SpeedInsights` only when `process.env.VERCEL === '1'`, because only Vercel serves its script (ADR 0003).                                                                                                                                                             |
+| **Use the slot for page content**     | Render `<slot />` where the page's own content goes, as `BaseLayout` does inside `<main>`. The layout that wraps it passes its content without knowing where it ends up.                                                                                                                                                                                             |
+| **Import the sibling with `./`**      | Import `BaseLayout` into another layout as `./BaseLayout.astro`, and everything outside the folder through `@/` (ADR 0008).                                                                                                                                                                                                                                          |
 
 ### 🚫 Don't
 
@@ -42,7 +42,6 @@ paths:
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 type Props = {
@@ -53,21 +52,12 @@ const { status } = Astro.props
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br'),
-  'en-us': getRelativeLocaleUrl('en-us'),
-}
 ---
 
-<BaseLayout
-  title={strings.errors[status].title}
-  description={strings.errors[status].description}
-  alternates={alternates}
->
+<BaseLayout title={strings.errors[status].title} description={strings.errors[status].description}>
   <h1>{strings.errors[status].heading}</h1>
   <p>{strings.errors[status].description}</p>
-  <a href={alternates[language]}>{strings.errors[status].back}</a>
+  <a href={getRelativeLocaleUrl(language)}>{strings.errors[status].back}</a>
 </BaseLayout>
 ```
 
