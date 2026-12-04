@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
+import StructuredData from '@/components/StructuredData.astro'
 import { getStrings } from '@/i18n/strings'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
@@ -52,7 +53,7 @@ const structuredData = {
   description={strings.home.description}
   alternates={alternates}
 >
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <StructuredData slot="head" data={structuredData} />
   <h1>{strings.home.heading}</h1>
   {strings.home.paragraphs.map((paragraph) => (
     <p>{paragraph}</p>

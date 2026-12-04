@@ -7,7 +7,7 @@ paths:
 
 ## Purpose
 
-> Astro components are the only building block the portfolio has: there is no UI framework. Each is one `.astro` file holding its markup, its scoped styles and, when it needs one, a script with its behavior. It renders to static HTML at build time and ships JavaScript only when it has a `<script>`. Today `src/components/` holds one component, `PostHog.astro`, the analytics loader. Good components take everything they show as props, so they render the same in both locales and in any layout, and keep their behavior in plain TypeScript that changes elements already on the page. This rule covers how a component is written and how its script behaves. It does not cover names (`nomenclature.md`), translated text (`i18n.md`), accessibility (`seo-accessibility.md`) or styles (`styling.md`).
+> Astro components are the only building block the portfolio has: there is no UI framework. Each is one `.astro` file holding its markup, its scoped styles and, when it needs one, a script with its behavior. It renders to static HTML at build time and ships JavaScript only when it has a `<script>`. Today `src/components/` holds `PostHog.astro`, the analytics loader, and `StructuredData.astro`, which renders a page's JSON-LD. Good components take everything they show as props, so they render the same in both locales and in any layout, and keep their behavior in plain TypeScript that changes elements already on the page. This rule covers how a component is written and how its script behaves. It does not cover names (`nomenclature.md`), translated text (`i18n.md`), accessibility (`seo-accessibility.md`) or styles (`styling.md`).
 
 ## Rules
 
