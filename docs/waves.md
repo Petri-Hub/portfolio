@@ -62,7 +62,11 @@ Build the page section by section on the agreed design, using native disclosure 
 
 ## 5. Polish and quality
 
-Lighthouse 100 on every category with analytics on, accessibility review (keyboard, screen reader, contrast in both themes, reduced motion), OG images, `llms.txt` or Markdown versions if wanted, typed PostHog events for the interactions that matter (résumé download, email copy, outbound links).
+- Lighthouse 100 on every category with analytics on.
+- Accessibility review: keyboard, screen reader, contrast in both themes, reduced motion.
+- **Link preview image.** Wave 1 ships text-only link cards ([#6](https://github.com/Petri-Hub/portfolio/pull/6)). Add `og:image` (1200×630 PNG, per language if the text on it differs), `og:image:alt`, `og:image:width` and `og:image:height`, switch `twitter:card` to `summary_large_image`, and add `theme-color`, which Discord uses for the embed's side stripe. Check the deployed cards with [opengraph.xyz](https://www.opengraph.xyz), the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) and a paste in Discord and WhatsApp.
+- `llms.txt` or Markdown versions, if wanted.
+- Typed PostHog events for the interactions that matter: résumé download, email copy, outbound links.
 
 ## 6. Launch
 
