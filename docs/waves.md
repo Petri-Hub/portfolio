@@ -7,7 +7,7 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | Wave | Goal                   | Status                        |
 | ---- | ---------------------- | ----------------------------- |
 | 0    | Research and grounding | Done                          |
-| 1    | Foundation             | In progress                   |
+| 1    | Foundation             | Done                          |
 | 2    | Content                | Not started                   |
 | 3    | Design direction       | Not started, waiting on Petri |
 | 4    | Sections               | Not started                   |
@@ -26,8 +26,8 @@ Planned pull requests:
 
 1. **Astro foundation:** the scaffold, tooling, CI, Web Analytics, Speed Insights, bilingual routing and a minimal page. [#3](https://github.com/Petri-Hub/portfolio/pull/3), merged.
 2. **PostHog:** the snippet and the `/relay` proxy; custom events wait until there is something to measure. [#4](https://github.com/Petri-Hub/portfolio/pull/4), merged.
-3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/`, the first ADRs and the MIT license. [#5](https://github.com/Petri-Hub/portfolio/pull/5)
-4. **Head metadata:** Open Graph, JSON-LD, no canonical on 404 pages and the default language read from one place. [#6](https://github.com/Petri-Hub/portfolio/pull/6)
+3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/`, the first ADRs and the MIT license. [#5](https://github.com/Petri-Hub/portfolio/pull/5), merged.
+4. **Head metadata:** Open Graph, JSON-LD, no canonical on 404 pages and the default language read from one place. [#6](https://github.com/Petri-Hub/portfolio/pull/6), merged.
 
 - Rename `master` to `production` and point Vercel's production branch at it.
 - Remove the Next.js app and its config. Keep `infra/`.
