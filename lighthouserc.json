@@ -5,6 +5,8 @@
       "url": [
         "http://localhost/pt-br/",
         "http://localhost/en-us/",
+        "http://localhost/pt-br/desktop/",
+        "http://localhost/en-us/desktop/",
         "http://localhost/pt-br/404/",
         "http://localhost/en-us/404/"
       ]

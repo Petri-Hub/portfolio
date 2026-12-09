@@ -1,0 +1,61 @@
+---
+import { iconElements } from '@/data/icon.data'
+import type { IconId } from '@/types/desktop.types'
+
+type Props = {
+  name: IconId
+  size?: number
+}
+
+const { name, size = 18 } = Astro.props
+const elements = iconElements[name]
+---
+
+<svg
+  class="icon"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {elements.map((element) => {
+    if (element.tag === 'path') {
+      return <path d={element.d} />
+    }
+
+    if (element.tag === 'rect') {
+      return (
+        <rect
+          x={element.x}
+          y={element.y}
+          width={element.width}
+          height={element.height}
+          rx={element.rx}
+          ry={element.ry}
+        />
+      )
+    }
+
+    if (element.tag === 'circle') {
+      return <circle cx={element.cx} cy={element.cy} r={element.r} />
+    }
+
+    if (element.tag === 'line') {
+      return <line x1={element.x1} y1={element.y1} x2={element.x2} y2={element.y2} />
+    }
+
+    return <ellipse cx={element.cx} cy={element.cy} rx={element.rx} ry={element.ry} />
+  })}
+</svg>
+
+<style>
+  .icon {
+    display: block;
+    flex: none;
+    stroke-width: var(--icon-stroke);
+  }
+</style>

@@ -38,6 +38,24 @@
   </tr>
 </table>
 
+## Roadmap
+
+### Done
+
+- ✅ Astro 7 foundation deployed on Vercel, with strict TypeScript and bilingual routing
+- ✅ Automated quality gate holding Lighthouse at 100, plus analytics behind a first-party proxy
+- ✅ SEO basics: canonical links, alternate language tags, structured data and sitemap
+- ✅ Bloom desktop shell with self-hosted fonts, light and dark themes, smooth window transitions and a live topography wallpaper
+- ✅ Bare desktop view, desktop 404 dialog and standalone 500 error page
+
+### Open
+
+- ⬜ Portfolio windows: README, printable resume, experience timeline, stack, contact, about and trash
+- ⬜ Live data from the homelab, coding time tracker, GitHub and blog
+- ⬜ GitHub achievements displayed on the website
+- ⬜ Interactive apps: Activity Monitor, Projects browser, Blog reader, command palette and terminal
+- ⬜ Full Portuguese translation and social link preview images
+
 ## Visiting
 
 It's a single page, quicker to see than to describe: [petri.zip](https://petri.zip).

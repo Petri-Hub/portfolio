@@ -1,0 +1,170 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import { desktopApps, mobilePrimaryApps, mobileSecondaryApps } from '@/data/desktop.data'
+import type { AppId } from '@/types/desktop.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'desktop' | 'apps'>
+}
+
+const { language, strings } = Astro.props
+
+const getAppUrl = (appId: AppId): string => {
+  const app = desktopApps[appId]
+  const baseUrl = app.slug
+    ? getRelativeLocaleUrl(language, app.slug)
+    : getRelativeLocaleUrl(language)
+
+  return app.aliasOf ? `${baseUrl}#${app.aliasOf.tab}` : baseUrl
+}
+---
+
+<section class="mobile-home" aria-label={strings.desktop.desktopLabel}>
+  <div class="app-row">
+    {mobilePrimaryApps.map((appId) => {
+      const app = desktopApps[appId]
+      const copy = strings.apps[appId]
+
+      return (
+        <a class="app-tile" href={getAppUrl(appId)}>
+          <span class="tile">
+            <Icon name={app.icon} size={24} />
+          </span>
+          <span class="label">{copy.label}</span>
+        </a>
+      )
+    })}
+  </div>
+
+  <div class="widgets">
+    <a class="widget" href={getAppUrl('lab')}>
+      <span class="widget-label">{strings.apps.lab.label}</span>
+      <strong class="widget-title">{strings.desktop.menuItems.homelabStatus}</strong>
+      <small class="widget-note">{strings.desktop.mobile.homelabWidgetSubtitle}</small>
+    </a>
+
+    <a class="widget" href={`${getRelativeLocaleUrl(language, 'activity')}#commits`}>
+      <span class="widget-label">{strings.desktop.mobile.latestChangeLabel}</span>
+      <strong class="widget-title">{strings.apps.activity.title}</strong>
+      <small class="widget-note">{strings.apps.activity.blurb}</small>
+    </a>
+  </div>
+
+  <h2 class="more-heading">{strings.desktop.mobile.moreHeading}</h2>
+
+  <div class="app-row">
+    {mobileSecondaryApps.map((appId) => {
+      const app = desktopApps[appId]
+      const copy = strings.apps[appId]
+
+      return (
+        <a class="app-tile" href={getAppUrl(appId)}>
+          <span class="tile">
+            <Icon name={app.icon} size={24} />
+          </span>
+          <span class="label">{copy.label}</span>
+        </a>
+      )
+    })}
+  </div>
+</section>
+
+<style>
+  .mobile-home {
+    display: none;
+    position: fixed;
+    z-index: 5;
+    inset: calc(var(--bar-height) + var(--bar-gap) * 2 + env(safe-area-inset-top, 0px)) 0 0;
+    padding: 1rem 0.75rem 1.5rem;
+    overflow: auto;
+  }
+
+  .app-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 0.25rem;
+  }
+
+  .app-tile {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.25rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .tile {
+    width: 3.375rem;
+    height: 3.375rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-chrome);
+    background: var(--color-tile);
+    color: var(--color-text);
+  }
+
+  .label {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-icon-label-bg);
+    color: var(--color-icon-label-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .widgets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-block: 1rem 0.5rem;
+  }
+
+  .widget {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-chrome);
+    background: var(--color-glass-raised);
+    text-decoration: none;
+  }
+
+  .widget-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .widget-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .widget-note {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    line-height: 1.4;
+  }
+
+  .more-heading {
+    margin: 1rem 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  @media (width <= 47.5rem) {
+    .mobile-home {
+      display: block;
+    }
+  }
+</style>

@@ -1,7 +1,9 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import BaseLayout from './BaseLayout.astro'
+import DesktopLayout from './DesktopLayout.astro'
 import StructuredData from '@/components/StructuredData.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { profile, profileLinks } from '@/data/profile.data'
 import { getStrings } from '@/i18n/strings'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
@@ -15,10 +17,8 @@ const alternates: AlternateLanguageLinks = {
 }
 
 const links = [
-  { name: 'GitHub', href: 'https://github.com/Petri-Hub' },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/fernando-petri' },
-  { name: 'PLOG', href: 'https://blog.petri.zip' },
-  { name: 'Email', href: 'mailto:fernando.petri01@gmail.com' },
+  ...profileLinks.map((link) => ({ name: link.name, href: link.href })),
+  { name: 'Email', href: `mailto:${profile.email}` },
 ]
 
 const siteUrl = new URL('/', Astro.site).href
@@ -40,43 +40,64 @@ const structuredData = {
       name: strings.site.name,
       url: siteUrl,
       jobTitle: strings.home.title,
-      sameAs: links
-        .filter((link) => new URL(link.href).protocol === 'https:')
-        .map((link) => link.href),
+      sameAs: profileLinks.map((link) => link.href),
     },
   ],
 }
+
+const readmeApp = desktopApps.readme
 ---
 
-<BaseLayout
+<DesktopLayout
   title={strings.home.title}
   description={strings.home.description}
   alternates={alternates}
+  activeApp="readme"
+  window={{
+    title: strings.apps.readme.title,
+    icon: readmeApp.icon,
+    width: readmeApp.size[0],
+    height: readmeApp.size[1],
+  }}
 >
   <StructuredData slot="head" data={structuredData} />
-  <h1>{strings.home.heading}</h1>
-  {strings.home.paragraphs.map((paragraph) => (
-    <p>{paragraph}</p>
-  ))}
-  <h2>{strings.home.links}</h2>
-  <ul>
-    {links.map((link) => (
-      <li>
-        <a href={link.href}>{link.name}</a>
-      </li>
+
+  <article class="intro">
+    <h1>{strings.home.heading}</h1>
+    {strings.home.paragraphs.map((paragraph) => (
+      <p>{paragraph}</p>
     ))}
-  </ul>
-</BaseLayout>
+    <h2>{strings.home.links}</h2>
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href}>{link.name}</a>
+        </li>
+      ))}
+    </ul>
+  </article>
+</DesktopLayout>
 
 <style>
+  .intro {
+    max-width: 45rem;
+    margin-inline: auto;
+    padding: 2rem;
+  }
+
   h1 {
-    margin-block: 0 1.5rem;
+    margin-block: 0 1.25rem;
     font-size: 2rem;
   }
 
-  h2 {
-    margin-block: 2.5rem 0.75rem;
+  p {
+    margin-block: 0 1rem;
     color: var(--color-muted);
+  }
+
+  h2 {
+    margin-block: 2rem 0.75rem;
+    color: var(--color-faint);
     font-size: 0.875rem;
     font-weight: 500;
   }
@@ -88,5 +109,12 @@ const structuredData = {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--color-accent-ink);
   }
 </style>

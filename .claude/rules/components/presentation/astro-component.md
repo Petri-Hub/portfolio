@@ -42,7 +42,7 @@ paths:
 | `<style>`           | In the browser, scoped to the component | Its styles (`styling.md`)       |
 | `<script>`          | In the browser, once per page load      | Its behavior                    |
 
-The site has no client-side router, so every navigation is a full page load and a script runs once per page. If a router such as `<ClientRouter />` is ever added, it needs an ADR, and scripts then listen on `astro:page-load`.
+The site uses `<ClientRouter />` (ADR 0011), so component scripts bind on `astro:page-load`, clean up document-level listeners on `astro:before-swap` and guard persisted elements against duplicate initialization.
 
 ## Patterns
 

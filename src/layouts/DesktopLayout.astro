@@ -1,0 +1,124 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import BaseLayout from './BaseLayout.astro'
+import DesktopWindow from '@/components/desktop/DesktopWindow.astro'
+import IconRail from '@/components/desktop/IconRail.astro'
+import MenuBar from '@/components/desktop/MenuBar.astro'
+import MobileHome from '@/components/desktop/MobileHome.astro'
+import ToastRegion from '@/components/desktop/ToastRegion.astro'
+import TopographyWallpaper from '@/components/desktop/TopographyWallpaper.astro'
+import { leftRailApps, rightRailApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import type { AppId, IconId } from '@/types/desktop.types'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { getOtherLanguage, toLanguage } from '@/utils/locale.utils'
+
+type WindowConfig = {
+  title: string
+  icon: IconId
+  width: number
+  height: number
+}
+
+type Props = {
+  title: string
+  description: string
+  alternates?: AlternateLanguageLinks
+  activeApp?: AppId
+  window?: WindowConfig
+}
+
+const { title, description, alternates, activeApp, window: windowConfig } = Astro.props
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const otherLanguage = getOtherLanguage(language)
+const otherLanguageUrl = alternates?.[otherLanguage] ?? getRelativeLocaleUrl(otherLanguage)
+const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
+---
+
+<BaseLayout title={title} description={description} alternates={alternates}>
+  <slot name="head" slot="head" />
+
+  <TopographyWallpaper />
+
+  <MenuBar
+    language={language}
+    activeApp={activeApp}
+    otherLanguageUrl={otherLanguageUrl}
+    strings={strings}
+  />
+
+  <IconRail
+    side="left"
+    apps={leftRailApps}
+    activeApp={activeApp}
+    language={language}
+    label={strings.desktop.menus.work}
+    appStrings={strings.apps}
+  />
+
+  <IconRail
+    side="right"
+    apps={rightRailApps}
+    activeApp={activeApp}
+    language={language}
+    label={strings.desktop.menus.lab}
+    appStrings={strings.apps}
+  />
+
+  <main class="stage">
+    {windowConfig ? (
+      <DesktopWindow
+        title={windowConfig.title}
+        icon={windowConfig.icon}
+        closeHref={desktopUrl}
+        closeLabel={strings.desktop.closeWindow}
+        backLabel={strings.desktop.backToHome}
+        width={windowConfig.width}
+        height={windowConfig.height}
+      >
+        <slot />
+      </DesktopWindow>
+    ) : (
+      <>
+        <h1 class="visually-hidden">{strings.desktop.desktopLabel}</h1>
+        <MobileHome language={language} strings={strings} />
+        <slot />
+      </>
+    )}
+  </main>
+
+  <ToastRegion dismissLabel={strings.desktop.dismissToast} />
+</BaseLayout>
+
+<style>
+  .stage {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--bar-height) + var(--bar-gap) * 2 + 0.5rem + env(safe-area-inset-top, 0px))
+      calc(var(--rail-width) + 1.75rem) max(1rem, env(safe-area-inset-bottom, 0px))
+      calc(var(--rail-width) + 1.75rem);
+    pointer-events: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (width <= 47.5rem) {
+    .stage {
+      padding: calc(var(--bar-height) + var(--bar-gap) * 2 + env(safe-area-inset-top, 0px)) 0.5rem
+        max(0.5rem, env(safe-area-inset-bottom, 0px));
+    }
+  }
+</style>
