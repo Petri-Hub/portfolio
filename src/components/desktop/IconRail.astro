@@ -1,0 +1,138 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import { desktopApps } from '@/data/desktop.data'
+import type { AppId } from '@/types/desktop.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  side: 'left' | 'right'
+  apps: readonly AppId[]
+  activeApp?: AppId
+  language: Language
+  label: string
+  appStrings: Strings['apps']
+}
+
+const { side, apps, activeApp, language, label, appStrings } = Astro.props
+
+const getAppUrl = (appId: AppId): string => {
+  const app = desktopApps[appId]
+  const baseUrl = app.slug
+    ? getRelativeLocaleUrl(language, app.slug)
+    : getRelativeLocaleUrl(language)
+
+  return app.aliasOf ? `${baseUrl}#${app.aliasOf.tab}` : baseUrl
+}
+
+const isAppActive = (appId: AppId): boolean => {
+  if (!activeApp) {
+    return false
+  }
+
+  const app = desktopApps[appId]
+  return activeApp === appId || (app.aliasOf !== undefined && activeApp === app.aliasOf.app)
+}
+---
+
+<nav class="icon-rail" data-side={side} aria-label={label} transition:animate="none">
+  {apps.map((appId) => {
+    const app = desktopApps[appId]
+    const copy = appStrings[appId]
+    const isActive = isAppActive(appId)
+
+    return (
+      <a
+        class="desktop-icon"
+        href={getAppUrl(appId)}
+        data-app={appId}
+        aria-current={isActive ? 'page' : undefined}
+        title={copy.blurb}
+      >
+        <span class="tile">
+          <Icon name={app.icon} size={26} />
+        </span>
+        <span class="label">{copy.label}</span>
+      </a>
+    )
+  })}
+</nav>
+
+<style>
+  .icon-rail {
+    position: fixed;
+    z-index: 5;
+    top: calc(var(--bar-height) + var(--bar-gap) * 2 + 0.5rem + env(safe-area-inset-top, 0px));
+    width: var(--rail-width);
+    display: grid;
+    gap: 0.375rem;
+    user-select: none;
+  }
+
+  .icon-rail[data-side='left'] {
+    left: max(0.625rem, env(safe-area-inset-left, 0px));
+  }
+
+  .icon-rail[data-side='right'] {
+    right: max(0.625rem, env(safe-area-inset-right, 0px));
+  }
+
+  .desktop-icon {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: var(--radius-chrome);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .desktop-icon[data-app='trash'] {
+    position: fixed;
+    right: max(0.625rem, env(safe-area-inset-right, 0px));
+    bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
+    width: var(--rail-width);
+  }
+
+  .tile {
+    width: 3.375rem;
+    height: 3.375rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-chrome);
+    background: var(--color-tile);
+    color: var(--color-text);
+    transition:
+      transform 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .desktop-icon:hover .tile,
+  .desktop-icon:focus-visible .tile {
+    transform: translateY(-2px) scale(1.04);
+    background: var(--color-tile-hover);
+  }
+
+  .label {
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-icon-label-bg);
+    color: var(--color-icon-label-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .desktop-icon[aria-current='page'] .label {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  @media (width <= 47.5rem) {
+    .icon-rail {
+      display: none;
+    }
+  }
+</style>

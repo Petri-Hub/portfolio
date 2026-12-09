@@ -1,5 +1,6 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
+import { Font } from 'astro:assets'
+import { ClientRouter } from 'astro:transitions'
 import SpeedInsights from '@vercel/speed-insights/astro'
 import PostHog from '@/components/PostHog.astro'
 import { getStrings } from '@/i18n/strings'
@@ -26,8 +27,6 @@ const { title, description, alternates } = Astro.props
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 const otherLanguage = getOtherLanguage(language)
-const otherLanguageTag = getLanguageDetails(otherLanguage).tag
-const otherLanguageUrl = alternates?.[otherLanguage] ?? getRelativeLocaleUrl(otherLanguage)
 const pageTitle = `${title} | ${strings.site.name}`
 const canonicalUrl = alternates && new URL(alternates[language], Astro.site).href
 
@@ -40,7 +39,7 @@ const isVercelBuild = process.env.VERCEL === '1'
     <title>{pageTitle}</title>
 
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -72,39 +71,33 @@ const isVercelBuild = process.env.VERCEL === '1'
       </>
     )}
 
+    <Font cssVariable="--font-display" preload={[{ weight: 700 }]} />
+    <Font cssVariable="--font-text" preload={[{ weight: 400 }, { weight: 600 }]} />
+    <Font cssVariable="--font-mono" preload={[{ weight: 500 }]} />
+
+    <script is:inline>
+      function applySavedTheme() {
+        try {
+          const saved = localStorage.getItem('theme')
+
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved
+          }
+        } catch {
+          // Storage may be unavailable in restricted browser contexts.
+        }
+      }
+
+      applySavedTheme()
+      document.addEventListener('astro:after-swap', applySavedTheme)
+    </script>
+
+    <ClientRouter />
     <slot name="head" />
     <PostHog />
     {isVercelBuild && <SpeedInsights />}
   </head>
   <body>
-    <header>
-      <a href={otherLanguageUrl} hreflang={otherLanguageTag} lang={otherLanguageTag}>
-        {strings.site.language}
-      </a>
-    </header>
-    <main>
-      <slot />
-    </main>
+    <slot />
   </body>
 </html>
-
-<style>
-  body {
-    display: grid;
-    gap: 3rem;
-    align-content: start;
-    width: min(100% - 2rem, var(--width-column));
-    margin-inline: auto;
-    padding-block: 2rem 4rem;
-  }
-
-  header {
-    display: flex;
-    justify-content: end;
-    font-size: 0.875rem;
-  }
-
-  header a {
-    color: var(--color-muted);
-  }
-</style>

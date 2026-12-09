@@ -1,0 +1,160 @@
+---
+import Icon from '@/components/shared/Icon.astro'
+
+type Props = {
+  dismissLabel: string
+}
+
+const { dismissLabel } = Astro.props
+---
+
+<div
+  class="toast-region"
+  role="status"
+  aria-live="polite"
+  data-toast-region
+  transition:persist="toast-region"
+>
+  <template data-toast-template>
+    <div class="toast">
+      <div class="toast-copy">
+        <strong class="toast-title" data-toast-title></strong>
+        <span class="toast-body" data-toast-body hidden></span>
+      </div>
+      <button class="toast-close" type="button" aria-label={dismissLabel} data-toast-dismiss>
+        <Icon name="x" size={14} />
+      </button>
+    </div>
+  </template>
+</div>
+
+<script>
+  type ToastPayload = {
+    title: string
+    body?: string
+    durationMs?: number
+  }
+
+  const DEFAULT_TOAST_DURATION_MS = 4200
+
+  const isToastPayload = (value: unknown): value is ToastPayload => {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'title' in value &&
+      typeof value.title === 'string'
+    )
+  }
+
+  const bindToastRegion = (): void => {
+    const region = document.querySelector<HTMLElement>('[data-toast-region]')
+
+    if (!region || region.dataset.initialized === 'true') {
+      return
+    }
+
+    const template = region.querySelector<HTMLTemplateElement>('[data-toast-template]')
+
+    if (!template) {
+      return
+    }
+
+    region.dataset.initialized = 'true'
+
+    document.addEventListener('petri:toast', (event) => {
+      if (!(event instanceof CustomEvent) || !isToastPayload(event.detail)) {
+        return
+      }
+
+      const fragment = template.content.cloneNode(true)
+
+      if (!(fragment instanceof DocumentFragment)) {
+        return
+      }
+
+      const toastElement = fragment.querySelector<HTMLElement>('.toast')
+      const titleElement = fragment.querySelector<HTMLElement>('[data-toast-title]')
+      const bodyElement = fragment.querySelector<HTMLElement>('[data-toast-body]')
+      const dismissButton = fragment.querySelector<HTMLButtonElement>('[data-toast-dismiss]')
+
+      if (!toastElement || !titleElement || !bodyElement || !dismissButton) {
+        return
+      }
+
+      titleElement.textContent = event.detail.title
+
+      if (event.detail.body) {
+        bodyElement.textContent = event.detail.body
+        bodyElement.hidden = false
+      }
+
+      const removeToast = (): void => {
+        toastElement.remove()
+      }
+
+      dismissButton.addEventListener('click', removeToast)
+      region.append(toastElement)
+
+      window.setTimeout(removeToast, event.detail.durationMs ?? DEFAULT_TOAST_DURATION_MS)
+    })
+  }
+
+  document.addEventListener('astro:page-load', bindToastRegion)
+</script>
+
+<style>
+  .toast-region {
+    position: fixed;
+    z-index: 980;
+    left: 50%;
+    bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: grid;
+    gap: 0.5rem;
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .toast-copy {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .toast-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .toast-body {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .toast-close {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: var(--radius-pill);
+    color: var(--color-muted);
+  }
+
+  .toast-close:hover {
+    background: var(--color-well);
+    color: var(--color-text);
+  }
+</style>

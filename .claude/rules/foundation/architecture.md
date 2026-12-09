@@ -30,24 +30,24 @@
 
 ### Folder map
 
-| Folder                | Holds                                                                                            | File kind                   | May import                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------- | -------------------------------------------- |
-| `src/pages/<locale>/` | Routes, one set per locale with identical paths: `index.astro`, `404.astro`                      | `.astro` pages              | layouts                                      |
-| `src/pages/` (root)   | Locale-independent routes only: `404.astro`. The `/` route is a redirect in `astro.config.ts`    | `.astro` pages              | layouts                                      |
-| `src/layouts/`        | Page shells: `BaseLayout` owns the document, `HomeLayout` and `ErrorLayout` wrap it              | `*Layout.astro`             | components, data, i18n, styles, utils, types |
-| `src/components/`     | UI pieces: `PostHog.astro`, the analytics loader, and `StructuredData.astro`, the JSON-LD script | `PascalCase.astro`          | components, data, utils, types               |
-| `src/data/`           | Static, typed, language-independent portfolio records (ADR 0014)                                 | `<domain>.data.ts`          | data, types                                  |
-| `src/i18n/`           | Interface text, one dictionary per locale, and `getStrings` to look one up                       | `<locale>.ts`, `strings.ts` | types, sibling i18n                          |
-| `src/types/`          | Types shared by more than one file                                                               | `<domain>.types.ts`         | types                                        |
-| `src/utils/`          | Small pure helpers                                                                               | `<domain>.utils.ts`         | utils, types                                 |
-| `src/styles/`         | The only global CSS: tokens and base styles                                                      | `tokens.css`, `base.css`    | none                                         |
-| `public/`             | Files served as they are: `robots.txt` and `favicon.svg`                                         | any                         | none                                         |
-| `infra/`              | Terraform that points petri.zip at Vercel through Cloudflare DNS; not part of the site           | `.tf`                       | none                                         |
-| `docs/`               | The brief, the waves plan, research notes and ADRs in `docs/decisions/`                          | `.md`                       | none                                         |
+| Folder                | Holds                                                                                                                      | File kind                   | May import                                   |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------- |
+| `src/pages/<locale>/` | Routes, one set per locale with identical paths: `index.astro`, `desktop.astro`, `404.astro`                               | `.astro` pages              | layouts                                      |
+| `src/pages/` (root)   | Locale-independent routes only: `404.astro`, `500.astro`. The `/` route is a redirect in `astro.config.ts`                 | `.astro` pages              | layouts                                      |
+| `src/layouts/`        | Page shells: `BaseLayout` owns the document, `DesktopLayout` renders the Bloom desktop shell, and route layouts wrap them  | `*Layout.astro`             | components, data, i18n, styles, utils, types |
+| `src/components/`     | Feature-grouped UI pieces (`desktop/`, `shared/`) plus head/analytics components (`PostHog.astro`, `StructuredData.astro`) | `PascalCase.astro`          | components, data, utils, types               |
+| `src/data/`           | Static, typed, language-independent portfolio records (ADR 0014)                                                           | `<domain>.data.ts`          | data, types                                  |
+| `src/i18n/`           | Interface text, one dictionary per locale, and `getStrings` to look one up                                                 | `<locale>.ts`, `strings.ts` | types, sibling i18n                          |
+| `src/types/`          | Types shared by more than one file                                                                                         | `<domain>.types.ts`         | types                                        |
+| `src/utils/`          | Small pure helpers                                                                                                         | `<domain>.utils.ts`         | utils, types                                 |
+| `src/styles/`         | The only global CSS: tokens and base styles                                                                                | `tokens.css`, `base.css`    | none                                         |
+| `public/`             | Files served as they are: `robots.txt` and `favicon.svg`                                                                   | any                         | none                                         |
+| `infra/`              | Terraform that points petri.zip at Vercel through Cloudflare DNS; not part of the site                                     | `.tf`                       | none                                         |
+| `docs/`               | The brief, the waves plan, research notes and ADRs in `docs/decisions/`                                                    | `.md`                       | none                                         |
 
 Files at the repository root configure tools and hosting: `astro.config.ts`, `eslint.config.js`, `tsconfig.json`, `.prettierrc`, `.editorconfig`, `lighthouserc.json` and `vercel.json`. They are not source, and a change to one is a change to the quality gate or the deployment (ADR 0005, ADR 0006).
 
-`src/components/` stays flat while it holds a handful of files. Grouping components into feature folders, as PLOG does, is a new pattern here, so propose it with the first feature that has several components.
+`src/components/` groups components by feature (`desktop/`, `shared/`), per ADR 0014. Keep root-level head/infra pieces (`PostHog.astro`, `StructuredData.astro`) at the top of `src/components/`.
 
 ### Dependency direction
 

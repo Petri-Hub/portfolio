@@ -8,8 +8,8 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | ---- | ---------------------------------- | ----------- |
 | 0    | Research and grounding             | Done        |
 | 1    | Foundation                         | Done        |
-| 2    | Design spec, decisions and content | In progress |
-| 3    | Desktop shell, tokens and routing  | Not started |
+| 2    | Design spec, decisions and content | Done        |
+| 3    | Desktop shell, tokens and routing  | In progress |
 | 4    | Static portfolio windows           | Not started |
 | 5    | Live data and interactive apps     | Not started |
 | 6    | Portuguese copy, polish and launch | Not started |
@@ -37,7 +37,7 @@ Lock the v4 Bloom desktop design, record the architecture decisions it introduce
 Planned pull requests:
 
 1. **Design spec and ADRs:** update `docs/brief.md`, `docs/waves.md` and `AGENTS.md`; write `docs/design.md`; record ADRs 0011 through 0015 (`ClientRouter` and window routes, theme toggle and accent tokens, self-hosted fonts, typed content and feature components, hybrid live data with Vercel ISR and `/api/lab`). [#8](https://github.com/Petri-Hub/portfolio/pull/8), merged.
-2. **Typed content and English copy:** add typed data modules for profile, experience, education, stack, projects, agents and trash, plus the Version A English strings in `src/i18n/en-us.ts` (temporarily mirrored in `src/i18n/pt-br.ts` so the bilingual build and type checks stay green until Wave 6 translates Portuguese). [#10](https://github.com/Petri-Hub/portfolio/pull/10), open.
+2. **Typed content and English copy:** add typed data modules for profile, experience, education, stack, projects, agents and trash, plus the Version A English strings in `src/i18n/en-us.ts` (temporarily mirrored in `src/i18n/pt-br.ts` so the bilingual build and type checks stay green until Wave 6 translates Portuguese). [#10](https://github.com/Petri-Hub/portfolio/pull/10), merged.
 
 ## 3. Desktop shell, tokens and routing
 
@@ -61,7 +61,7 @@ Port the static windows one focused pull request at a time, using plain Astro co
 Connect the live public sources and build the interactive apps cleanly, with graceful fallbacks when an upstream service is down.
 
 - **Live data layer:** `src/services/` clients for Gatus (`lab-health.petri.zip`), Wakapi (`lab-wakapi.petri.zip`), GitHub (contributions, public repos, sanitized server-side READMEs, portfolio and bot commits) and PLOG RSS; `/api/lab` edge-cached endpoint (`s-maxage=30`, `stale-while-revalidate=60`) feeding the top bar Lab indicator; Vercel ISR (`expiration: 300`) for live pages.
-- **Activity Monitor:** Homelab (50-bar uptime checks, latency, service groups), Coding (range switch, flow chart, trends, heatmap, rankings), Commits (contribution heatmap, streaks, portfolio changelog) and AI agents (Pepper and Lemon profiles, dither blobs, recent commits).
+- **Activity Monitor:** Homelab (50-bar uptime checks, latency, service groups), Coding (range switch, flow chart, trends, heatmap, rankings), Commits (contribution heatmap, streaks, portfolio changelog, GitHub achievements) and AI agents (Pepper and Lemon profiles, dither blobs, recent commits).
 - **Projects and Blog:** Finder-style 3-column Projects browser (Featured 2x3 folders with emoji tints + All public repos + sanitized Markdown READMEs) and the PLOG Blog reader.
 - **Command Palette and Terminal:** keyboard-driven search (`Ctrl+K` or `/`) across windows, data and actions, plus the interactive toy shell.
 

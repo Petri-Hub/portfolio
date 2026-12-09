@@ -1,0 +1,660 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import PetriMark from '@/components/shared/PetriMark.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { profile } from '@/data/profile.data'
+import { featuredProjects } from '@/data/project.data'
+import { trashItems } from '@/data/trash.data'
+import type { AppId, IconId } from '@/types/desktop.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+import { getLanguageDetails, getOtherLanguage } from '@/utils/locale.utils'
+
+type Props = {
+  language: Language
+  activeApp?: AppId
+  otherLanguageUrl: string
+  strings: Pick<Strings, 'site' | 'desktop' | 'apps' | 'projects'>
+}
+
+type MenuLink =
+  | { kind: 'separator' }
+  | {
+      kind: 'link'
+      href: string
+      icon: IconId
+      label: string
+      hint?: string
+      isExternal?: boolean
+    }
+  | {
+      kind: 'action'
+      action: 'theme'
+      icon: IconId
+      label: string
+    }
+
+const { language, activeApp, otherLanguageUrl, strings } = Astro.props
+
+const currentLanguageTag = getLanguageDetails(language).tag
+const otherLanguage = getOtherLanguage(language)
+const otherLanguageDetails = getLanguageDetails(otherLanguage)
+
+const getAppUrl = (appId: AppId, hash?: string): string => {
+  const slug = desktopApps[appId].slug
+  const baseUrl = slug ? getRelativeLocaleUrl(language, slug) : getRelativeLocaleUrl(language)
+
+  return hash ? `${baseUrl}#${hash}` : baseUrl
+}
+
+const activeAppLabel = activeApp ? strings.apps[activeApp].label : strings.desktop.desktopLabel
+
+const initialClock = new Intl.DateTimeFormat(currentLanguageTag, {
+  timeZone: profile.timezone,
+  weekday: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+}).format(new Date())
+
+const systemMenuItems: readonly MenuLink[] = [
+  { kind: 'link', href: getAppUrl('about'), icon: 'info', label: strings.desktop.menuItems.about },
+  {
+    kind: 'link',
+    href: getAppUrl('activity', 'commits'),
+    icon: 'reload',
+    label: strings.desktop.menuItems.changelog,
+  },
+  { kind: 'separator' },
+  { kind: 'action', action: 'theme', icon: 'moon', label: strings.desktop.menuItems.theme },
+]
+
+const topMenus: readonly { id: string; label: string; items: readonly MenuLink[] }[] = [
+  {
+    id: 'work',
+    label: strings.desktop.menus.work,
+    items: [
+      { kind: 'link', href: getAppUrl('readme'), icon: 'readme', label: strings.apps.readme.label },
+      {
+        kind: 'link',
+        href: getAppUrl('experience'),
+        icon: 'work',
+        label: strings.apps.experience.label,
+      },
+      { kind: 'link', href: getAppUrl('stack'), icon: 'apps', label: strings.apps.stack.label },
+      {
+        kind: 'link',
+        href: getAppUrl('contact'),
+        icon: 'mail',
+        label: strings.apps.contact.label,
+      },
+    ],
+  },
+  {
+    id: 'projects',
+    label: strings.desktop.menus.projects,
+    items: [
+      ...featuredProjects.map((project): MenuLink => ({
+        kind: 'link',
+        href: getAppUrl('projects', project.id),
+        icon: 'folder',
+        label: strings.projects.items[project.id].name,
+      })),
+      { kind: 'separator' },
+      {
+        kind: 'link',
+        href: getAppUrl('projects'),
+        icon: 'folder',
+        label: strings.desktop.menuItems.allProjects,
+      },
+      {
+        kind: 'link',
+        href: getAppUrl('trash'),
+        icon: 'trash',
+        label: strings.apps.trash.label,
+        hint: String(trashItems.length),
+      },
+    ],
+  },
+  {
+    id: 'lab',
+    label: strings.desktop.menus.lab,
+    items: [
+      {
+        kind: 'link',
+        href: getAppUrl('activity'),
+        icon: 'activity',
+        label: strings.apps.activity.title,
+      },
+      {
+        kind: 'link',
+        href: getAppUrl('lab', 'lab'),
+        icon: 'server',
+        label: strings.desktop.menuItems.homelabStatus,
+      },
+      {
+        kind: 'link',
+        href: getAppUrl('agents', 'agents'),
+        icon: 'bot',
+        label: strings.apps.agents.label,
+      },
+      {
+        kind: 'link',
+        href: getAppUrl('terminal'),
+        icon: 'term',
+        label: strings.apps.terminal.label,
+      },
+    ],
+  },
+  {
+    id: 'writing',
+    label: strings.desktop.menus.writing,
+    items: [
+      { kind: 'link', href: getAppUrl('blog'), icon: 'pen', label: strings.apps.blog.label },
+      {
+        kind: 'link',
+        href: `${profile.blogUrl}/en-us/rss.xml`,
+        icon: 'rss',
+        label: strings.desktop.menuItems.rssEnglish,
+        isExternal: true,
+      },
+      {
+        kind: 'link',
+        href: `${profile.blogUrl}/pt-br/rss.xml`,
+        icon: 'rss',
+        label: strings.desktop.menuItems.rssPortuguese,
+        isExternal: true,
+      },
+      {
+        kind: 'link',
+        href: profile.notebookUrl,
+        icon: 'readme',
+        label: strings.desktop.menuItems.notebook,
+        isExternal: true,
+      },
+    ],
+  },
+]
+---
+
+<header class="menu-bar" data-menu-bar transition:animate="none">
+  <div class="bar-left">
+    <div class="menu-group">
+      <button
+        class="logo-button"
+        type="button"
+        aria-label={strings.desktop.systemMenuLabel}
+        aria-expanded="false"
+        aria-controls="menu-panel-system"
+        data-menu-trigger
+      >
+        <PetriMark />
+      </button>
+      <div class="menu-panel" id="menu-panel-system" hidden data-menu-panel>
+        {systemMenuItems.map((item) => {
+          if (item.kind === 'separator') {
+            return <div class="menu-separator" role="separator" />
+          }
+
+          if (item.kind === 'action') {
+            return (
+              <button class="menu-item" type="button" data-theme-toggle>
+                <Icon name={item.icon} size={16} />
+                <span>{item.label}</span>
+              </button>
+            )
+          }
+
+          return (
+            <a class="menu-item" href={item.href}>
+              <Icon name={item.icon} size={16} />
+              <span>{item.label}</span>
+            </a>
+          )
+        })}
+      </div>
+    </div>
+
+    <span class="app-name">{activeAppLabel}</span>
+
+    <nav class="menu-list" aria-label={strings.desktop.systemMenuLabel}>
+      {topMenus.map((menu) => (
+        <div class="menu-group">
+          <button
+            class="menu-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls={`menu-panel-${menu.id}`}
+            data-menu-trigger
+          >
+            {menu.label}
+          </button>
+          <div class="menu-panel" id={`menu-panel-${menu.id}`} hidden data-menu-panel>
+            {menu.items.map((item) => {
+              if (item.kind === 'separator') {
+                return <div class="menu-separator" role="separator" />
+              }
+
+              if (item.kind === 'action') {
+                return (
+                  <button class="menu-item" type="button" data-theme-toggle>
+                    <Icon name={item.icon} size={16} />
+                    <span>{item.label}</span>
+                  </button>
+                )
+              }
+
+              return (
+                <a
+                  class="menu-item"
+                  href={item.href}
+                  target={item.isExternal ? '_blank' : undefined}
+                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  <Icon name={item.icon} size={16} />
+                  <span>{item.label}</span>
+                  {item.hint && <span class="menu-hint">{item.hint}</span>}
+                  {item.isExternal && (
+                    <span class="menu-hint">
+                      <Icon name="out" size={14} />
+                    </span>
+                  )}
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  </div>
+
+  <div class="bar-right">
+    <a
+      class="status-item"
+      href={getAppUrl('lab', 'lab')}
+      title={strings.desktop.status.labTooltipBody}
+    >
+      <Icon name="server" size={16} />
+      <span class="hide-compact">{strings.desktop.status.labLabel}</span>
+    </a>
+
+    <a
+      class="status-item language-link"
+      href={otherLanguageUrl}
+      hreflang={otherLanguageDetails.tag}
+      lang={otherLanguageDetails.tag}
+      title={strings.site.language}
+    >
+      {otherLanguageDetails.label}
+    </a>
+
+    <button
+      class="status-item theme-button"
+      type="button"
+      aria-label={strings.desktop.status.themeAriaLabel}
+      title={strings.desktop.status.themeTooltipBody}
+      data-theme-toggle
+    >
+      <span class="theme-icon-sun">
+        <Icon name="sun" size={16} />
+      </span>
+      <span class="theme-icon-moon">
+        <Icon name="moon" size={16} />
+      </span>
+    </button>
+
+    <a
+      class="status-item clock-link"
+      href={getAppUrl('about')}
+      title={`${strings.desktop.status.clockLocation} (${strings.desktop.status.clockTooltip})`}
+      data-sp-clock
+      data-locale-tag={currentLanguageTag}
+      data-timezone={profile.timezone}
+    >
+      {initialClock}
+    </a>
+  </div>
+</header>
+
+<script>
+  const CLOCK_INTERVAL_MS = 30000
+  let clockTimerId = 0
+
+  const isDarkTheme = (): boolean => {
+    const explicit = document.documentElement.dataset.theme
+
+    if (explicit === 'dark') {
+      return true
+    }
+
+    if (explicit === 'light') {
+      return false
+    }
+
+    return matchMedia('(prefers-color-scheme: dark)').matches
+  }
+
+  const syncThemeButtons = (): void => {
+    const mode = isDarkTheme() ? 'dark' : 'light'
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.dataset.themeMode = mode
+    })
+  }
+
+  const toggleTheme = (): void => {
+    const nextTheme = isDarkTheme() ? 'light' : 'dark'
+    document.documentElement.dataset.theme = nextTheme
+
+    try {
+      localStorage.setItem('theme', nextTheme)
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
+    }
+
+    syncThemeButtons()
+  }
+
+  const closeAllMenus = (bar: HTMLElement): void => {
+    bar.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]').forEach((trigger) => {
+      trigger.setAttribute('aria-expanded', 'false')
+    })
+
+    bar.querySelectorAll<HTMLElement>('[data-menu-panel]').forEach((panel) => {
+      panel.hidden = true
+    })
+  }
+
+  const openMenu = (bar: HTMLElement, trigger: HTMLButtonElement): void => {
+    const panelId = trigger.getAttribute('aria-controls')
+
+    if (!panelId) {
+      return
+    }
+
+    const panel = bar.querySelector<HTMLElement>(`#${panelId}`)
+
+    if (!panel) {
+      return
+    }
+
+    closeAllMenus(bar)
+    trigger.setAttribute('aria-expanded', 'true')
+    panel.hidden = false
+  }
+
+  const updateClock = (): void => {
+    const clockElement = document.querySelector<HTMLElement>('[data-sp-clock]')
+
+    if (!clockElement) {
+      return
+    }
+
+    const localeTag = clockElement.dataset.localeTag ?? 'en-US'
+    const timeZone = clockElement.dataset.timezone ?? 'America/Sao_Paulo'
+
+    clockElement.textContent = new Intl.DateTimeFormat(localeTag, {
+      timeZone,
+      weekday: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date())
+  }
+
+  const bindMenuBar = (): void => {
+    const bar = document.querySelector<HTMLElement>('[data-menu-bar]')
+
+    if (!bar) {
+      return
+    }
+
+    updateClock()
+    syncThemeButtons()
+    window.clearInterval(clockTimerId)
+    clockTimerId = window.setInterval(updateClock, CLOCK_INTERVAL_MS)
+
+    if (bar.dataset.initialized === 'true') {
+      return
+    }
+
+    bar.dataset.initialized = 'true'
+
+    const hasOpenMenu = (): boolean => {
+      return bar.querySelector('[data-menu-trigger][aria-expanded="true"]') !== null
+    }
+
+    bar.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.stopPropagation()
+
+        if (trigger.getAttribute('aria-expanded') === 'true') {
+          closeAllMenus(bar)
+        } else {
+          openMenu(bar, trigger)
+        }
+      })
+
+      trigger.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse' && hasOpenMenu()) {
+          openMenu(bar, trigger)
+        }
+      })
+    })
+
+    bar.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        toggleTheme()
+        closeAllMenus(bar)
+      })
+    })
+
+    bar.querySelectorAll<HTMLAnchorElement>('[data-menu-panel] a').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeAllMenus(bar)
+      })
+    })
+
+    const controller = new AbortController()
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (event.target instanceof Node && !bar.contains(event.target)) {
+          closeAllMenus(bar)
+        }
+      },
+      { signal: controller.signal },
+    )
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && hasOpenMenu()) {
+          closeAllMenus(bar)
+        }
+      },
+      { signal: controller.signal },
+    )
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        controller.abort()
+        window.clearInterval(clockTimerId)
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', bindMenuBar)
+</script>
+
+<style>
+  .menu-bar {
+    position: fixed;
+    z-index: 900;
+    top: calc(var(--bar-gap) + env(safe-area-inset-top, 0px));
+    left: max(var(--bar-gap), env(safe-area-inset-left, 0px));
+    right: max(var(--bar-gap), env(safe-area-inset-right, 0px));
+    height: var(--bar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-chrome);
+    background: var(--color-glass);
+    box-shadow: var(--shadow-bar);
+    user-select: none;
+  }
+
+  .bar-left,
+  .bar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .bar-left {
+    min-width: 0;
+  }
+
+  .menu-group {
+    position: relative;
+  }
+
+  .logo-button,
+  .menu-trigger,
+  .status-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .logo-button:hover,
+  .menu-trigger:hover,
+  .status-item:hover,
+  .logo-button[aria-expanded='true'],
+  .menu-trigger[aria-expanded='true'] {
+    background: var(--color-well);
+  }
+
+  .logo-button[aria-expanded='true'],
+  .menu-trigger[aria-expanded='true'] {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+
+  .app-name {
+    padding-inline: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .menu-list {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 950;
+    min-width: 15rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.4375rem 0.625rem;
+    border-radius: var(--radius-chip);
+    font-size: 0.875rem;
+    text-align: left;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background: var(--color-selection);
+  }
+
+  .menu-hint {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .menu-separator {
+    height: 1px;
+    margin: 0.3125rem 0.375rem;
+    background: var(--color-hair);
+  }
+
+  .status-item {
+    padding-inline: 0.5rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .language-link {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .clock-link {
+    color: var(--color-text);
+  }
+
+  .theme-icon-moon {
+    display: none;
+  }
+
+  .theme-button[data-theme-mode='dark'] .theme-icon-sun {
+    display: none;
+  }
+
+  .theme-button[data-theme-mode='dark'] .theme-icon-moon {
+    display: block;
+  }
+
+  .theme-button[data-theme-mode='light'] .theme-icon-sun {
+    display: block;
+  }
+
+  .theme-button[data-theme-mode='light'] .theme-icon-moon {
+    display: none;
+  }
+
+  @media (width <= 47.5rem) {
+    .menu-list,
+    .hide-compact {
+      display: none;
+    }
+
+    .app-name {
+      padding-inline: 0.25rem;
+    }
+  }
+</style>

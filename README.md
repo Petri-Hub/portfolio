@@ -38,6 +38,16 @@
   </tr>
 </table>
 
+## Roadmap
+
+The rebuild plan lives in [`docs/waves.md`](docs/waves.md). Upcoming additions include:
+
+- Desktop shell, self-hosted fonts and `<ClientRouter />` window routes
+- Static windows (README, Resume, Experience, Stack, Contact, About, Trash)
+- Live data apps (Homelab Gatus status, Wakapi coding metrics, Projects, Blog, Command Palette, Terminal)
+- GitHub achievements displayed on the website
+- Full Portuguese (`pt-br`) translation and social preview images
+
 ## Visiting
 
 It's a single page, quicker to see than to describe: [petri.zip](https://petri.zip).
