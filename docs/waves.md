@@ -43,6 +43,10 @@ Planned pull requests:
 
 Build the desktop frame and design system on top of `BaseLayout`, ready to host every window route.
 
+Planned pull requests:
+
+1. **Desktop shell, fonts and routing:** self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`), Paper/Carbon tokens, `DesktopLayout` with `<ClientRouter />`, `pop` window transitions, OffscreenCanvas Topography wallpaper, top menu bar, icon rails, mobile home grid, `/{locale}/desktop/`, `404` dialog and standalone `500`. [#11](https://github.com/Petri-Hub/portfolio/pull/11), open.
+
 - Self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`) and final `tokens.css` (Paper and Carbon palettes, single `--color-accent`, square geometry) and `base.css`.
 - `DesktopLayout` with `<ClientRouter />`, the `pop` window transition, persisted Topography contour canvas wallpaper, top menu bar (menus, theme toggle, real PT/EN locale switch, São Paulo clock), left and right desktop icon rails, mobile phone home grid, tooltips and toasts.
 - Route skeleton for `/{locale}/desktop/` (bare desktop), `/{locale}/404/` (system dialog inside the desktop shell) and standalone `500.astro`.
