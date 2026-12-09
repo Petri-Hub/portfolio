@@ -14,7 +14,7 @@ These apply to every task, whatever the files involved.
 4. **Simple design.** Write code by Kent Beck's rules of simple design, and review it for simplification before committing. Use the `style` and `simplify` skills when your harness has them.
 5. **Every change arrives as a pull request.** Branch from `production`, write Conventional Commits in English, and open one pull request per feature. Each wave in `docs/waves.md` ships as one or more pull requests, listed and linked there. `production` is what Vercel deploys.
 6. **The repository is public.** Facts about Petri come from private sources with their own privacy rules. Read `docs/research/content-sources.md` before writing any copy about him, and never move private material into this repository, its commits or its pull requests.
-7. **Design is parked.** The visual direction is not decided. Don't introduce fonts, palettes or visual flourishes until Petri sets the direction and it is recorded in the docs.
+7. **Follow the design doc.** The visual direction is recorded in `docs/design.md`. Don't introduce new fonts, palettes, skins or visual flourishes outside it without Petri's agreement.
 
 ## Rules
 
@@ -32,7 +32,7 @@ Some tasks need a rule or doc before any matching file is open. Read these while
 | Adding a page, which means adding it in both locales      | `.claude/rules/components/routing/page.md`                                |
 | Adding a component or a layout                            | `.claude/rules/components/presentation/astro-component.md` or `layout.md` |
 | Changing page titles, the `<head>` or the heading outline | `.claude/rules/concerns/seo-accessibility.md`                             |
-| Changing anything visual: colors, fonts, layout or motion | `.claude/rules/concerns/styling.md` and `docs/brief.md`                   |
+| Changing anything visual: colors, fonts, layout or motion | `.claude/rules/concerns/styling.md` and `docs/design.md`                  |
 | Writing or changing copy about Petri                      | `docs/research/content-sources.md`                                        |
 | Adding a dependency, an integration or a new kind of file | `.claude/rules/foundation/architecture.md` and `docs/decisions/`          |
 | Starting the next piece of the rebuild                    | `docs/brief.md` and `docs/waves.md`                                       |

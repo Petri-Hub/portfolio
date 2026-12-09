@@ -4,15 +4,15 @@ The rebuild arrives in waves. Petri reviews each one and may reorder, split or d
 
 Every wave ships as one or more pull requests. When a wave starts, list its planned pull requests under its section, then link each one as it opens.
 
-| Wave | Goal                   | Status                        |
-| ---- | ---------------------- | ----------------------------- |
-| 0    | Research and grounding | Done                          |
-| 1    | Foundation             | Done                          |
-| 2    | Content                | Not started                   |
-| 3    | Design direction       | Not started, waiting on Petri |
-| 4    | Sections               | Not started                   |
-| 5    | Polish and quality     | Not started                   |
-| 6    | Launch                 | Not started                   |
+| Wave | Goal                               | Status      |
+| ---- | ---------------------------------- | ----------- |
+| 0    | Research and grounding             | Done        |
+| 1    | Foundation                         | Done        |
+| 2    | Design spec, decisions and content | In progress |
+| 3    | Desktop shell, tokens and routing  | Not started |
+| 4    | Static portfolio windows           | Not started |
+| 5    | Live data and interactive apps     | Not started |
+| 6    | Portuguese copy, polish and launch | Not started |
 
 ## 0. Research and grounding
 
@@ -20,7 +20,7 @@ What PLOG gives us, what atlas and the resume hold, how good portfolios are stru
 
 ## 1. Foundation
 
-A deployable, empty Astro site with PLOG's engineering setup, replacing the Next.js placeholder.
+A deployable, minimal Astro site with PLOG's engineering setup, replacing the Next.js placeholder.
 
 Planned pull requests:
 
@@ -28,46 +28,47 @@ Planned pull requests:
 2. **PostHog:** the snippet and the `/relay` proxy; custom events wait until there is something to measure. [#4](https://github.com/Petri-Hub/portfolio/pull/4), merged.
 3. **Agent docs:** the full `AGENTS.md`, `.claude/rules/`, the first ADRs and the MIT license. [#5](https://github.com/Petri-Hub/portfolio/pull/5), merged.
 4. **Head metadata:** Open Graph, JSON-LD, no canonical on 404 pages and the default language read from one place. [#6](https://github.com/Petri-Hub/portfolio/pull/6), merged.
+5. **Wave 1 closeout:** mark Wave 1 done in `docs/waves.md`. [#7](https://github.com/Petri-Hub/portfolio/pull/7), merged.
 
-- Rename `master` to `production` and point Vercel's production branch at it.
-- Remove the Next.js app and its config. Keep `infra/`.
-- Add ESLint and `.editorconfig`, which PLOG lacks.
-- Set up i18n routing for `/pt-br` and `/en-us` from the start.
-- Scaffold Astro (static, Vercel adapter) with pnpm, TypeScript strict and the `@/` alias.
-- Port Prettier, Husky, `.gitignore`, `.vscode`, `pnpm-workspace.yaml`, scripts and `package.json` metadata, filling PLOG's gaps (description, license, repository, homepage, `packageManager`, `.nvmrc`).
-- CI: quality workflow with the Prettier check, build and Lighthouse CI (performance as a failing assertion), CODEOWNERS, author assignment, branch ruleset.
-- Analytics: Web Analytics, Speed Insights, PostHog with the `/relay` proxy and a new PostHog project. Petri creates the project and sets the env vars in Vercel; agents never handle the token value.
-- Head basics: canonical, Open Graph, JSON-LD, sitemap, robots.
-- `AGENTS.md`, the first `.claude/rules/` (foundation and concerns) and ADRs that record the decisions in `docs/brief.md`.
-- Update the Vercel project's framework preset from Next.js to Astro.
-- A minimal page, so petri.zip never goes blank between waves.
+## 2. Design spec, decisions and content
 
-## 2. Content
+Lock the v4 Bloom desktop design, record the architecture decisions it introduces, and model the typed content and copy before building windows.
 
-Turn atlas and the resume into public copy, before any layout work.
+Planned pull requests:
 
-- Write every piece of copy in Portuguese and English.
-- Model content as typed data or content collections: roles, projects, links, Now.
-- Draft copy in atlas's voice, respecting its privacy list. Petri approves every line that touches work history.
-- Decide the résumé download (a general resume does not exist yet).
-- Sanitized case studies for one or two projects, if Petri wants them in the first version.
+1. **Design spec and ADRs:** update `docs/brief.md`, `docs/waves.md` and `AGENTS.md`; write `docs/design.md`; record ADRs 0011 through 0015 (`ClientRouter` and window routes, theme toggle and accent tokens, self-hosted fonts, typed content and feature components, hybrid live data with Vercel ISR and `/api/lab`). _(This pull request.)_
+2. **Typed content and English copy:** add typed data modules for profile, experience, education, stack, projects, agents and trash, plus the Version A English strings in `src/i18n/en-us.ts` (temporarily mirrored in `src/i18n/pt-br.ts` so the bilingual build and type checks stay green until Wave 6 translates Portuguese).
 
-## 3. Design direction
+## 3. Desktop shell, tokens and routing
 
-Led by Petri. Likely a moodboard, type and color exploration, then tokens and a `docs/design.md`, as PLOG has. Prototypes can be shared as artifacts for review before any code.
+Build the desktop frame and design system on top of `BaseLayout`, ready to host every window route.
 
-## 4. Sections
+- Self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`) and final `tokens.css` (Paper and Carbon palettes, single `--color-accent`, square geometry) and `base.css`.
+- `DesktopLayout` with `<ClientRouter />`, the `pop` window transition, persisted Topography contour canvas wallpaper, top menu bar (menus, theme toggle, real PT/EN locale switch, São Paulo clock), left and right desktop icon rails, mobile phone home grid, tooltips and toasts.
+- Route skeleton for `/{locale}/desktop/` (bare desktop), `/{locale}/404/` (system dialog inside the desktop shell) and standalone `500.astro`.
+- Update `.claude/rules/` to reflect `<ClientRouter />`, the new tokens and feature component folders as they land.
 
-Build the page section by section on the agreed design, using native disclosure for depth: intro, Now, experience, projects, writing (from PLOG's RSS), stack, homelab, education, contact.
+## 4. Static portfolio windows
 
-## 5. Polish and quality
+Port the static windows one focused pull request at a time, using plain Astro components and small TypeScript scripts.
 
-- Lighthouse 100 on every category with analytics on.
-- Accessibility review: keyboard, screen reader, contrast in both themes, reduced motion.
-- **Link preview image.** Wave 1 ships text-only link cards ([#6](https://github.com/Petri-Hub/portfolio/pull/6)). Add `og:image` (1200×630 PNG, per language if the text on it differs), `og:image:alt`, `og:image:width` and `og:image:height`, switch `twitter:card` to `summary_large_image`, and add `theme-color`, which Discord uses for the embed's side stripe. Check the deployed cards with [opengraph.xyz](https://www.opengraph.xyz), the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) and a paste in Discord and WhatsApp.
-- `llms.txt` or Markdown versions, if wanted.
-- Typed PostHog events for the interactions that matter: résumé download, email copy, outbound links.
+- **README and Resume:** centered hero with time-of-day greeting, TL;DR, traits, main technologies, bio, jump grid, and the printable single-page Resume view with Print / Save as PDF.
+- **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used.
+- **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg.
 
-## 6. Launch
+## 5. Live data and interactive apps
 
-Production deploy, DNS check, PostHog and Vercel dashboards confirmed, README rewritten, profile links (GitHub, LinkedIn) checked.
+Connect the live public sources and build the interactive apps cleanly, with graceful fallbacks when an upstream service is down.
+
+- **Live data layer:** `src/services/` clients for Gatus (`lab-health.petri.zip`), Wakapi (`lab-wakapi.petri.zip`), GitHub (contributions, public repos, sanitized server-side READMEs, portfolio and bot commits) and PLOG RSS; `/api/lab` edge-cached endpoint (`s-maxage=30`, `stale-while-revalidate=60`) feeding the top bar Lab indicator; Vercel ISR (`expiration: 300`) for live pages.
+- **Activity Monitor:** Homelab (50-bar uptime checks, latency, service groups), Coding (range switch, flow chart, trends, heatmap, rankings), Commits (contribution heatmap, streaks, portfolio changelog) and AI agents (Pepper and Lemon profiles, dither blobs, recent commits).
+- **Projects and Blog:** Finder-style 3-column Projects browser (Featured 2x3 folders with emoji tints + All public repos + sanitized Markdown READMEs) and the PLOG Blog reader.
+- **Command Palette and Terminal:** keyboard-driven search (`Ctrl+K` or `/`) across windows, data and actions, plus the interactive toy shell.
+
+## 6. Portuguese copy, polish and launch
+
+- **Portuguese translation:** translate all interface strings and content into `pt-br`, keeping parity with `en-us`.
+- **Quality and accessibility:** Lighthouse 100 across audited routes in both locales with analytics on, keyboard navigation, screen reader check, contrast in Paper and Carbon, and reduced motion.
+- **Link preview image:** Wave 1 shipped text-only link cards ([#6](https://github.com/Petri-Hub/portfolio/pull/6)). Add `og:image` (1200x630 PNG, per language if the text differs), `og:image:alt`, `og:image:width` and `og:image:height`, switch `twitter:card` to `summary_large_image`, and add `theme-color`. Verify cards on [opengraph.xyz](https://www.opengraph.xyz), [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), Discord and WhatsApp.
+- **Product analytics:** typed PostHog events for key interactions (resume print, email copy, command palette, terminal commands, outbound links) and `$pageview` tracking across `<ClientRouter />` navigations.
+- **Launch:** production deploy, DNS check, PostHog and Vercel dashboards confirmed, README rewritten, profile links (GitHub, LinkedIn) checked.
