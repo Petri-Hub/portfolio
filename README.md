@@ -40,13 +40,26 @@
 
 ## Roadmap
 
-The rebuild plan lives in [`docs/waves.md`](docs/waves.md). Upcoming additions include:
+### Done
 
-- Desktop shell, self-hosted fonts and `<ClientRouter />` window routes
-- Static windows (README, Resume, Experience, Stack, Contact, About, Trash)
-- Live data apps (Homelab Gatus status, Wakapi coding metrics, Projects, Blog, Command Palette, Terminal)
-- GitHub achievements displayed on the website
-- Full Portuguese (`pt-br`) translation and social preview images
+- ✅ Astro 7 with strict TypeScript and the Vercel adapter
+- ✅ Routes under `/pt-br` and `/en-us`, with `/` redirecting to Portuguese
+- ✅ `hreflang` alternates, canonical URLs, Open Graph, Twitter tags, JSON-LD, sitemap and `robots.txt`
+- ✅ Prettier on every staged file through Husky, ESLint, `astro check` and a CI quality gate holding Lighthouse at 100
+- ✅ Vercel Web Analytics, Speed Insights and PostHog behind the `/relay` reverse proxy
+- ✅ Agent rules and architecture decision records (`docs/decisions/`)
+- ✅ Desktop visual specification (`docs/design.md`), typed data modules (`src/data/`) and English copy
+- ✅ Bloom desktop shell with self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`), Paper and Carbon themes, `<ClientRouter />` window transitions and an `OffscreenCanvas` Topography wallpaper
+- ✅ Bare desktop route (`/{locale}/desktop/`), desktop `404` dialog and standalone `500` page
+
+### Open
+
+- ⬜ Static portfolio windows: README, printable Resume, Experience timeline, Stack, Contact, About and Trash
+- ⬜ Live data integration: Homelab Gatus status (`/api/lab`), Wakapi coding metrics, GitHub repositories, commits and PLOG RSS
+- ⬜ GitHub achievements displayed on the website
+- ⬜ Interactive apps: Activity Monitor, Projects Finder, Blog reader, Command Palette and Terminal
+- ⬜ Full Portuguese (`pt-br`) translation across every window
+- ⬜ Social link preview images (`og:image`), `theme-color` and typed PostHog events
 
 ## Visiting
 
