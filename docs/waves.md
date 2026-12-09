@@ -36,7 +36,7 @@ Lock the v4 Bloom desktop design, record the architecture decisions it introduce
 
 Planned pull requests:
 
-1. **Design spec and ADRs:** update `docs/brief.md`, `docs/waves.md` and `AGENTS.md`; write `docs/design.md`; record ADRs 0011 through 0015 (`ClientRouter` and window routes, theme toggle and accent tokens, self-hosted fonts, typed content and feature components, hybrid live data with Vercel ISR and `/api/lab`). [#8](https://github.com/Petri-Hub/portfolio/pull/8), open.
+1. **Design spec and ADRs:** update `docs/brief.md`, `docs/waves.md` and `AGENTS.md`; write `docs/design.md`; record ADRs 0011 through 0015 (`ClientRouter` and window routes, theme toggle and accent tokens, self-hosted fonts, typed content and feature components, hybrid live data with Vercel ISR and `/api/lab`). [#8](https://github.com/Petri-Hub/portfolio/pull/8), merged.
 2. **Typed content and English copy:** add typed data modules for profile, experience, education, stack, projects, agents and trash, plus the Version A English strings in `src/i18n/en-us.ts` (temporarily mirrored in `src/i18n/pt-br.ts` so the bilingual build and type checks stay green until Wave 6 translates Portuguese).
 
 ## 3. Desktop shell, tokens and routing
