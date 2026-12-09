@@ -8,14 +8,14 @@
 
 ### ✅ Do
 
-| Rule                                          | Directive                                                                                                                                                                                                                                                                                                      |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Put each file where its kind lives**        | Place every file in the folder the Reference map assigns to its kind. Because each folder holds one file kind, a misplaced file makes the next reader search instead of knowing.                                                                                                                               |
-| **Mirror every route in both locales**        | Create each page under both `src/pages/pt-br/` and `src/pages/en-us/` with the same file path (ADR 0002). The language switch and the `hreflang` links point a page at the same path in the other locale, so a missing twin is a broken link.                                                                  |
-| **Keep utils and types as leaves**            | Let `src/utils/` and `src/types/` import only each other, and let `src/i18n/` import only types. Because `astro.config.ts` loads `sitemap.utils.ts` before Astro renders anything, a util that imports a layout or an `astro:*` module breaks the config.                                                      |
-| **Import across folders through the alias**   | Import from another folder with `@/`, as in `@/utils/locale.utils`, and from the same folder with `./`, never climbing with `../` (ADR 0008). The one exception is `astro.config.ts`, which sits outside `src/` and imports `./src/utils/sitemap.utils` relatively. An alias path reads the same at any depth. |
-| **Pass data down as props**                   | Let a page or layout hand data to the component below it as props. A component that fetches its own data or reads its own locale can't be reused in the other language or in another layout.                                                                                                                   |
-| **Propose new patterns before building them** | Ask Petri before adding a folder, a file kind, a dependency or a new data shape, then record the outcome as the next ADR in `docs/decisions/`. Every folder here encodes a convention, and an unannounced one splits the codebase into two ways of doing the same thing.                                       |
+| Rule                                          | Directive                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Put each file where its kind lives**        | Place every file in the folder the Reference map assigns to its kind. Because each folder holds one file kind, a misplaced file makes the next reader search instead of knowing.                                                                                                                                                                                      |
+| **Mirror every route in both locales**        | Create each page under both `src/pages/pt-br/` and `src/pages/en-us/` with the same file path (ADR 0002). The language switch and the `hreflang` links point a page at the same path in the other locale, so a missing twin is a broken link.                                                                                                                         |
+| **Keep utils, data and types as leaves**      | Let `src/utils/` and `src/types/` import only each other, let `src/data/` import only `src/types/` and `src/data/`, and let `src/i18n/` import only `src/types/` (plus sibling dictionaries in `src/i18n/`). Because `astro.config.ts` loads `sitemap.utils.ts` before Astro renders anything, a util that imports a layout or an `astro:*` module breaks the config. |
+| **Import across folders through the alias**   | Import from another folder with `@/`, as in `@/utils/locale.utils`, and from the same folder with `./`, never climbing with `../` (ADR 0008). The one exception is `astro.config.ts`, which sits outside `src/` and imports `./src/utils/sitemap.utils` relatively. An alias path reads the same at any depth.                                                        |
+| **Pass data down as props**                   | Let a page or layout hand data to the component below it as props. A component that fetches its own data or reads its own locale can't be reused in the other language or in another layout.                                                                                                                                                                          |
+| **Propose new patterns before building them** | Ask Petri before adding a folder, a file kind, a dependency or a new data shape, then record the outcome as the next ADR in `docs/decisions/`. Every folder here encodes a convention, and an unannounced one splits the codebase into two ways of doing the same thing.                                                                                              |
 
 ### 🚫 Don't
 
@@ -30,19 +30,20 @@
 
 ### Folder map
 
-| Folder                | Holds                                                                                            | File kind                   | May import                             |
-| --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------- | -------------------------------------- |
-| `src/pages/<locale>/` | Routes, one set per locale with identical paths: `index.astro`, `404.astro`                      | `.astro` pages              | layouts                                |
-| `src/pages/` (root)   | Locale-independent routes only: `404.astro`. The `/` route is a redirect in `astro.config.ts`    | `.astro` pages              | layouts                                |
-| `src/layouts/`        | Page shells: `BaseLayout` owns the document, `HomeLayout` and `ErrorLayout` wrap it              | `*Layout.astro`             | components, i18n, styles, utils, types |
-| `src/components/`     | UI pieces: `PostHog.astro`, the analytics loader, and `StructuredData.astro`, the JSON-LD script | `PascalCase.astro`          | components, utils, types               |
-| `src/i18n/`           | Interface text, one dictionary per locale, and `getStrings` to look one up                       | `<locale>.ts`, `strings.ts` | types                                  |
-| `src/types/`          | Types shared by more than one file                                                               | `<domain>.types.ts`         | types                                  |
-| `src/utils/`          | Small pure helpers                                                                               | `<domain>.utils.ts`         | utils, types                           |
-| `src/styles/`         | The only global CSS: tokens and base styles                                                      | `tokens.css`, `base.css`    | none                                   |
-| `public/`             | Files served as they are: `robots.txt` and `favicon.svg`                                         | any                         | none                                   |
-| `infra/`              | Terraform that points petri.zip at Vercel through Cloudflare DNS; not part of the site           | `.tf`                       | none                                   |
-| `docs/`               | The brief, the waves plan, research notes and ADRs in `docs/decisions/`                          | `.md`                       | none                                   |
+| Folder                | Holds                                                                                            | File kind                   | May import                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------- | -------------------------------------------- |
+| `src/pages/<locale>/` | Routes, one set per locale with identical paths: `index.astro`, `404.astro`                      | `.astro` pages              | layouts                                      |
+| `src/pages/` (root)   | Locale-independent routes only: `404.astro`. The `/` route is a redirect in `astro.config.ts`    | `.astro` pages              | layouts                                      |
+| `src/layouts/`        | Page shells: `BaseLayout` owns the document, `HomeLayout` and `ErrorLayout` wrap it              | `*Layout.astro`             | components, data, i18n, styles, utils, types |
+| `src/components/`     | UI pieces: `PostHog.astro`, the analytics loader, and `StructuredData.astro`, the JSON-LD script | `PascalCase.astro`          | components, data, utils, types               |
+| `src/data/`           | Static, typed, language-independent portfolio records (ADR 0014)                                 | `<domain>.data.ts`          | data, types                                  |
+| `src/i18n/`           | Interface text, one dictionary per locale, and `getStrings` to look one up                       | `<locale>.ts`, `strings.ts` | types, sibling i18n                          |
+| `src/types/`          | Types shared by more than one file                                                               | `<domain>.types.ts`         | types                                        |
+| `src/utils/`          | Small pure helpers                                                                               | `<domain>.utils.ts`         | utils, types                                 |
+| `src/styles/`         | The only global CSS: tokens and base styles                                                      | `tokens.css`, `base.css`    | none                                         |
+| `public/`             | Files served as they are: `robots.txt` and `favicon.svg`                                         | any                         | none                                         |
+| `infra/`              | Terraform that points petri.zip at Vercel through Cloudflare DNS; not part of the site           | `.tf`                       | none                                         |
+| `docs/`               | The brief, the waves plan, research notes and ADRs in `docs/decisions/`                          | `.md`                       | none                                         |
 
 Files at the repository root configure tools and hosting: `astro.config.ts`, `eslint.config.js`, `tsconfig.json`, `.prettierrc`, `.editorconfig`, `lighthouserc.json` and `vercel.json`. They are not source, and a change to one is a change to the quality gate or the deployment (ADR 0005, ADR 0006).
 
@@ -53,6 +54,7 @@ Files at the repository root configure tools and hosting: `astro.config.ts`, `es
 ```text
 pages ──► layouts ──► components
              │
+             ├──► data ──► types
              ├──► i18n ──► types
              └──► styles (BaseLayout only)
 

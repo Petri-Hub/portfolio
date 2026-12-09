@@ -35,6 +35,7 @@
 
 | Kind              | Pattern                                                    | Example                                              |
 | ----------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| Data              | `<domain>.data.ts`                                         | `profile.data.ts`, `experience.data.ts`              |
 | Utils             | `<domain>.utils.ts`                                        | `locale.utils.ts`, `sitemap.utils.ts`                |
 | Types             | `<domain>.types.ts`                                        | `language.types.ts`, `i18n.types.ts`                 |
 | Astro component   | `PascalCase.astro`                                         | `PostHog.astro`                                      |
