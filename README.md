@@ -42,24 +42,19 @@
 
 ### Done
 
-- ✅ Astro 7 with strict TypeScript and the Vercel adapter
-- ✅ Routes under `/pt-br` and `/en-us`, with `/` redirecting to Portuguese
-- ✅ `hreflang` alternates, canonical URLs, Open Graph, Twitter tags, JSON-LD, sitemap and `robots.txt`
-- ✅ Prettier on every staged file through Husky, ESLint, `astro check` and a CI quality gate holding Lighthouse at 100
-- ✅ Vercel Web Analytics, Speed Insights and PostHog behind the `/relay` reverse proxy
-- ✅ Agent rules and architecture decision records (`docs/decisions/`)
-- ✅ Desktop visual specification (`docs/design.md`), typed data modules (`src/data/`) and English copy
-- ✅ Bloom desktop shell with self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`), Paper and Carbon themes, `<ClientRouter />` window transitions and an `OffscreenCanvas` Topography wallpaper
-- ✅ Bare desktop route (`/{locale}/desktop/`), desktop `404` dialog and standalone `500` page
+- ✅ Astro 7 foundation deployed on Vercel, with strict TypeScript and bilingual routing
+- ✅ Automated quality gate holding Lighthouse at 100, plus analytics behind a first-party proxy
+- ✅ SEO basics: canonical links, alternate language tags, structured data and sitemap
+- ✅ Bloom desktop shell with self-hosted fonts, light and dark themes, smooth window transitions and a live topography wallpaper
+- ✅ Bare desktop view, desktop 404 dialog and standalone 500 error page
 
 ### Open
 
-- ⬜ Static portfolio windows: README, printable Resume, Experience timeline, Stack, Contact, About and Trash
-- ⬜ Live data integration: Homelab Gatus status (`/api/lab`), Wakapi coding metrics, GitHub repositories, commits and PLOG RSS
+- ⬜ Portfolio windows: README, printable resume, experience timeline, stack, contact, about and trash
+- ⬜ Live data from the homelab, coding time tracker, GitHub and blog
 - ⬜ GitHub achievements displayed on the website
-- ⬜ Interactive apps: Activity Monitor, Projects Finder, Blog reader, Command Palette and Terminal
-- ⬜ Full Portuguese (`pt-br`) translation across every window
-- ⬜ Social link preview images (`og:image`), `theme-color` and typed PostHog events
+- ⬜ Interactive apps: Activity Monitor, Projects browser, Blog reader, command palette and terminal
+- ⬜ Full Portuguese translation and social link preview images
 
 ## Visiting
 
