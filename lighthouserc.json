@@ -9,6 +9,10 @@
         "http://localhost/en-us/desktop/",
         "http://localhost/pt-br/resume/",
         "http://localhost/en-us/resume/",
+        "http://localhost/pt-br/experience/",
+        "http://localhost/en-us/experience/",
+        "http://localhost/pt-br/stack/",
+        "http://localhost/en-us/stack/",
         "http://localhost/pt-br/404/",
         "http://localhost/en-us/404/"
       ]
