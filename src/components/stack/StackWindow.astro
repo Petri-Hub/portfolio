@@ -1,0 +1,237 @@
+---
+import Mark from '@/components/shared/Mark.astro'
+import { jobs } from '@/data/experience.data'
+import { featuredProjects } from '@/data/project.data'
+import { stackGroups } from '@/data/stack.data'
+import type { Strings } from '@/types/i18n.types'
+import { formatTechnologyUsage } from '@/utils/stack.utils'
+
+type Props = {
+  strings: Pick<Strings, 'stack'>
+}
+
+const { strings } = Astro.props
+
+const groups = stackGroups.map((group) => ({
+  id: group.id,
+  label: strings.stack.groups[group.id],
+  items: group.items.map((item) => ({
+    label: item.label,
+    mark: item.mark,
+    monogram: item.label.slice(0, 2),
+    usage: formatTechnologyUsage(item.label, jobs, featuredProjects, strings.stack),
+  })),
+}))
+---
+
+<div class="stack" data-stack-root>
+  <h1 class="sr-only">{strings.stack.title}</h1>
+
+  <p class="status" aria-live="polite">
+    <span data-stack-intro>{strings.stack.intro}</span>
+    <span data-stack-result hidden>
+      <strong class="selected-name" data-stack-name></strong>: <span data-stack-where></span>
+    </span>
+  </p>
+
+  {groups.map((group) => (
+    <section class="group">
+      <h2>{group.label}</h2>
+      <div class="app-grid">
+        {group.items.map((item) => (
+          <button
+            type="button"
+            class="tool"
+            data-stack-item={item.label}
+            data-stack-usage={item.usage}
+          >
+            <span class="tile" aria-hidden="true">
+              {item.mark ? (
+                <Mark name={item.mark} size={28} />
+              ) : (
+                <span class="monogram">{item.monogram}</span>
+              )}
+            </span>
+            <span class="name">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const bindStackWindow = (): void => {
+    const root = document.querySelector<HTMLElement>('[data-stack-root]')
+
+    if (!root || root.dataset.initialized === 'true') {
+      return
+    }
+
+    root.dataset.initialized = 'true'
+
+    const intro = root.querySelector<HTMLElement>('[data-stack-intro]')
+    const result = root.querySelector<HTMLElement>('[data-stack-result]')
+    const nameElement = root.querySelector<HTMLElement>('[data-stack-name]')
+    const whereElement = root.querySelector<HTMLElement>('[data-stack-where]')
+    const items = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stack-item]'))
+
+    if (!intro || !result || !nameElement || !whereElement) {
+      return
+    }
+
+    let selectedName = ''
+
+    const selectItem = (label: string, usage: string): void => {
+      const nextName = selectedName === label ? '' : label
+      selectedName = nextName
+
+      for (const item of items) {
+        if (item.dataset.stackItem === nextName) {
+          item.setAttribute('aria-current', 'true')
+        } else {
+          item.removeAttribute('aria-current')
+        }
+      }
+
+      if (!nextName) {
+        intro.hidden = false
+        result.hidden = true
+        return
+      }
+
+      nameElement.textContent = nextName
+      whereElement.textContent = usage
+      intro.hidden = true
+      result.hidden = false
+    }
+
+    const controller = new AbortController()
+
+    root.addEventListener(
+      'click',
+      (event) => {
+        const item =
+          event.target instanceof Element
+            ? event.target.closest<HTMLButtonElement>('[data-stack-item]')
+            : null
+        const label = item?.dataset.stackItem
+        const usage = item?.dataset.stackUsage
+
+        if (label && usage) {
+          selectItem(label, usage)
+        }
+      },
+      { signal: controller.signal },
+    )
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        controller.abort()
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', bindStackWindow)
+</script>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .status {
+    margin: 0;
+    padding: 0.875rem var(--space-pad-x);
+    border-bottom: 1px solid var(--color-hair);
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .selected-name {
+    color: var(--color-text);
+    font-weight: 650;
+  }
+
+  .group {
+    padding: 0.875rem var(--space-pad-x) 0.5rem;
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .group:last-child {
+    border-bottom: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .tool {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.75rem 0.25rem 0.625rem;
+    border-radius: var(--radius-chrome);
+    text-align: center;
+  }
+
+  .tool:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .tool[aria-current='true'] {
+    background: var(--color-selection);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  .tile {
+    width: 3.5rem;
+    height: 3.5rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-chrome);
+    background: var(--color-glass-raised);
+  }
+
+  .monogram {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  @media (width <= 47.5rem) {
+    .status,
+    .group {
+      padding-inline: 1.125rem;
+    }
+  }
+</style>
