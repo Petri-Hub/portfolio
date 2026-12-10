@@ -1,0 +1,34 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import AboutWindow from '@/components/about/AboutWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'about'),
+  'en-us': getRelativeLocaleUrl('en-us', 'about'),
+}
+
+const aboutApp = desktopApps.about
+---
+
+<DesktopLayout
+  title={strings.about.title}
+  description={strings.about.description}
+  alternates={alternates}
+  activeApp="about"
+  window={{
+    title: strings.apps.about.title,
+    icon: aboutApp.icon,
+    width: aboutApp.size[0],
+    height: aboutApp.size[1],
+  }}
+>
+  <AboutWindow language={language} strings={strings} />
+</DesktopLayout>

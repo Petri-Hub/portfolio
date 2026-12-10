@@ -1,0 +1,34 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import ContactWindow from '@/components/contact/ContactWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'contact'),
+  'en-us': getRelativeLocaleUrl('en-us', 'contact'),
+}
+
+const contactApp = desktopApps.contact
+---
+
+<DesktopLayout
+  title={strings.contact.title}
+  description={strings.contact.description}
+  alternates={alternates}
+  activeApp="contact"
+  window={{
+    title: strings.apps.contact.title,
+    icon: contactApp.icon,
+    width: contactApp.size[0],
+    height: contactApp.size[1],
+  }}
+>
+  <ContactWindow strings={strings} />
+</DesktopLayout>

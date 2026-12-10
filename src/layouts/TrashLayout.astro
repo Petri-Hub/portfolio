@@ -1,0 +1,34 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import TrashWindow from '@/components/trash/TrashWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'trash'),
+  'en-us': getRelativeLocaleUrl('en-us', 'trash'),
+}
+
+const trashApp = desktopApps.trash
+---
+
+<DesktopLayout
+  title={strings.trash.title}
+  description={strings.trash.description}
+  alternates={alternates}
+  activeApp="trash"
+  window={{
+    title: strings.apps.trash.title,
+    icon: trashApp.icon,
+    width: trashApp.size[0],
+    height: trashApp.size[1],
+  }}
+>
+  <TrashWindow language={language} strings={strings} />
+</DesktopLayout>

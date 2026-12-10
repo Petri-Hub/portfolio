@@ -13,6 +13,12 @@
         "http://localhost/en-us/experience/",
         "http://localhost/pt-br/stack/",
         "http://localhost/en-us/stack/",
+        "http://localhost/pt-br/contact/",
+        "http://localhost/en-us/contact/",
+        "http://localhost/pt-br/about/",
+        "http://localhost/en-us/about/",
+        "http://localhost/pt-br/trash/",
+        "http://localhost/en-us/trash/",
         "http://localhost/pt-br/404/",
         "http://localhost/en-us/404/"
       ]

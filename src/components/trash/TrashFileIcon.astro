@@ -1,0 +1,121 @@
+---
+import type { TrashFileKind } from '@/types/content.types'
+
+type Props = {
+  kind: TrashFileKind
+}
+
+const { kind } = Astro.props
+
+type DocumentBadge = {
+  label: string
+  fill: string
+  text: string
+}
+
+const badges: Record<Exclude<TrashFileKind, 'folder' | 'app'>, DocumentBadge> = {
+  zip: { label: 'ZIP', fill: 'var(--color-plog-crimson)', text: 'var(--color-on-danger)' },
+  pdf: { label: 'PDF', fill: 'var(--color-danger)', text: 'var(--color-on-danger)' },
+  js: { label: 'JS', fill: 'var(--color-accent)', text: 'var(--color-on-accent)' },
+  php: { label: 'PHP', fill: 'var(--color-plog-blue)', text: 'var(--color-on-danger)' },
+  slides: { label: 'KEY', fill: 'var(--color-terra)', text: 'var(--color-on-danger)' },
+  core: { label: 'CORE', fill: 'var(--color-faint)', text: 'var(--color-on-danger)' },
+}
+---
+
+{kind === 'folder' ? (
+  <svg class="file-icon" viewBox="0 0 64 52" aria-hidden="true">
+    <path
+      d="M5 11a4 4 0 0 1 4-4h13l5 5h28a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"
+      class="folder-body"
+    />
+    <path d="M5 19h54" class="folder-crease" />
+  </svg>
+) : kind === 'app' ? (
+  <svg class="file-icon" viewBox="0 0 64 52" aria-hidden="true">
+    <rect x="13" y="4" width="38" height="38" rx="10" class="sheet" />
+    <path d="M38 14 27 24l11 10M27 24h-6" class="app-glyph" />
+  </svg>
+) : (
+  <svg class="file-icon" viewBox="0 0 64 52" aria-hidden="true">
+    <path d="M17 3h22l10 10v34a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" class="sheet" />
+    <path d="M39 3v8a2 2 0 0 0 2 2h8" class="fold" />
+    {kind === 'zip' ? (
+      <>
+        <path d="M32 4v4M32 11v4M32 18v4" class="zip-teeth" />
+        <rect x="29" y="23" width="6" height="7" rx="1.5" class="zip-pull" />
+      </>
+    ) : (
+      <path d="M21 20h18M21 25h22M21 30h14" class="sheet-lines" />
+    )}
+    <rect x="19" y="36" width="26" height="9" rx="2.5" fill={badges[kind].fill} />
+    <text x="32" y="42.6" text-anchor="middle" class="badge-label" fill={badges[kind].text}>
+      {badges[kind].label}
+    </text>
+  </svg>
+)}
+
+<style>
+  .file-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .folder-body {
+    fill: color-mix(in srgb, var(--color-accent) 24%, transparent);
+    stroke: color-mix(in srgb, var(--color-accent) 72%, var(--color-text));
+    stroke-width: 0.8;
+    stroke-linejoin: round;
+  }
+
+  .folder-crease {
+    stroke: color-mix(in srgb, var(--color-accent) 72%, var(--color-text));
+    stroke-width: 0.8;
+  }
+
+  .sheet {
+    fill: var(--color-glass-raised);
+    stroke: var(--color-hair-strong);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .fold {
+    fill: none;
+    stroke: var(--color-hair-strong);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .app-glyph {
+    fill: none;
+    stroke: var(--color-plog-blue);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .zip-teeth {
+    stroke: var(--color-hair-strong);
+    stroke-width: 2.2;
+  }
+
+  .zip-pull {
+    fill: none;
+    stroke: var(--color-hair-strong);
+    stroke-width: 1.6;
+  }
+
+  .sheet-lines {
+    stroke: var(--color-hair-strong);
+    stroke-width: 1.6;
+    opacity: 0.55;
+  }
+
+  .badge-label {
+    font-family: var(--font-mono);
+    font-size: 6.5px;
+    font-weight: 700;
+  }
+</style>

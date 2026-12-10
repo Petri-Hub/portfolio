@@ -1,0 +1,233 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { profile } from '@/data/profile.data'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'about' | 'activity'>
+}
+
+const { language, strings } = Astro.props
+
+const now = new Date()
+const totalMonths = Math.max(
+  0,
+  (now.getFullYear() - profile.careerStartYear) * 12 +
+    (now.getMonth() + 1 - profile.careerStartMonth),
+)
+const uptimeYears = Math.floor(totalMonths / 12)
+const uptimeMonths = totalMonths % 12
+const initialUptime = `${uptimeYears} years, ${uptimeMonths} months ${strings.about.values.uptimeSuffix}`
+
+const homelabServiceCount = Object.keys(strings.activity.lab.serviceDescriptions).length
+
+const labHref = `${getRelativeLocaleUrl(language, desktopApps.lab.slug)}#lab`
+const experienceHref = getRelativeLocaleUrl(language, desktopApps.experience.slug)
+const changelogHref = `${getRelativeLocaleUrl(language, desktopApps.activity.slug)}#commits`
+---
+
+<div class="about">
+  <div class="mono-mark" aria-hidden="true">
+    P
+  </div>
+
+  <div class="details">
+    <h1>petri.zip</h1>
+    <p class="version">{strings.about.version}</p>
+
+    <dl class="specs">
+      <dt>{strings.about.fields.engineer}</dt>
+      <dd>{profile.name}</dd>
+
+      <dt>{strings.about.fields.role}</dt>
+      <dd>{strings.about.values.role}</dd>
+
+      <dt>{strings.about.fields.location}</dt>
+      <dd>{strings.about.values.location}</dd>
+
+      <dt>{strings.about.fields.uptime}</dt>
+      <dd
+        data-about-uptime
+        data-start-year={profile.careerStartYear}
+        data-start-month={profile.careerStartMonth}
+        data-uptime-suffix={strings.about.values.uptimeSuffix}
+      >
+        {initialUptime}
+      </dd>
+
+      <dt>{strings.about.fields.languages}</dt>
+      <dd>{strings.about.values.languages}</dd>
+
+      <dt>{strings.about.fields.memory}</dt>
+      <dd>{strings.about.values.memory}</dd>
+
+      <dt>{strings.about.fields.storage}</dt>
+      <dd>
+        <a href={labHref}>{strings.about.values.storageLink}</a>, {homelabServiceCount}{' '}
+        {strings.about.values.storageSuffix}
+      </dd>
+
+      <dt>{strings.about.fields.shell}</dt>
+      <dd>{strings.about.values.shell}</dd>
+
+      <dt>{strings.about.fields.wallpaper}</dt>
+      <dd>{strings.about.values.wallpaper}</dd>
+    </dl>
+
+    <div class="actions">
+      <a class="button" href={experienceHref}>
+        <Icon name="work" size={16} />
+        {strings.about.experienceAction}
+      </a>
+      <a class="button" href={changelogHref}>
+        <Icon name="reload" size={16} />
+        {strings.about.changelogAction}
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const syncUptime = (): void => {
+    const element = document.querySelector<HTMLElement>('[data-about-uptime]')
+
+    if (!element) {
+      return
+    }
+
+    const startYear = Number(element.dataset.startYear)
+    const startMonth = Number(element.dataset.startMonth)
+    const suffix = element.dataset.uptimeSuffix ?? ''
+
+    if (!Number.isFinite(startYear) || !Number.isFinite(startMonth)) {
+      return
+    }
+
+    const today = new Date()
+    const totalMonths = Math.max(
+      0,
+      (today.getFullYear() - startYear) * 12 + (today.getMonth() + 1 - startMonth),
+    )
+    const years = Math.floor(totalMonths / 12)
+    const months = totalMonths % 12
+
+    element.textContent = `${years} years, ${months} months ${suffix}`
+  }
+
+  document.addEventListener('astro:page-load', syncUptime)
+</script>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 9.375rem minmax(0, 1fr);
+    gap: 1.625rem;
+    align-items: start;
+    padding: 1.75rem 1.875rem;
+  }
+
+  .mono-mark {
+    width: 8.25rem;
+    height: 8.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-window);
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-accent) 78%, var(--color-paper)),
+      color-mix(in srgb, var(--color-accent) 88%, var(--color-on-accent))
+    );
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2.125rem;
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .version {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.4375rem 1rem;
+    margin: 1rem 0 1.125rem;
+    font-size: 0.875rem;
+  }
+
+  dt {
+    color: var(--color-faint);
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd a {
+    color: var(--color-accent-ink);
+    text-decoration: underline dashed;
+    text-decoration-color: color-mix(in srgb, var(--color-accent-ink) 55%, transparent);
+    text-underline-offset: 0.25em;
+  }
+
+  dd a:hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .button:hover {
+    background: var(--color-well);
+  }
+
+  @media (width <= 47.5rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      padding: 1.375rem 1.125rem;
+    }
+
+    .mono-mark {
+      width: 5.25rem;
+      height: 5.25rem;
+      font-size: 2.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,432 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import Trail from '@/components/shared/Trail.astro'
+import TrashFileIcon from './TrashFileIcon.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { trashGroups, trashItems } from '@/data/trash.data'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'trash'>
+}
+
+const { language, strings } = Astro.props
+
+const groupedItems = trashGroups.map((group) => ({
+  id: group,
+  label: strings.trash.groups[group],
+  items: trashItems.filter((item) => item.group === group),
+}))
+
+const projectsHref = getRelativeLocaleUrl(language, desktopApps.projects.slug)
+---
+
+<div class="trash-shell" data-trash-root data-not-emptied={strings.trash.notEmptiedToast}>
+  <h1 class="sr-only">{strings.trash.title}</h1>
+
+  <div class="trash-bar">
+    <p class="bar-copy">
+      {strings.trash.barLead} {trashItems.length} {strings.trash.itemsCountSuffix}
+    </p>
+    <button type="button" class="button" data-empty-trash>
+      <Icon name="trash" size={16} />
+      {strings.trash.emptyAction}
+    </button>
+  </div>
+
+  <div class="trash-split" data-trash-split data-has-selection="false">
+    <div class="groups">
+      {groupedItems.map((group) => (
+        <section class="group">
+          <h2 class="group-heading">{group.label}</h2>
+          <div class="files">
+            {group.items.map((item) => (
+              <button type="button" class="file" data-trash-select={item.id}>
+                <span class="file-art">
+                  <TrashFileIcon kind={item.kind} />
+                </span>
+                <span class="file-name">{item.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <aside class="info">
+      <div class="empty-info" data-trash-empty>
+        <h2 class="info-label">{strings.trash.getInfoHeading}</h2>
+        <p class="empty-prompt">{strings.trash.getInfoPrompt}</p>
+        <Trail links={[{ label: strings.trash.whatReplacedThem, href: projectsHref }]} />
+      </div>
+
+      {trashItems.map((item) => {
+        const copy = strings.trash.items[item.id]
+
+        return (
+          <section class="detail" data-trash-panel={item.id} hidden>
+            <button type="button" class="button back-button" data-trash-clear>
+              <Icon name="back" size={16} />
+              {strings.trash.backToTrash}
+            </button>
+
+            <div class="detail-art">
+              <TrashFileIcon kind={item.kind} />
+            </div>
+
+            <h2 class="detail-name">{item.name}</h2>
+
+            <dl class="kv">
+              <dt>{strings.trash.kindLabel}</dt>
+              <dd>{strings.trash.singularGroups[item.group]}</dd>
+
+              <dt>{strings.trash.deletedLabel}</dt>
+              <dd>{copy.deleted}</dd>
+
+              <dt>{strings.trash.sizeLabel}</dt>
+              <dd>{copy.size}</dd>
+            </dl>
+
+            <h3 class="info-label">{strings.trash.whyHeading}</h3>
+            <p class="why">{copy.why}</p>
+
+            <h3 class="info-label kept-heading">{strings.trash.keptHeading}</h3>
+            <p class="kept">{copy.kept}</p>
+          </section>
+        )
+      })}
+    </aside>
+  </div>
+</div>
+
+<script>
+  const bindTrashWindow = (): void => {
+    const root = document.querySelector<HTMLElement>('[data-trash-root]')
+
+    if (!root || root.dataset.initialized === 'true') {
+      return
+    }
+
+    const split = root.querySelector<HTMLElement>('[data-trash-split]')
+    const emptyInfo = root.querySelector<HTMLElement>('[data-trash-empty]')
+
+    if (!split || !emptyInfo) {
+      return
+    }
+
+    root.dataset.initialized = 'true'
+
+    const items = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-trash-select]'))
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-trash-panel]'))
+    const validIds = new Set(
+      panels
+        .map((panel) => panel.dataset.trashPanel)
+        .filter((id): id is string => typeof id === 'string'),
+    )
+    const notEmptiedToast = root.dataset.notEmptied ?? ''
+
+    let activeId = ''
+
+    const setSelection = (id: string, updateHash: boolean): void => {
+      const nextId = validIds.has(id) ? id : ''
+      activeId = nextId
+      split.dataset.hasSelection = nextId ? 'true' : 'false'
+      emptyInfo.hidden = Boolean(nextId)
+
+      for (const item of items) {
+        if (item.dataset.trashSelect === nextId) {
+          item.setAttribute('aria-current', 'true')
+        } else {
+          item.removeAttribute('aria-current')
+        }
+      }
+
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.trashPanel !== nextId
+      }
+
+      if (updateHash) {
+        const nextUrl = nextId
+          ? `#${nextId}`
+          : `${window.location.pathname}${window.location.search}`
+        window.history.replaceState(null, '', nextUrl)
+      }
+    }
+
+    const applyHashSelection = (): void => {
+      const hashId = window.location.hash.slice(1)
+
+      if (validIds.has(hashId)) {
+        setSelection(hashId, false)
+      }
+    }
+
+    applyHashSelection()
+
+    const controller = new AbortController()
+
+    root.addEventListener(
+      'click',
+      (event) => {
+        if (!(event.target instanceof Element)) {
+          return
+        }
+
+        if (event.target.closest('[data-empty-trash]')) {
+          document.dispatchEvent(
+            new CustomEvent('petri:toast', { detail: { title: notEmptiedToast } }),
+          )
+          return
+        }
+
+        if (event.target.closest('[data-trash-clear]')) {
+          setSelection('', true)
+          return
+        }
+
+        const item = event.target.closest<HTMLButtonElement>('[data-trash-select]')
+        const targetId = item?.dataset.trashSelect
+
+        if (targetId) {
+          setSelection(activeId === targetId ? '' : targetId, true)
+        }
+      },
+      { signal: controller.signal },
+    )
+
+    window.addEventListener('hashchange', applyHashSelection, { signal: controller.signal })
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        controller.abort()
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', bindTrashWindow)
+</script>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .trash-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .trash-bar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .bar-copy {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-faint);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .button:hover {
+    background: var(--color-well);
+  }
+
+  .trash-split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .groups {
+    overflow: auto;
+    padding: 0.375rem 1rem 1.25rem;
+  }
+
+  .group-heading {
+    margin: 0.875rem 0.25rem 0.25rem;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  .file {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.375rem;
+    padding: 0.75rem 0.375rem 0.625rem;
+    border-radius: var(--radius-control);
+    text-align: center;
+  }
+
+  .file:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .file[aria-current='true'] {
+    background: var(--color-selection);
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+
+  .file-art {
+    width: 4rem;
+    height: 3.25rem;
+    opacity: 0.82;
+    filter: saturate(0.7);
+  }
+
+  .file-name {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .info {
+    overflow: auto;
+    padding: 1.25rem 1.25rem 1.5rem;
+    border-left: 1px solid var(--color-hair);
+    background: var(--color-glass-subtle);
+  }
+
+  .info-label {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .empty-prompt {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  .back-button {
+    display: none;
+    margin-bottom: 0.75rem;
+  }
+
+  .detail-art {
+    width: 5.25rem;
+    height: 4.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .detail-name {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .kv {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem 0.875rem;
+    margin: 0.875rem -1.25rem;
+    padding: 0.75rem 1.25rem;
+    border-block: 1px solid var(--color-hair);
+    font-size: 0.875rem;
+  }
+
+  .kv dt {
+    color: var(--color-faint);
+  }
+
+  .kv dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .why {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .kept-heading {
+    margin-top: 1.125rem;
+  }
+
+  .kept {
+    margin: 0 -1.25rem;
+    padding: 0.75rem 1.25rem;
+    border-block: 1px solid var(--color-hair);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  @media (width <= 47.5rem) {
+    .trash-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .info {
+      display: none;
+      border-left: 0;
+    }
+
+    .trash-split[data-has-selection='true'] .groups {
+      display: none;
+    }
+
+    .trash-split[data-has-selection='true'] .info {
+      display: block;
+    }
+
+    .back-button {
+      display: inline-flex;
+    }
+  }
+</style>

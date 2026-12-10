@@ -10,7 +10,7 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | 1    | Foundation                         | Done        |
 | 2    | Design spec, decisions and content | Done        |
 | 3    | Desktop shell, tokens and routing  | Done        |
-| 4    | Static portfolio windows           | In progress |
+| 4    | Static portfolio windows           | Done        |
 | 5    | Live data and interactive apps     | Not started |
 | 6    | Portuguese copy, polish and launch | Not started |
 
@@ -59,8 +59,8 @@ Port the static windows one focused pull request at a time, using plain Astro co
 Planned pull requests:
 
 1. **README and Resume:** centered hero with time-of-day greeting, TL;DR, traits, main technologies, bio, jump grid, and the printable single-page Resume view with Print / Save as PDF. Adds the brand marks and the shared band and cell layout pieces. [#12](https://github.com/Petri-Hub/portfolio/pull/12), merged.
-2. **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used. This pull request.
-3. **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg.
+2. **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used. [#14](https://github.com/Petri-Hub/portfolio/pull/14), merged.
+3. **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg. This pull request.
 
 ## 5. Live data and interactive apps
 
