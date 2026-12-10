@@ -1,0 +1,41 @@
+---
+import { markShapes } from '@/data/marks.data'
+import type { MarkId } from '@/types/content.types'
+
+type Props = {
+  name: MarkId
+  size?: number
+}
+
+const { name, size = 16 } = Astro.props
+const shape = markShapes[name]
+const viewBox = shape.kind === 'path' ? (shape.viewBox ?? '0 0 24 24') : '0 0 24 24'
+---
+
+<svg class="mark" width={size} height={size} viewBox={viewBox} aria-hidden="true">
+  {shape.kind === 'text' ? (
+    <>
+      {shape.boxed && <rect x="1" y="1" width="22" height="22" rx="4" fill="currentColor" />}
+      <text
+        x="12"
+        y={shape.boxed ? 17.5 : 16}
+        text-anchor="middle"
+        font-family="var(--font-text)"
+        font-weight="800"
+        font-size={shape.boxed ? 13 : 11}
+        fill={shape.boxed ? 'var(--color-plate-base)' : 'currentColor'}
+      >
+        {shape.text}
+      </text>
+    </>
+  ) : (
+    <path d={shape.path} fill="currentColor" fill-rule={shape.fillRule} />
+  )}
+</svg>
+
+<style>
+  .mark {
+    display: block;
+    flex: none;
+  }
+</style>

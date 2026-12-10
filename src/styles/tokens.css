@@ -51,6 +51,12 @@
   --color-plog-blue: light-dark(#24539e, #8fa5be);
   --color-plog-crimson: light-dark(#a3172f, #c98272);
 
+  --color-paper: #ffffff;
+  --color-paper-ink: #16181c;
+  --color-paper-muted: #4c525c;
+  --color-paper-faint: #6b7280;
+  --color-paper-hair: #dfe1e5;
+
   --shadow-bar: light-dark(
     0 10px 30px -14px rgba(10, 16, 24, 0.28),
     0 10px 30px -14px rgba(0, 0, 0, 0.65)
@@ -78,6 +84,8 @@
   --rail-width: 6.5rem;
   --space-pad-x: 1.5rem;
   --space-pad-y: 1.125rem;
+  --space-cell-x: 1.125rem;
+  --space-cell-y: 1.125rem;
   --width-column: 40rem;
 }
 

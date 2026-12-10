@@ -82,6 +82,12 @@
       transition: none !important;
     }
   }
+
+  @media print {
+    body {
+      background: var(--color-paper);
+    }
+  }
 }
 
 @keyframes window-pop-in {

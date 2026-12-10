@@ -157,4 +157,10 @@ const { dismissLabel } = Astro.props
     background: var(--color-well);
     color: var(--color-text);
   }
+
+  @media print {
+    .toast-region {
+      display: none;
+    }
+  }
 </style>

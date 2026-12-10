@@ -657,4 +657,10 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
       padding-inline: 0.25rem;
     }
   }
+
+  @media print {
+    .menu-bar {
+      display: none;
+    }
+  }
 </style>

@@ -48,6 +48,19 @@ export type MarkId =
   | 'typescript'
   | 'vercel'
 
+export type MarkShape =
+  | {
+      kind: 'path'
+      path: string
+      viewBox?: string
+      fillRule?: 'evenodd'
+    }
+  | {
+      kind: 'text'
+      text: string
+      boxed?: boolean
+    }
+
 export type Technology = {
   label: string
   mark?: MarkId

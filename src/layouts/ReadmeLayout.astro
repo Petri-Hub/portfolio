@@ -1,9 +1,10 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import DesktopLayout from './DesktopLayout.astro'
+import ReadmeWindow from '@/components/readme/ReadmeWindow.astro'
 import StructuredData from '@/components/StructuredData.astro'
 import { desktopApps } from '@/data/desktop.data'
-import { profile, profileLinks } from '@/data/profile.data'
+import { profileLinks } from '@/data/profile.data'
 import { getStrings } from '@/i18n/strings'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
@@ -15,11 +16,6 @@ const alternates: AlternateLanguageLinks = {
   'pt-br': getRelativeLocaleUrl('pt-br'),
   'en-us': getRelativeLocaleUrl('en-us'),
 }
-
-const links = [
-  ...profileLinks.map((link) => ({ name: link.name, href: link.href })),
-  { name: 'Email', href: `mailto:${profile.email}` },
-]
 
 const siteUrl = new URL('/', Astro.site).href
 
@@ -39,7 +35,7 @@ const structuredData = {
       '@id': `${siteUrl}#person`,
       name: strings.site.name,
       url: siteUrl,
-      jobTitle: strings.home.title,
+      jobTitle: strings.readme.title,
       sameAs: profileLinks.map((link) => link.href),
     },
   ],
@@ -49,8 +45,8 @@ const readmeApp = desktopApps.readme
 ---
 
 <DesktopLayout
-  title={strings.home.title}
-  description={strings.home.description}
+  title={strings.readme.title}
+  description={strings.readme.description}
   alternates={alternates}
   activeApp="readme"
   window={{
@@ -61,60 +57,5 @@ const readmeApp = desktopApps.readme
   }}
 >
   <StructuredData slot="head" data={structuredData} />
-
-  <article class="intro">
-    <h1>{strings.home.heading}</h1>
-    {strings.home.paragraphs.map((paragraph) => (
-      <p>{paragraph}</p>
-    ))}
-    <h2>{strings.home.links}</h2>
-    <ul>
-      {links.map((link) => (
-        <li>
-          <a href={link.href}>{link.name}</a>
-        </li>
-      ))}
-    </ul>
-  </article>
+  <ReadmeWindow language={language} strings={strings} />
 </DesktopLayout>
-
-<style>
-  .intro {
-    max-width: 45rem;
-    margin-inline: auto;
-    padding: 2rem;
-  }
-
-  h1 {
-    margin-block: 0 1.25rem;
-    font-size: 2rem;
-  }
-
-  p {
-    margin-block: 0 1rem;
-    color: var(--color-muted);
-  }
-
-  h2 {
-    margin-block: 2rem 0.75rem;
-    color: var(--color-faint);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  ul a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2rem;
-    color: var(--color-accent-ink);
-  }
-</style>

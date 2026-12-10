@@ -121,4 +121,12 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
         max(0.5rem, env(safe-area-inset-bottom, 0px));
     }
   }
+
+  @media print {
+    .stage {
+      position: static;
+      display: block;
+      padding: 0;
+    }
+  }
 </style>

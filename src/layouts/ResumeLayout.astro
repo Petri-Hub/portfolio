@@ -1,0 +1,34 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import ResumeWindow from '@/components/resume/ResumeWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'resume'),
+  'en-us': getRelativeLocaleUrl('en-us', 'resume'),
+}
+
+const resumeApp = desktopApps.resume
+---
+
+<DesktopLayout
+  title={strings.resume.title}
+  description={strings.resume.description}
+  alternates={alternates}
+  activeApp="resume"
+  window={{
+    title: strings.apps.resume.title,
+    icon: resumeApp.icon,
+    width: resumeApp.size[0],
+    height: resumeApp.size[1],
+  }}
+>
+  <ResumeWindow strings={strings} />
+</DesktopLayout>
