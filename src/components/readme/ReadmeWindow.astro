@@ -1,0 +1,441 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import Icon from '@/components/shared/Icon.astro'
+import Mark from '@/components/shared/Mark.astro'
+import Trail from '@/components/shared/Trail.astro'
+import WindowBand from '@/components/shared/WindowBand.astro'
+import WindowCell from '@/components/shared/WindowCell.astro'
+import WindowCells from '@/components/shared/WindowCells.astro'
+import { agents } from '@/data/agent.data'
+import { desktopApps } from '@/data/desktop.data'
+import { profile, profileLinks, readmeTechnologies } from '@/data/profile.data'
+import { featuredProjects } from '@/data/project.data'
+import { stackGroups } from '@/data/stack.data'
+import type { AppId, IconId } from '@/types/desktop.types'
+import type { ReadmeTraitId, TextSegment } from '@/types/content.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+import { getLanguageDetails } from '@/utils/locale.utils'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'readme' | 'desktop' | 'apps' | 'stack' | 'activity' | 'blog'>
+}
+
+const { language, strings } = Astro.props
+
+const appHref = (app: AppId): string => getRelativeLocaleUrl(language, desktopApps[app].slug)
+
+type TrailLink = {
+  label: string
+  href: string
+}
+
+const traitOrder: readonly ReadmeTraitId[] = ['ai', 'fintech', 'ownership']
+
+const traitLinks: Record<ReadmeTraitId, readonly TrailLink[]> = {
+  ai: [
+    { label: strings.readme.traitLinks.meetAgents, href: appHref('agents') },
+    { label: strings.readme.traitLinks.metaHarness, href: appHref('projects') },
+    { label: strings.readme.traitLinks.agenticSkills, href: profile.skillsUrl },
+  ],
+  fintech: [
+    { label: strings.readme.traitLinks.fintechWork, href: appHref('experience') },
+    { label: strings.readme.traitLinks.meetGlobals, href: profile.globalsUrl },
+  ],
+  ownership: [{ label: strings.readme.traitLinks.jobByJob, href: appHref('experience') }],
+}
+
+const aboutTrail: readonly TrailLink[] = [
+  { label: strings.readme.aboutLinks.peekHomelab, href: appHref('lab') },
+  { label: strings.readme.aboutLinks.checkBlog, href: appHref('blog') },
+  { label: strings.readme.aboutLinks.codeOnGithub, href: profile.githubUrl },
+]
+
+type JumpEntry = {
+  href: string
+  icon: IconId
+  label: string
+  figure: string
+  blurb: string
+}
+
+const homelabServiceCount = Object.keys(strings.activity.lab.serviceDescriptions).length
+
+const jumpEntries: readonly JumpEntry[] = [
+  {
+    href: appHref('experience'),
+    icon: 'work',
+    label: strings.apps.experience.label,
+    figure: strings.readme.jumpYears,
+    blurb: strings.apps.experience.blurb,
+  },
+  {
+    href: appHref('projects'),
+    icon: 'folder',
+    label: strings.apps.projects.label,
+    figure: `${featuredProjects.length}`,
+    blurb: strings.apps.projects.blurb,
+  },
+  {
+    href: appHref('stack'),
+    icon: 'apps',
+    label: strings.apps.stack.label,
+    figure: `${stackGroups.length}`,
+    blurb: strings.apps.stack.blurb,
+  },
+  {
+    href: appHref('lab'),
+    icon: 'server',
+    label: strings.apps.lab.label,
+    figure: `${homelabServiceCount}`,
+    blurb: strings.apps.lab.blurb,
+  },
+  {
+    href: appHref('agents'),
+    icon: 'bot',
+    label: strings.apps.agents.label,
+    figure: `${agents.length}`,
+    blurb: strings.apps.agents.blurb,
+  },
+  {
+    href: appHref('blog'),
+    icon: 'pen',
+    label: strings.apps.blog.label,
+    figure: `${strings.blog.samplePosts.length} ${strings.readme.jumpPostsSuffix}`,
+    blurb: strings.apps.blog.blurb,
+  },
+]
+
+const isTextLink = (segment: TextSegment): segment is Exclude<TextSegment, string> =>
+  typeof segment !== 'string'
+
+const lastUpdated = new Intl.DateTimeFormat(getLanguageDetails(language).tag, {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+}).format(new Date())
+---
+
+<article class="readme">
+  <WindowBand wide hero>
+    <p class="hello">
+      <span
+        data-greeting
+        data-morning={strings.desktop.greetings.morning}
+        data-afternoon={strings.desktop.greetings.afternoon}
+        data-evening={strings.desktop.greetings.evening}
+        data-late={strings.desktop.greetings.late}
+      >
+        {strings.desktop.greetings.evening}
+      </span>{' '}
+      {strings.readme.greetingSuffix}
+    </p>
+    <h1>{profile.name}</h1>
+    <p class="lede">{strings.readme.tldr.join(' ')}</p>
+    <div class="cta">
+      <a class="button" href={appHref('contact')}>
+        <Icon name="mail" size={16} />
+        {strings.readme.ctaContact}
+      </a>
+      <a class="quiet" href={appHref('resume')}>
+        <Icon name="resume" size={16} />
+        {strings.readme.ctaResume}
+      </a>
+      {profileLinks.slice(0, 2).map((link) => (
+        <a class="quiet" href={link.href} target="_blank" rel="noopener">
+          <Mark name={link.mark} />
+          {link.name}
+        </a>
+      ))}
+    </div>
+  </WindowBand>
+
+  <WindowBand wide compact label={strings.readme.whyHeading} />
+  <WindowCells columns={3}>
+    {traitOrder.map((trait) => (
+      <WindowCell variant="why">
+        <h3 class="trait-title">{strings.readme.traits[trait].title}</h3>
+        <p class="trait-text">{strings.readme.traits[trait].lines.join(' ')}</p>
+        <Trail links={traitLinks[trait]} />
+      </WindowCell>
+    ))}
+  </WindowCells>
+
+  <WindowBand wide compact label={strings.readme.technologiesHeading} />
+  <WindowCells columns={4} mediumColumns={2} smallColumns={2}>
+    {readmeTechnologies.map((group) => (
+      <WindowCell>
+        <p class="tech-group">{strings.stack.groups[group.groupId]}</p>
+        <ul class="tech-list">
+          {group.items.map((item) => (
+            <li>
+              {item.mark && <Mark name={item.mark} size={15} />}
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      </WindowCell>
+    ))}
+  </WindowCells>
+
+  <WindowBand wide compact label={strings.readme.aboutHeading} />
+  <WindowBand wide>
+    {strings.readme.aboutParagraphs.map((segments) => (
+      <p class="body">
+        {segments.map((segment) =>
+          isTextLink(segment) ? <a href={appHref(segment.app)}>{segment.label}</a> : segment,
+        )}
+      </p>
+    ))}
+    <p class="facts-line">
+      {strings.readme.facts.map((fact, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true"> / </span>}
+          {fact}
+        </>
+      ))}
+    </p>
+    <Trail links={aboutTrail} />
+  </WindowBand>
+
+  <WindowBand wide compact label={strings.readme.onThisComputerHeading} />
+  <WindowCells columns={3}>
+    {jumpEntries.map((entry) => (
+      <WindowCell href={entry.href}>
+        <b class="jump-title">
+          <Icon name={entry.icon} size={17} />
+          {entry.label}
+        </b>
+        <em class="jump-figure">{entry.figure}</em>
+        <span class="jump-blurb">{entry.blurb}</span>
+      </WindowCell>
+    ))}
+  </WindowCells>
+
+  <WindowBand wide>
+    <p class="updated">
+      {strings.readme.lastUpdatedPrefix} {lastUpdated}.
+    </p>
+  </WindowBand>
+</article>
+
+<script>
+  type GreetingKey = 'morning' | 'afternoon' | 'evening' | 'late'
+
+  const getGreetingKey = (hour: number): GreetingKey => {
+    if (hour >= 22 || hour < 5) {
+      return 'late'
+    }
+
+    if (hour >= 18) {
+      return 'evening'
+    }
+
+    if (hour >= 12) {
+      return 'afternoon'
+    }
+
+    return 'morning'
+  }
+
+  const applyGreeting = (): void => {
+    const element = document.querySelector<HTMLElement>('[data-greeting]')
+
+    if (!element) {
+      return
+    }
+
+    const greeting = element.dataset[getGreetingKey(new Date().getHours())]
+
+    if (greeting) {
+      element.textContent = greeting
+    }
+  }
+
+  document.addEventListener('astro:page-load', applyGreeting)
+</script>
+
+<style>
+  .readme {
+    max-width: 47.5rem;
+    min-height: 100%;
+    margin-inline: auto;
+    box-shadow:
+      -1px 0 var(--color-hair),
+      1px 0 var(--color-hair);
+  }
+
+  .hello {
+    margin: 0 0 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.875rem, 4vw, 2.625rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 750;
+    text-align: center;
+  }
+
+  .lede {
+    max-width: 36.25rem;
+    margin: 0.875rem auto 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    color: var(--color-muted);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.375rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-control);
+    background: var(--color-text);
+    color: var(--color-plate-base);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .button:hover {
+    opacity: 0.9;
+  }
+
+  .quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .quiet:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .trait-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .trait-text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  .tech-group {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .tech-list {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+
+  .tech-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5625rem;
+  }
+
+  .body {
+    margin: 0 0 0.875rem;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .body a {
+    font-weight: 550;
+  }
+
+  .facts-line {
+    margin: 0 0 1.125rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .facts-line span {
+    color: var(--color-faint);
+  }
+
+  .jump-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.375rem;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .jump-figure {
+    display: block;
+    margin: 0 0 0.375rem;
+    font-style: normal;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .jump-blurb {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  .updated {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-faint);
+  }
+
+  @media (width <= 47.5rem) {
+    .readme {
+      box-shadow: none;
+    }
+
+    .lede {
+      text-wrap: pretty;
+    }
+
+    .button {
+      flex-basis: 100%;
+      justify-content: center;
+    }
+  }
+</style>

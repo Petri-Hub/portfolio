@@ -1,0 +1,37 @@
+---
+type Props = {
+  href?: string
+  variant?: 'default' | 'why'
+}
+
+const { href, variant = 'default' } = Astro.props
+const Tag = href ? 'a' : 'div'
+const linkAttributes = href ? { href } : {}
+---
+
+<Tag class="cell" data-variant={variant} {...linkAttributes}>
+  <slot />
+</Tag>
+
+<style>
+  .cell {
+    display: block;
+    padding: var(--space-cell-y) var(--space-cell-x);
+    border: 0 solid var(--color-hair);
+    border-width: 0 0 1px 1px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .cell[data-variant='why'] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.5rem;
+    padding: 1.25rem 1.375rem;
+  }
+
+  a.cell:hover {
+    background: var(--color-well);
+  }
+</style>

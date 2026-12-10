@@ -289,4 +289,25 @@ const windowTransition: TransitionDirectionalAnimations = {
       display: none;
     }
   }
+
+  @media print {
+    .window {
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .window-bar {
+      display: none;
+    }
+
+    .window-body {
+      overflow: visible;
+      background: none;
+    }
+  }
 </style>

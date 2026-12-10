@@ -9,8 +9,8 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | 0    | Research and grounding             | Done        |
 | 1    | Foundation                         | Done        |
 | 2    | Design spec, decisions and content | Done        |
-| 3    | Desktop shell, tokens and routing  | In progress |
-| 4    | Static portfolio windows           | Not started |
+| 3    | Desktop shell, tokens and routing  | Done        |
+| 4    | Static portfolio windows           | In progress |
 | 5    | Live data and interactive apps     | Not started |
 | 6    | Portuguese copy, polish and launch | Not started |
 
@@ -45,7 +45,7 @@ Build the desktop frame and design system on top of `BaseLayout`, ready to host 
 
 Planned pull requests:
 
-1. **Desktop shell, fonts and routing:** self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`), Paper/Carbon tokens, `DesktopLayout` with `<ClientRouter />`, `pop` window transitions, OffscreenCanvas Topography wallpaper, top menu bar, icon rails, mobile home grid, `/{locale}/desktop/`, `404` dialog and standalone `500`. [#11](https://github.com/Petri-Hub/portfolio/pull/11), open.
+1. **Desktop shell, fonts and routing:** self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`), Paper/Carbon tokens, `DesktopLayout` with `<ClientRouter />`, `pop` window transitions, OffscreenCanvas Topography wallpaper, top menu bar, icon rails, mobile home grid, `/{locale}/desktop/`, `404` dialog and standalone `500`. [#11](https://github.com/Petri-Hub/portfolio/pull/11), merged.
 
 - Self-hosted fonts (`Geologica`, `Golos Text`, `JetBrains Mono`) and final `tokens.css` (Paper and Carbon palettes, single `--color-accent`, square geometry) and `base.css`.
 - `DesktopLayout` with `<ClientRouter />`, the `pop` window transition, persisted Topography contour canvas wallpaper, top menu bar (menus, theme toggle, real PT/EN locale switch, São Paulo clock), left and right desktop icon rails, mobile phone home grid, tooltips and toasts.
@@ -54,11 +54,13 @@ Planned pull requests:
 
 ## 4. Static portfolio windows
 
-Port the static windows one focused pull request at a time, using plain Astro components and small TypeScript scripts.
+Port the static windows one focused pull request at a time, using plain Astro components and small TypeScript scripts. Every pull request from here on carries screenshots taken in the T3 preview.
 
-- **README and Resume:** centered hero with time-of-day greeting, TL;DR, traits, main technologies, bio, jump grid, and the printable single-page Resume view with Print / Save as PDF.
-- **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used.
-- **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg.
+Planned pull requests:
+
+1. **README and Resume:** centered hero with time-of-day greeting, TL;DR, traits, main technologies, bio, jump grid, and the printable single-page Resume view with Print / Save as PDF. Adds the brand marks and the shared band and cell layout pieces. This pull request.
+2. **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used.
+3. **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg.
 
 ## 5. Live data and interactive apps
 
@@ -72,6 +74,7 @@ Connect the live public sources and build the interactive apps cleanly, with gra
 ## 6. Portuguese copy, polish and launch
 
 - **Portuguese translation:** translate all interface strings and content into `pt-br`, keeping parity with `en-us`.
+- **Hero drift dither:** the Bayer dot art behind the top-right corner of window headers, and the breathing dot blobs behind Pepper and Lemon, as `docs/design.md` describes.
 - **Quality and accessibility:** Lighthouse 100 across audited routes in both locales with analytics on, keyboard navigation, screen reader check, contrast in Paper and Carbon, and reduced motion.
 - **Link preview image:** Wave 1 shipped text-only link cards ([#6](https://github.com/Petri-Hub/portfolio/pull/6)). Add `og:image` (1200x630 PNG, per language if the text differs), `og:image:alt`, `og:image:width` and `og:image:height`, switch `twitter:card` to `summary_large_image`, and add `theme-color`. Verify cards on [opengraph.xyz](https://www.opengraph.xyz), [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), Discord and WhatsApp.
 - **Product analytics:** typed PostHog events for key interactions (resume print, email copy, command palette, terminal commands, outbound links) and `$pageview` tracking across `<ClientRouter />` navigations.

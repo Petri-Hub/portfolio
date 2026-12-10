@@ -1,0 +1,53 @@
+---
+type Props = {
+  label?: string
+  compact?: boolean
+  wide?: boolean
+  hero?: boolean
+}
+
+const { label, compact = false, wide = false, hero = false } = Astro.props
+---
+
+<section class="band" data-compact={compact} data-wide={wide} data-hero={hero}>
+  {label && <h2 class="band-label">{label}</h2>}
+  <slot />
+</section>
+
+<style>
+  .band {
+    padding: var(--space-pad-y) var(--space-pad-x);
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .band:last-child {
+    border-bottom: 0;
+  }
+
+  .band[data-wide] {
+    padding-inline: 2rem;
+  }
+
+  .band[data-compact] {
+    padding-block: 0.5625rem;
+  }
+
+  .band[data-hero] {
+    padding-block: 1.875rem 1.5rem;
+  }
+
+  .band-label {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  @media (width <= 47.5rem) {
+    .band,
+    .band[data-wide] {
+      padding-inline: 1.125rem;
+    }
+  }
+</style>

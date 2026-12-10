@@ -7,17 +7,6 @@ export const ptBr: Strings = {
     name: 'Fernando Petri',
     language: 'Read in English',
   },
-  home: {
-    title: 'Engenheiro de software',
-    description: 'Engenheiro de software focado em backend e plataforma, no Brasil.',
-    heading: 'Fernando Petri',
-    paragraphs: [
-      'Engenheiro de software há quatro anos, nos últimos tempos em sistemas financeiros: meios de pagamento, integrações bancárias e a infraestrutura que mantém tudo de pé. Trabalho na stack inteira, mas rendo mais onde o backend encontra a plataforma.',
-      'Quase tudo o que sei de backend e infraestrutura aprendi em produção, não em curso. Também construo minhas próprias ferramentas de agentes, porque um plano que um modelo consegue seguir vale mais do que um autocomplete mais rápido.',
-      'Moro no Brasil e trabalho remoto. Este site está sendo refeito, então vem mais por aí.',
-    ],
-    links: 'Em outros lugares',
-  },
   errors: {
     404: {
       title: 'Página não encontrada',

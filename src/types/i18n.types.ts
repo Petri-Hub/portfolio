@@ -73,13 +73,6 @@ export type Strings = {
     name: string
     language: string
   }
-  home: {
-    title: string
-    description: string
-    heading: string
-    paragraphs: [string, ...string[]]
-    links: string
-  }
   errors: Record<404 | 500, ErrorStrings>
   desktop: {
     title: string
