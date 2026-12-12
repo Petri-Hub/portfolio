@@ -481,6 +481,11 @@ export const enUs: Strings = {
         statusPage: 'the live status page',
         aiAgents: 'what runs on it: my AI agents',
       },
+      groups: {
+        applications: 'Applications',
+        infrastructure: 'Infrastructure',
+        sandboxes: 'Sandboxes',
+      },
       downLabel: 'down',
       checksLabelTemplate: '{uptime}% of the last {count} checks passed',
       serviceDescriptions: {

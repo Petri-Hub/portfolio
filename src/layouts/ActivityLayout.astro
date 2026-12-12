@@ -1,0 +1,37 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import ActivityWindow from '@/components/activity/ActivityWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { homelabServices } from '@/data/homelab.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabStatus } from '@/services/gatus.service'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'activity'),
+  'en-us': getRelativeLocaleUrl('en-us', 'activity'),
+}
+
+const activityApp = desktopApps.activity
+const status = await getLabStatus().catch(() => undefined)
+---
+
+<DesktopLayout
+  title={strings.activity.title}
+  description={strings.activity.description}
+  alternates={alternates}
+  activeApp="activity"
+  window={{
+    title: strings.apps.activity.title,
+    icon: activityApp.icon,
+    width: activityApp.size[0],
+    height: activityApp.size[1],
+  }}
+>
+  <ActivityWindow strings={strings} services={homelabServices} status={status} />
+</DesktopLayout>

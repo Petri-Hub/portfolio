@@ -1,0 +1,25 @@
+name: Rebuild
+
+on:
+  schedule:
+    # 07:07, 11:37 and 18:07 in São Paulo (UTC-3), off the hour so GitHub's queue is shorter.
+    - cron: '7 10 * * *'
+    - cron: '37 14 * * *'
+    - cron: '7 21 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    name: Rebuild production with fresh data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the Vercel Deploy Hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --request POST "$DEPLOY_HOOK_URL" > /dev/null

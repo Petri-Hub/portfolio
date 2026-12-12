@@ -15,6 +15,8 @@
         "http://localhost/en-us/stack/",
         "http://localhost/pt-br/contact/",
         "http://localhost/en-us/contact/",
+        "http://localhost/pt-br/activity/",
+        "http://localhost/en-us/activity/",
         "http://localhost/pt-br/about/",
         "http://localhost/en-us/about/",
         "http://localhost/pt-br/trash/",
