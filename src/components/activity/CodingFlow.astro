@@ -1,0 +1,174 @@
+---
+import type { FlowChart, FlowPoint } from '@/types/coding.types'
+import { formatDuration, formatShortDate } from '@/utils/coding.utils'
+
+type AxisLabel = {
+  position: number
+  label: string
+}
+
+type Props = {
+  chart: FlowChart
+  points: readonly FlowPoint[]
+  axis: readonly AxisLabel[]
+  caption: string
+  tag: string
+}
+
+const { chart, points, axis, caption, tag } = Astro.props
+
+const getEdge = (position: number): string | undefined => {
+  if (position > 92) {
+    return 'end'
+  }
+
+  return position < 8 ? 'start' : undefined
+}
+
+const getTitle = (point: FlowPoint): string => {
+  const days =
+    point.start === point.end
+      ? formatShortDate(point.end, tag)
+      : `${formatShortDate(point.start, tag)} – ${formatShortDate(point.end, tag)}`
+
+  return `${days}: ${formatDuration(point.seconds)}`
+}
+---
+
+<figure class="flow">
+  <div class="plot" role="img" aria-label={caption}>
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d={chart.paths[0]} opacity="0.28"></path>
+      <path d={chart.paths[1]} opacity="0.5"></path>
+      <path d={chart.paths[2]}></path>
+    </svg>
+
+    {points.map((point, index) => (
+      <i
+        class="hit"
+        title={getTitle(point)}
+        style={`--left: ${(index / points.length) * 100}%; --width: ${100 / points.length}%`}
+      ></i>
+    ))}
+
+    {chart.peaks.map((peak) => (
+      <span
+        class="guide"
+        data-edge={getEdge(peak.position)}
+        style={`--position: ${peak.position}%`}
+      >
+        <b>{formatDuration(points[peak.index]?.seconds ?? 0)}</b>
+      </span>
+    ))}
+  </div>
+
+  <div class="axis" aria-hidden="true">
+    {axis.map((item) => (
+      <span style={`--position: ${item.position}%`}>{item.label}</span>
+    ))}
+  </div>
+
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin: 0;
+  }
+
+  .plot {
+    position: relative;
+    height: 12.5rem;
+    background: radial-gradient(
+      60% 75% at 55% 50%,
+      color-mix(in srgb, var(--color-accent) 16%, transparent),
+      transparent 70%
+    );
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--color-accent);
+  }
+
+  .hit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--left);
+    width: var(--width);
+  }
+
+  .hit:hover {
+    background: var(--color-selection);
+  }
+
+  .guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--position);
+    width: 1px;
+    background: color-mix(in srgb, var(--color-text) 30%, transparent);
+    pointer-events: none;
+  }
+
+  .guide b {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    padding: 0.25rem 0.6875rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    color: var(--color-paper-ink);
+    box-shadow: var(--shadow-popover);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .guide[data-edge='end'] b {
+    transform: translate(-100%, -50%);
+  }
+
+  .guide[data-edge='start'] b {
+    transform: translate(0, -50%);
+  }
+
+  @media (width < 40rem) {
+    .guide:nth-of-type(even) b {
+      top: 22%;
+    }
+
+    .guide:nth-of-type(odd) b {
+      top: 68%;
+    }
+  }
+
+  .axis {
+    position: relative;
+    height: 1.125rem;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    color: var(--color-faint);
+  }
+
+  .axis span {
+    position: absolute;
+    left: var(--position);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  figcaption {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+</style>

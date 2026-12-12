@@ -1,0 +1,138 @@
+---
+import type { Heatmap } from '@/types/coding.types'
+
+type Props = {
+  heatmap: Heatmap
+  todayLabel: string
+  label: string
+}
+
+const { heatmap, todayLabel, label } = Astro.props
+---
+
+<div class="heat" role="img" aria-label={label} style={`--columns: ${heatmap.columns}`}>
+  <div class="pins" aria-hidden="true">
+    <span class="pin" style={`--column: ${heatmap.todayColumn + 1}`}>
+      {todayLabel}
+    </span>
+  </div>
+
+  <div class="months" aria-hidden="true">
+    {heatmap.months.map((month) => (
+      <span>{month}</span>
+    ))}
+  </div>
+
+  <div class="grid" aria-hidden="true">
+    {Array.from({ length: heatmap.offset }, () => (
+      <i data-spacer></i>
+    ))}
+    {heatmap.cells.map((cell) => (
+      <i
+        title={cell.title || undefined}
+        data-level={cell.level}
+        data-today={cell.isToday ? 'true' : undefined}
+        data-future={cell.isFuture ? 'true' : undefined}
+      ></i>
+    ))}
+  </div>
+</div>
+
+<style>
+  .heat {
+    overflow-x: auto;
+    padding-top: 0.125rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .pins,
+  .months,
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: 3px;
+    min-width: calc(var(--columns) * 0.5625rem);
+  }
+
+  .pins {
+    height: 1.25rem;
+    overflow: visible;
+  }
+
+  .pin {
+    position: relative;
+    grid-column: var(--column);
+    justify-self: start;
+    transform: translateX(calc(-50% + 0.3125rem));
+    padding: 0.1875rem 0.375rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pin::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.25rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--color-accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .months {
+    height: 0.875rem;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-faint);
+  }
+
+  .months span {
+    white-space: nowrap;
+  }
+
+  .grid {
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+    gap: 3px;
+  }
+
+  i {
+    aspect-ratio: 1;
+    background: var(--color-heat-empty);
+  }
+
+  i[data-spacer] {
+    visibility: hidden;
+  }
+
+  i[data-level='1'] {
+    background: color-mix(in srgb, var(--color-accent) 32%, var(--color-heat-empty));
+  }
+
+  i[data-level='2'] {
+    background: color-mix(in srgb, var(--color-accent) 55%, var(--color-heat-empty));
+  }
+
+  i[data-level='3'] {
+    background: color-mix(in srgb, var(--color-accent) 78%, var(--color-heat-empty));
+  }
+
+  i[data-level='4'] {
+    background: var(--color-accent);
+  }
+
+  i[data-future] {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--color-hair);
+  }
+
+  i[data-today] {
+    box-shadow: 0 0 0 1.5px var(--color-text);
+  }
+</style>

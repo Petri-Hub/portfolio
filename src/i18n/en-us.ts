@@ -525,6 +525,9 @@ export const enUs: Strings = {
       languagesHeading: 'Languages',
       publicProjectsHeading: 'Public projects',
       noProjectsInRange: 'None in this range.',
+      todayPin: 'Today',
+      unavailable:
+        "The coding numbers couldn't be loaded right now. They come back on the next refresh, which happens three times a day.",
     },
     commits: {
       heading: '{total} contributions on GitHub in a year.',
