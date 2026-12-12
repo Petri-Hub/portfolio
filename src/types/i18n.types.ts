@@ -352,6 +352,7 @@ export type Strings = {
       busiestDayPrefix: string
       latestChangesHeading: string
       todayPin: string
+      unavailable: string
     }
     agents: {
       heading: string

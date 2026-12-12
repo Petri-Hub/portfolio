@@ -1,16 +1,23 @@
 ---
-import type { Heatmap } from '@/types/coding.types'
+import type { Heatmap } from '@/types/heatmap.types'
 
 type Props = {
   heatmap: Heatmap
   todayLabel: string
   label: string
+  tone?: 'accent' | 'ok'
 }
 
-const { heatmap, todayLabel, label } = Astro.props
+const { heatmap, todayLabel, label, tone = 'accent' } = Astro.props
 ---
 
-<div class="heat" role="img" aria-label={label} style={`--columns: ${heatmap.columns}`}>
+<div
+  class="heat"
+  role="img"
+  aria-label={label}
+  data-tone={tone}
+  style={`--columns: ${heatmap.columns}`}
+>
   <div class="pins" aria-hidden="true">
     <span class="pin" style={`--column: ${heatmap.todayColumn + 1}`}>
       {todayLabel}
@@ -40,9 +47,15 @@ const { heatmap, todayLabel, label } = Astro.props
 
 <style>
   .heat {
+    --heat: var(--color-accent);
+
     overflow-x: auto;
     padding-top: 0.125rem;
     padding-bottom: 0.25rem;
+  }
+
+  .heat[data-tone='ok'] {
+    --heat: var(--color-ok);
   }
 
   .pins,
@@ -112,19 +125,19 @@ const { heatmap, todayLabel, label } = Astro.props
   }
 
   i[data-level='1'] {
-    background: color-mix(in srgb, var(--color-accent) 32%, var(--color-heat-empty));
+    background: color-mix(in srgb, var(--heat) 32%, var(--color-heat-empty));
   }
 
   i[data-level='2'] {
-    background: color-mix(in srgb, var(--color-accent) 55%, var(--color-heat-empty));
+    background: color-mix(in srgb, var(--heat) 55%, var(--color-heat-empty));
   }
 
   i[data-level='3'] {
-    background: color-mix(in srgb, var(--color-accent) 78%, var(--color-heat-empty));
+    background: color-mix(in srgb, var(--heat) 78%, var(--color-heat-empty));
   }
 
   i[data-level='4'] {
-    background: var(--color-accent);
+    background: var(--heat);
   }
 
   i[data-future] {

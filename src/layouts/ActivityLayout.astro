@@ -6,7 +6,7 @@ import { desktopApps } from '@/data/desktop.data'
 import { homelabServices } from '@/data/homelab.data'
 import { getStrings } from '@/i18n/strings'
 import { getLabStatus } from '@/services/gatus.service'
-import { getPublicRepositoryNames } from '@/services/github.service'
+import { getGithubActivity, getPublicRepositoryNames } from '@/services/github.service'
 import { getCodingStats } from '@/services/wakapi.service'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
@@ -20,9 +20,10 @@ const alternates: AlternateLanguageLinks = {
 }
 
 const activityApp = desktopApps.activity
-const [status, coding, publicProjects] = await Promise.all([
+const [status, coding, github, publicProjects] = await Promise.all([
   getLabStatus().catch(() => undefined),
   getCodingStats().catch(() => undefined),
+  getGithubActivity().catch(() => undefined),
   getPublicRepositoryNames().catch(() => new Set<string>()),
 ])
 ---
@@ -45,6 +46,7 @@ const [status, coding, publicProjects] = await Promise.all([
     services={homelabServices}
     status={status}
     coding={coding}
+    github={github}
     publicProjects={publicProjects}
   />
 </DesktopLayout>

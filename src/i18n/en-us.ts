@@ -543,6 +543,8 @@ export const enUs: Strings = {
       busiestDayPrefix: 'Busiest day,',
       latestChangesHeading: 'Latest changes to this site',
       todayPin: 'Today',
+      unavailable:
+        "The GitHub numbers couldn't be loaded right now. They come back on the next refresh, which happens three times a day.",
     },
     agents: {
       heading: 'Two AI agents work from my home server.',
