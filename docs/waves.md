@@ -75,8 +75,8 @@ Connect the live public sources and build the interactive apps cleanly, with gra
 Planned pull requests:
 
 1. **Lab status:** `src/services/` with the Gatus client, the `/api/lab` endpoint, the live Lab indicator in the menu bar and ADR 0016. [#16](https://github.com/Petri-Hub/portfolio/pull/16), merged.
-2. **Activity Monitor and Homelab tab:** the Activity window with grouped services, 50-check history, uptime and latency, plus the scheduled rebuild workflow. This pull request.
-3. **Coding tab:** Wakapi client, range switch, flow chart, heatmap and rankings.
+2. **Activity Monitor and Homelab tab:** the Activity window with grouped services, 50-check history, uptime and latency, plus the scheduled rebuild workflow. [#17](https://github.com/Petri-Hub/portfolio/pull/17), merged.
+3. **Coding tab:** Wakapi client, range switch, flow chart, trends, heatmap, languages and public projects. This pull request.
 4. **Projects and Commits:** GitHub repositories, READMEs and contributions.
 5. **Blog:** PLOG RSS reader with an empty state.
 6. **AI agents, Command Palette and Terminal.**

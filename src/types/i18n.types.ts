@@ -336,6 +336,8 @@ export type Strings = {
       languagesHeading: string
       publicProjectsHeading: string
       noProjectsInRange: string
+      todayPin: string
+      unavailable: string
     }
     commits: {
       heading: string

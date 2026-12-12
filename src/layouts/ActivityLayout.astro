@@ -6,6 +6,8 @@ import { desktopApps } from '@/data/desktop.data'
 import { homelabServices } from '@/data/homelab.data'
 import { getStrings } from '@/i18n/strings'
 import { getLabStatus } from '@/services/gatus.service'
+import { getPublicRepositoryNames } from '@/services/github.service'
+import { getCodingStats } from '@/services/wakapi.service'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
@@ -18,7 +20,11 @@ const alternates: AlternateLanguageLinks = {
 }
 
 const activityApp = desktopApps.activity
-const status = await getLabStatus().catch(() => undefined)
+const [status, coding, publicProjects] = await Promise.all([
+  getLabStatus().catch(() => undefined),
+  getCodingStats().catch(() => undefined),
+  getPublicRepositoryNames().catch(() => new Set<string>()),
+])
 ---
 
 <DesktopLayout
@@ -33,5 +39,12 @@ const status = await getLabStatus().catch(() => undefined)
     height: activityApp.size[1],
   }}
 >
-  <ActivityWindow strings={strings} services={homelabServices} status={status} />
+  <ActivityWindow
+    language={language}
+    strings={strings}
+    services={homelabServices}
+    status={status}
+    coding={coding}
+    publicProjects={publicProjects}
+  />
 </DesktopLayout>
