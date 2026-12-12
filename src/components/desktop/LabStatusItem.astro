@@ -41,7 +41,8 @@ const { href, endpoint, services, strings } = Astro.props
 
 <script>
   import type { LabStatus } from '@/types/lab.types'
-  import { countServicesUp, isLabStatus } from '@/utils/lab.utils'
+  import { countServicesUp, isLabStatus, labStatusEvent } from '@/utils/lab.utils'
+  import { fillTemplate } from '@/utils/text.utils'
 
   const POLL_INTERVAL_MS = 30000
   const REQUEST_TIMEOUT_MS = 5000
@@ -82,12 +83,12 @@ const { href, endpoint, services, strings } = Astro.props
       count.textContent = `${up}/${total}`
     }
 
-    const heading = (item.dataset.labHeading ?? '')
-      .replace('{up}', String(up))
-      .replace('{total}', String(total))
+    const heading = fillTemplate(item.dataset.labHeading ?? '', { up, total })
 
     item.title = `${heading}\n${item.dataset.labBody ?? ''}`
     item.setAttribute('aria-label', `${item.dataset.labAriaLabel ?? ''} ${up}/${total}`)
+
+    document.dispatchEvent(new CustomEvent(labStatusEvent, { detail: status }))
   }
 
   const refresh = async (item: HTMLElement, endpoint: string): Promise<void> => {

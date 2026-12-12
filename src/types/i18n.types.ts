@@ -1,6 +1,7 @@
 import type {
   AgentId,
   EducationId,
+  HomelabGroupId,
   HomelabServiceName,
   JobId,
   ProfileLinkId,
@@ -311,6 +312,7 @@ export type Strings = {
         statusPage: string
         aiAgents: string
       }
+      groups: Record<HomelabGroupId, string>
       downLabel: string
       checksLabelTemplate: string
       serviceDescriptions: Record<HomelabServiceName, string>
