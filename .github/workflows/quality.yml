@@ -33,7 +33,7 @@ jobs:
         run: pnpm build
 
       - name: Stand in for the Vercel analytics script, which only Vercel serves
-        run: mkdir -p dist/_vercel/insights && touch dist/_vercel/insights/script.js
+        run: mkdir -p dist/client/_vercel/insights && touch dist/client/_vercel/insights/script.js
 
       - name: Run Lighthouse
         run: pnpm dlx @lhci/cli@0.16.1 autorun

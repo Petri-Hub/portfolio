@@ -11,7 +11,7 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | 2    | Design spec, decisions and content | Done        |
 | 3    | Desktop shell, tokens and routing  | Done        |
 | 4    | Static portfolio windows           | Done        |
-| 5    | Live data and interactive apps     | Not started |
+| 5    | Live data and interactive apps     | In progress |
 | 6    | Portuguese copy, polish and launch | Not started |
 
 ## 0. Research and grounding
@@ -60,16 +60,25 @@ Planned pull requests:
 
 1. **README and Resume:** centered hero with time-of-day greeting, TL;DR, traits, main technologies, bio, jump grid, and the printable single-page Resume view with Print / Save as PDF. Adds the brand marks and the shared band and cell layout pieces. [#12](https://github.com/Petri-Hub/portfolio/pull/12), merged.
 2. **Experience and Stack:** interactive Work/Study timeline with master-detail view (Globals, Allinsys, Education) and the clickable Stack grid showing where each tool was used. [#14](https://github.com/Petri-Hub/portfolio/pull/14), merged.
-3. **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg. This pull request.
+3. **Contact, About and Trash:** mail composer (`mailto:` + copy address + toast) with links, About this computer specs window, and the grouped Trash inspector with Empty Trash easter egg. [#15](https://github.com/Petri-Hub/portfolio/pull/15), merged.
 
 ## 5. Live data and interactive apps
 
 Connect the live public sources and build the interactive apps cleanly, with graceful fallbacks when an upstream service is down.
 
-- **Live data layer:** `src/services/` clients for Gatus (`lab-health.petri.zip`), Wakapi (`lab-wakapi.petri.zip`), GitHub (contributions, public repos, sanitized server-side READMEs, portfolio and bot commits) and PLOG RSS; `/api/lab` edge-cached endpoint (`s-maxage=30`, `stale-while-revalidate=60`) feeding the top bar Lab indicator; Vercel ISR (`expiration: 300`) for live pages.
+- **Live data layer:** `src/services/` clients for Gatus (`lab-health.petri.zip`), Wakapi (`lab-wakapi.petri.zip`), GitHub (contributions, public repos, sanitized server-side READMEs, portfolio and bot commits) and PLOG RSS; `/api/lab` edge-cached endpoint (`s-maxage=30`, `stale-while-revalidate=60`) feeding the top bar Lab indicator. The live pages stay static and are rebuilt three times a day by a Deploy Hook (ADR 0016), not rendered through ISR.
 - **Activity Monitor:** Homelab (50-bar uptime checks, latency, service groups), Coding (range switch, flow chart, trends, heatmap, rankings), Commits (contribution heatmap, streaks, portfolio changelog, GitHub achievements) and AI agents (Pepper and Lemon profiles, dither blobs, recent commits).
 - **Projects and Blog:** Finder-style 3-column Projects browser (Featured 2x3 folders with emoji tints + All public repos + sanitized Markdown READMEs) and the PLOG Blog reader.
+- **Scheduled rebuild:** a GitHub Actions cron calls a Vercel Deploy Hook at about 07:00, 11:30 and 18:00 in São Paulo (ADR 0016).
 - **Command Palette and Terminal:** keyboard-driven search (`Ctrl+K` or `/`) across windows, data and actions, plus the interactive toy shell.
+
+Planned pull requests:
+
+1. **Lab status:** `src/services/` with the Gatus client, the `/api/lab` endpoint, the live Lab indicator in the menu bar and ADR 0016. This pull request.
+2. **Activity: Homelab and Coding:** Gatus detail and Wakapi, with the scheduled rebuild workflow.
+3. **Projects and Commits:** GitHub repositories, READMEs and contributions.
+4. **Blog:** PLOG RSS reader with an empty state.
+5. **AI agents, Command Palette and Terminal.**
 
 ## 6. Portuguese copy, polish and launch
 

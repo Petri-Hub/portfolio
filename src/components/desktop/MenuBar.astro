@@ -1,8 +1,10 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
+import LabStatusItem from '@/components/desktop/LabStatusItem.astro'
 import Icon from '@/components/shared/Icon.astro'
 import PetriMark from '@/components/shared/PetriMark.astro'
 import { desktopApps } from '@/data/desktop.data'
+import { homelabServices } from '@/data/homelab.data'
 import { profile } from '@/data/profile.data'
 import { featuredProjects } from '@/data/project.data'
 import { trashItems } from '@/data/trash.data'
@@ -47,6 +49,8 @@ const getAppUrl = (appId: AppId, hash?: string): string => {
 
   return hash ? `${baseUrl}#${hash}` : baseUrl
 }
+
+const labEndpoint = import.meta.env.DEV || process.env.VERCEL === '1' ? '/api/lab' : undefined
 
 const activeAppLabel = activeApp ? strings.apps[activeApp].label : strings.desktop.desktopLabel
 
@@ -269,14 +273,12 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
   </div>
 
   <div class="bar-right">
-    <a
-      class="status-item"
+    <LabStatusItem
       href={getAppUrl('lab', 'lab')}
-      title={strings.desktop.status.labTooltipBody}
-    >
-      <Icon name="server" size={16} />
-      <span class="hide-compact">{strings.desktop.status.labLabel}</span>
-    </a>
+      endpoint={labEndpoint}
+      services={homelabServices}
+      strings={strings.desktop.status}
+    />
 
     <a
       class="status-item language-link"
@@ -648,8 +650,7 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
   }
 
   @media (width <= 47.5rem) {
-    .menu-list,
-    .hide-compact {
+    .menu-list {
       display: none;
     }
 

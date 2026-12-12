@@ -1,0 +1,188 @@
+---
+import Icon from '@/components/shared/Icon.astro'
+import type { HomelabService } from '@/types/content.types'
+import type { Strings } from '@/types/i18n.types'
+
+type Props = {
+  href: string
+  endpoint?: string
+  services: readonly HomelabService[]
+  strings: Pick<
+    Strings['desktop']['status'],
+    'labLabel' | 'labAriaLabel' | 'labTooltipHeading' | 'labTooltipBody'
+  >
+}
+
+const { href, endpoint, services, strings } = Astro.props
+---
+
+<a
+  class="lab-status"
+  href={href}
+  title={strings.labTooltipBody}
+  aria-label={strings.labAriaLabel}
+  data-lab-status
+  data-lab-endpoint={endpoint}
+  data-lab-aria-label={strings.labAriaLabel}
+  data-lab-heading={strings.labTooltipHeading}
+  data-lab-body={strings.labTooltipBody}
+>
+  <Icon name="server" size={16} />
+  <span class="label">{strings.labLabel}</span>
+  <span class="ticks" aria-hidden="true">
+    {services.map((service) => (
+      <span class="tick" data-lab-tick={service.name} />
+    ))}
+  </span>
+  <span class="count" data-lab-count>
+    –/{services.length}
+  </span>
+</a>
+
+<script>
+  import type { LabStatus } from '@/types/lab.types'
+  import { countServicesUp, isLabStatus } from '@/utils/lab.utils'
+
+  const POLL_INTERVAL_MS = 30000
+  const REQUEST_TIMEOUT_MS = 5000
+
+  let latest: LabStatus | undefined
+  let latestAt = 0
+  let pollTimerId = 0
+
+  const fetchLabStatus = async (endpoint: string): Promise<LabStatus | undefined> => {
+    try {
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+
+      if (!response.ok) {
+        return undefined
+      }
+
+      const body: unknown = await response.json()
+
+      return isLabStatus(body) ? body : undefined
+    } catch {
+      return undefined
+    }
+  }
+
+  const render = (item: HTMLElement, status: LabStatus): void => {
+    const up = countServicesUp(status)
+    const total = status.services.length
+
+    item.querySelectorAll<HTMLElement>('[data-lab-tick]').forEach((tick) => {
+      const service = status.services.find((candidate) => candidate.name === tick.dataset.labTick)
+
+      tick.dataset.state = service ? (service.isUp ? 'up' : 'down') : 'unknown'
+    })
+
+    const count = item.querySelector<HTMLElement>('[data-lab-count]')
+
+    if (count) {
+      count.textContent = `${up}/${total}`
+    }
+
+    const heading = (item.dataset.labHeading ?? '')
+      .replace('{up}', String(up))
+      .replace('{total}', String(total))
+
+    item.title = `${heading}\n${item.dataset.labBody ?? ''}`
+    item.setAttribute('aria-label', `${item.dataset.labAriaLabel ?? ''} ${up}/${total}`)
+  }
+
+  const refresh = async (item: HTMLElement, endpoint: string): Promise<void> => {
+    const status = await fetchLabStatus(endpoint)
+
+    if (!status) {
+      return
+    }
+
+    latest = status
+    latestAt = Date.now()
+    render(item, status)
+  }
+
+  const bindLabStatus = (): void => {
+    window.clearInterval(pollTimerId)
+
+    const item = document.querySelector<HTMLElement>('[data-lab-status]')
+    const endpoint = item?.dataset.labEndpoint
+
+    if (!item || !endpoint) {
+      return
+    }
+
+    if (latest) {
+      render(item, latest)
+    }
+
+    if (!latest || Date.now() - latestAt >= POLL_INTERVAL_MS) {
+      void refresh(item, endpoint)
+    }
+
+    pollTimerId = window.setInterval(() => {
+      if (!document.hidden) {
+        void refresh(item, endpoint)
+      }
+    }, POLL_INTERVAL_MS)
+  }
+
+  document.addEventListener('astro:page-load', bindLabStatus)
+  document.addEventListener('astro:before-swap', () => window.clearInterval(pollTimerId))
+</script>
+
+<style>
+  .lab-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lab-status:hover {
+    background: var(--color-well);
+  }
+
+  .ticks {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 1.5px;
+    height: 0.75rem;
+  }
+
+  .tick {
+    width: 3px;
+    border-radius: 1px;
+    background: var(--color-hair-strong);
+  }
+
+  .tick[data-state='up'] {
+    background: color-mix(in srgb, var(--color-ok) 78%, transparent);
+  }
+
+  .tick[data-state='down'] {
+    background: var(--color-danger);
+  }
+
+  .count {
+    min-width: 2.25rem;
+    text-align: start;
+  }
+
+  @media (width <= 47.5rem) {
+    .label,
+    .ticks {
+      display: none;
+    }
+  }
+</style>

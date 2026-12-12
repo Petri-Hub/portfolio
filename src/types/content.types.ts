@@ -173,7 +173,15 @@ export type HomelabServiceName =
   | 'Prometheus'
   | 'Rclone'
   | 'UpSnap'
+  | 'Lemon Pairing'
   | 'Lemon Sandbox'
+
+export type HomelabGroupId = 'applications' | 'infrastructure' | 'sandboxes'
+
+export type HomelabService = {
+  name: HomelabServiceName
+  group: HomelabGroupId
+}
 
 export type TextSegment =
   | string

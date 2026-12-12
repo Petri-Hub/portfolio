@@ -30,7 +30,7 @@ paths:
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **No second document shell** | Don't write `<html>`, `<head>` or `<body>` in any layout but `BaseLayout`. The extra shell skips the language, canonical and alternate links, and the page loses its analytics.                               |
 | **No global styles**         | Don't write `<style is:global>` in a layout. A layout's scoped `<style>` covers only the structure it owns, as `BaseLayout` does for the body grid, and anything reusable becomes a component (`styling.md`). |
-| **No data fetching**         | Don't query data in a layout. There is no service layer yet, and the first data source is a new pattern that needs an ADR (`architecture.md`).                                                                |
+| **No data fetching**         | Don't call `fetch` in a layout. Call a function from `src/services/`, which validates the response and returns typed data, and pass the result down as props (ADR 0016).                                      |
 | **No UI framework**          | Don't render a framework component or add a `client:*` directive; a framework needs its own ADR (`astro-component.md`).                                                                                       |
 
 ## Patterns
