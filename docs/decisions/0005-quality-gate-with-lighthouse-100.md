@@ -9,7 +9,7 @@ The brief asks for 100 in Lighthouse and exceptional code. PLOG's gate (PLOG ADR
 
 ## Decision
 
-`.github/workflows/quality.yml` runs on every pull request into `production` and every push to it: the Prettier check, `pnpm lint`, `pnpm build` (which runs `astro check`) and Lighthouse CI on the built `dist/`.
+`.github/workflows/quality.yml` runs on every pull request into `production` and every push to it: the Prettier check, `pnpm lint`, `pnpm build` (which runs `astro check`) and Lighthouse CI on the built `dist/client/`.
 
 - `lighthouserc.json` audits both home pages and both 404 pages, and **fails below 100 in all four categories**, performance included.
 - Lighthouse CI runs through `pnpm dlx @lhci/cli@0.16.1`, pinned, and is not a project dependency.

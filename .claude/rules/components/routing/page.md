@@ -23,11 +23,11 @@ paths:
 
 ### 🚫 Don't
 
-| Rule                           | Directive                                                                                                                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No markup or text in pages** | Don't write sections, headings or text in a page; add them to its layout. Markup in a page has to be copied into its twin and translated by hand.                           |
-| **No data fetching in pages**  | Don't query data, call `getStaticPaths` or open a content collection in a page. There is no data source yet, and the first one needs an ADR before any route depends on it. |
-| **No locale literals**         | Don't pass `'pt-br'` or `'en-us'` into a layout from a page. The layout reads its locale from Astro, and a literal in one twin that the other lacks makes the pair differ.  |
+| Rule                           | Directive                                                                                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No markup or text in pages** | Don't write sections, headings or text in a page; add them to its layout. Markup in a page has to be copied into its twin and translated by hand.                                                                                         |
+| **No data fetching in pages**  | Don't query data, call `getStaticPaths` or open a content collection in a page; a layout reads from `src/services/`. The one exception is an endpoint in `src/pages/api/`, which is an entry point that returns JSON and calls a service. |
+| **No locale literals**         | Don't pass `'pt-br'` or `'en-us'` into a layout from a page. The layout reads its locale from Astro, and a literal in one twin that the other lacks makes the pair differ.                                                                |
 
 ## Patterns
 

@@ -1,6 +1,6 @@
 # 0015. Hybrid live data with Vercel ISR and edge-cached lab API
 
-- **Status:** Accepted
+- **Status:** Accepted; the ISR part is superseded by [0016](0016-static-pages-with-scheduled-rebuilds.md)
 - **Date:** 2026-12-09
 
 ## Context

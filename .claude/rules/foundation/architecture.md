@@ -2,7 +2,7 @@
 
 ## Purpose
 
-> The portfolio is a small static Astro site. Pages pick a locale and render a layout, layouts read their own text from typed dictionaries and arrange components, and everything renders to static HTML at build time. There are no services, no content collections and no UI framework yet. This rule decides where each file goes and what each kind of file may import, so the repository stays small enough for one person to read in full and every agent puts new code where a human would. It covers folder placement, the direction of dependencies and when a change needs discussion before it is made. It does not cover naming (`nomenclature.md`), code style (`code-quality.md`) or how to write a specific kind of file.
+> The portfolio is a small static Astro site. Pages pick a locale and render a layout, layouts read their own text from typed dictionaries and arrange components, and everything renders to static HTML at build time. Live data comes from `src/services/` clients called at build time, plus one on-demand endpoint, `src/pages/api/lab.ts` (ADR 0016). There are no content collections and no UI framework yet. This rule decides where each file goes and what each kind of file may import, so the repository stays small enough for one person to read in full and every agent puts new code where a human would. It covers folder placement, the direction of dependencies and when a change needs discussion before it is made. It does not cover naming (`nomenclature.md`), code style (`code-quality.md`) or how to write a specific kind of file.
 
 ## Rules
 
@@ -33,9 +33,11 @@
 | Folder                | Holds                                                                                                                      | File kind                   | May import                                   |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------- |
 | `src/pages/<locale>/` | Routes, one set per locale with identical paths: `index.astro`, `desktop.astro`, `404.astro`                               | `.astro` pages              | layouts                                      |
+| `src/pages/api/`      | On-demand JSON endpoints, `export const prerender = false`: `lab.ts`                                                       | `.ts` endpoints             | services, utils, types                       |
 | `src/pages/` (root)   | Locale-independent routes only: `404.astro`, `500.astro`. The `/` route is a redirect in `astro.config.ts`                 | `.astro` pages              | layouts                                      |
 | `src/layouts/`        | Page shells: `BaseLayout` owns the document, `DesktopLayout` renders the Bloom desktop shell, and route layouts wrap them  | `*Layout.astro`             | components, data, i18n, styles, utils, types |
 | `src/components/`     | Feature-grouped UI pieces (`desktop/`, `shared/`) plus head/analytics components (`PostHog.astro`, `StructuredData.astro`) | `PascalCase.astro`          | components, data, utils, types               |
+| `src/services/`       | Upstream HTTP clients that validate responses and return typed data (ADR 0016)                                             | `<domain>.service.ts`       | utils, types                                 |
 | `src/data/`           | Static, typed, language-independent portfolio records (ADR 0014)                                                           | `<domain>.data.ts`          | data, types                                  |
 | `src/i18n/`           | Interface text, one dictionary per locale, and `getStrings` to look one up                                                 | `<locale>.ts`, `strings.ts` | types, sibling i18n                          |
 | `src/types/`          | Types shared by more than one file                                                                                         | `<domain>.types.ts`         | types                                        |
@@ -54,6 +56,7 @@ Files at the repository root configure tools and hosting: `astro.config.ts`, `es
 ```text
 pages ──► layouts ──► components
              │
+             ├──► services ──► utils, types
              ├──► data ──► types
              ├──► i18n ──► types
              └──► styles (BaseLayout only)

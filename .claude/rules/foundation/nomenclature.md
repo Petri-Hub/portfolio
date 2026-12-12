@@ -37,6 +37,7 @@
 | ----------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
 | Data              | `<domain>.data.ts`                                         | `profile.data.ts`, `experience.data.ts`              |
 | Utils             | `<domain>.utils.ts`                                        | `locale.utils.ts`, `sitemap.utils.ts`                |
+| Service           | `<domain>.service.ts`                                      | `gatus.service.ts`                                   |
 | Types             | `<domain>.types.ts`                                        | `language.types.ts`, `i18n.types.ts`                 |
 | Astro component   | `PascalCase.astro`                                         | `PostHog.astro`                                      |
 | Layout            | `PascalCase` ending in `Layout.astro`                      | `BaseLayout.astro`, `HomeLayout.astro`               |

@@ -496,6 +496,7 @@ export const enUs: Strings = {
         Prometheus: 'Keeps 180 days of those numbers',
         Rclone: 'Stores the backups',
         UpSnap: 'Wakes my main PC over the network',
+        'Lemon Pairing': "Connects Lemon to Roblox Studio on a friend's machine",
         'Lemon Sandbox': "Lemon's workspace for the Roblox game",
       },
     },
