@@ -61,14 +61,6 @@ type TrashItemStrings = {
   kept: string
 }
 
-type SamplePostStrings = {
-  title: string
-  date: string
-  readTime: string
-  tags: readonly string[]
-  excerpt: string
-}
-
 export type Strings = {
   site: {
     name: string
@@ -193,6 +185,7 @@ export type Strings = {
     onThisComputerHeading: string
     jumpYears: string
     jumpPostsSuffix: string
+    jumpPostsSoon: string
     lastUpdatedPrefix: string
   }
   resume: {
@@ -389,8 +382,8 @@ export type Strings = {
     rawNotes: string
     backToPosts: string
     readOnBlog: string
-    sampleNotice: string
-    samplePosts: readonly SamplePostStrings[]
+    noPostsHeading: string
+    noPostsText: string
   }
   terminal: {
     title: string

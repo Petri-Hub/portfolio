@@ -17,6 +17,8 @@
         "http://localhost/en-us/contact/",
         "http://localhost/pt-br/activity/",
         "http://localhost/en-us/activity/",
+        "http://localhost/pt-br/blog/",
+        "http://localhost/en-us/blog/",
         "http://localhost/pt-br/about/",
         "http://localhost/en-us/about/",
         "http://localhost/pt-br/trash/",

@@ -19,10 +19,11 @@ import { getLanguageDetails } from '@/utils/locale.utils'
 
 type Props = {
   language: Language
-  strings: Pick<Strings, 'readme' | 'desktop' | 'apps' | 'stack' | 'activity' | 'blog'>
+  strings: Pick<Strings, 'readme' | 'desktop' | 'apps' | 'stack' | 'activity'>
+  postCount: number
 }
 
-const { language, strings } = Astro.props
+const { language, strings, postCount } = Astro.props
 
 const appHref = (app: AppId): string => getRelativeLocaleUrl(language, desktopApps[app].slug)
 
@@ -102,7 +103,10 @@ const jumpEntries: readonly JumpEntry[] = [
     href: appHref('blog'),
     icon: 'pen',
     label: strings.apps.blog.label,
-    figure: `${strings.blog.samplePosts.length} ${strings.readme.jumpPostsSuffix}`,
+    figure:
+      postCount > 0
+        ? `${postCount} ${strings.readme.jumpPostsSuffix}`
+        : strings.readme.jumpPostsSoon,
     blurb: strings.apps.blog.blurb,
   },
 ]

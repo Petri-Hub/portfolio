@@ -41,14 +41,19 @@ const isExternal = (href: string): boolean => href.startsWith('http')
     gap: 0.35em;
     min-height: 1.75rem;
     font-size: 0.875rem;
-    color: var(--color-accent-ink);
+    color: var(--trail-color, var(--color-accent-ink));
     text-decoration: underline dashed;
-    text-decoration-color: color-mix(in srgb, var(--color-accent-ink) 55%, transparent);
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--trail-color, var(--color-accent-ink)) 55%,
+      transparent
+    );
     text-decoration-thickness: 1px;
     text-underline-offset: 0.32em;
   }
 
   .trail a:hover {
+    color: var(--trail-hover-color, var(--trail-color, var(--color-accent-ink)));
     text-decoration-style: solid;
     text-decoration-color: currentColor;
   }

@@ -77,9 +77,9 @@ Planned pull requests:
 1. **Lab status:** `src/services/` with the Gatus client, the `/api/lab` endpoint, the live Lab indicator in the menu bar and ADR 0016. [#16](https://github.com/Petri-Hub/portfolio/pull/16), merged.
 2. **Activity Monitor and Homelab tab:** the Activity window with grouped services, 50-check history, uptime and latency, plus the scheduled rebuild workflow. [#17](https://github.com/Petri-Hub/portfolio/pull/17), merged.
 3. **Coding tab:** Wakapi client, range switch, flow chart, trends, heatmap, languages and public projects. [#18](https://github.com/Petri-Hub/portfolio/pull/18), merged.
-4. **Commits tab:** GitHub contribution calendar, active days, longest streak, busiest day and the latest changes to this site. This pull request.
+4. **Commits tab:** GitHub contribution calendar, active days, longest streak, busiest day and the latest changes to this site. [#19](https://github.com/Petri-Hub/portfolio/pull/19), merged.
 5. **Projects:** the Finder-style browser with public repositories and sanitized READMEs.
-6. **Blog:** PLOG RSS reader with an empty state.
+6. **Blog:** the PLOG reader with both RSS feeds, language switch, topics and a "no posts yet" screen until PLOG publishes. [#20](https://github.com/Petri-Hub/portfolio/pull/20).
 7. **AI agents, Command Palette and Terminal.**
 
 ## 6. Portuguese copy, polish and launch

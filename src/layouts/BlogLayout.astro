@@ -1,0 +1,44 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import BlogWindow from '@/components/blog/BlogWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import { getBlogPosts } from '@/services/plog.service'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'blog'),
+  'en-us': getRelativeLocaleUrl('en-us', 'blog'),
+}
+
+const [ptBrPosts, enUsPosts] = await Promise.all([
+  getBlogPosts('pt-br').catch(() => []),
+  getBlogPosts('en-us').catch(() => []),
+])
+
+const blogApp = desktopApps.blog
+---
+
+<DesktopLayout
+  title={strings.blog.title}
+  description={strings.blog.description}
+  alternates={alternates}
+  activeApp="blog"
+  window={{
+    title: strings.apps.blog.title,
+    icon: blogApp.icon,
+    width: blogApp.size[0],
+    height: blogApp.size[1],
+  }}
+>
+  <BlogWindow
+    language={language}
+    strings={strings}
+    feeds={{ 'pt-br': ptBrPosts, 'en-us': enUsPosts }}
+  />
+</DesktopLayout>

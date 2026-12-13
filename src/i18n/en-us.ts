@@ -250,6 +250,7 @@ export const enUs: Strings = {
     onThisComputerHeading: 'On this computer',
     jumpYears: '4+ yrs',
     jumpPostsSuffix: 'posts',
+    jumpPostsSoon: 'soon',
     lastUpdatedPrefix: 'Last updated',
   },
   resume: {
@@ -593,33 +594,9 @@ export const enUs: Strings = {
     rawNotes: 'my raw study notes',
     backToPosts: 'Posts',
     readOnBlog: 'Read it on the blog',
-    sampleNotice: 'Sample layout until the first posts publish on PLOG.',
-    samplePosts: [
-      {
-        title: 'A homelab on a laptop, declared in Terraform',
-        date: '2026-11-20',
-        readTime: '6 min',
-        tags: ['homelab', 'terraform', 'docker'],
-        excerpt:
-          'TL;DR: I set up a 24/7 game server on a Ryzen 7 5700U laptop, configured with Terraform and Docker Compose, fully declarative. This is what each piece does and why it was picked.',
-      },
-      {
-        title: 'CAP and PACELC, drawn out',
-        date: '2026-10-22',
-        readTime: '8 min',
-        tags: ['distributed-systems', 'databases'],
-        excerpt:
-          'CAP only talks about what happens during a partition. PACELC adds the other half: when the network is fine, you still trade latency for consistency. Two diagrams and the databases I use, placed on them.',
-      },
-      {
-        title: "Write-ahead logs, from the database's side",
-        date: '2026-09-30',
-        readTime: '5 min',
-        tags: ['databases', 'ddia'],
-        excerpt:
-          'Notes from Designing Data-Intensive Applications, chapter 3: why a database writes everything twice, and what it buys when the power goes out halfway through a page.',
-      },
-    ],
+    noPostsHeading: 'No posts yet.',
+    noPostsText:
+      'The blog is new. New posts show up here a few hours after they are published on PLOG.',
   },
   terminal: {
     title: 'Terminal',

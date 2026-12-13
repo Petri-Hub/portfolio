@@ -1,0 +1,546 @@
+---
+import Icon from '@/components/shared/Icon.astro'
+import LanguageFlag from '@/components/shared/LanguageFlag.astro'
+import Trail from '@/components/shared/Trail.astro'
+import { profile } from '@/data/profile.data'
+import type { BlogPost } from '@/types/blog.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+import { getTopicCounts } from '@/utils/blog.utils'
+import { parseDate } from '@/utils/date.utils'
+import { getLanguageDetails, languages } from '@/utils/locale.utils'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'blog'>
+  feeds: Record<Language, readonly BlogPost[]>
+}
+
+const { language, strings, feeds } = Astro.props
+
+const blog = strings.blog
+const { tag } = getLanguageDetails(language)
+
+const listDate = new Intl.DateTimeFormat(tag, { month: 'short', day: 'numeric', year: 'numeric' })
+const articleDate = new Intl.DateTimeFormat(tag, {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+const sections = languages.map((feedLanguage) => ({
+  language: feedLanguage,
+  name: getLanguageDetails(feedLanguage).name,
+  posts: feeds[feedLanguage],
+  topics: getTopicCounts(feeds[feedLanguage]),
+  blogHome: `${profile.blogUrl}/${feedLanguage}/`,
+  rssUrl: `${profile.blogUrl}/${feedLanguage}/rss.xml`,
+}))
+
+const toPostId = (feedLanguage: Language, index: number): string => `${feedLanguage}-${index}`
+const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
+---
+
+<div class="blog" data-blog-root data-has-selection="false">
+  <div class="nav">
+    <aside class="side">
+      <p class="label first">{blog.label}</p>
+      <h1>{blog.heading}</h1>
+      <p>{blog.text}</p>
+      <p class="faint">{blog.note}</p>
+
+      <p class="label">{blog.readItIn}</p>
+      <div class="languages">
+        {sections.map((section) => (
+          <>
+            <button
+              type="button"
+              data-blog-language={section.language}
+              aria-pressed={isCurrent(section.language)}
+            >
+              <LanguageFlag language={section.language} />
+              <span>{section.name}</span>
+            </button>
+            <a
+              class="rss"
+              href={section.rssUrl}
+              target="_blank"
+              rel="noopener"
+              title={`${blog.rssFeedTitlePrefix} ${section.name}`}
+              aria-label={`${blog.rssFeedTitlePrefix} ${section.name}`}
+            >
+              <Icon name="rss" size={16} />
+            </a>
+          </>
+        ))}
+      </div>
+
+      {sections.map((section) => (
+        <div
+          class="side-panel"
+          data-blog-side={section.language}
+          hidden={!isCurrent(section.language)}
+        >
+          {section.topics.length > 0 && (
+            <>
+              <p class="label">{blog.topicsLabel}</p>
+              <p class="tags">
+                {section.topics.map((topic) => (
+                  <a
+                    class="tag"
+                    href={`${section.blogHome}tags/${encodeURIComponent(topic.tag)}/`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    #{topic.tag}
+                    <small>{topic.count}</small>
+                  </a>
+                ))}
+              </p>
+            </>
+          )}
+          <div class="trail-slot">
+            <Trail
+              links={[
+                { label: blog.openBlog, href: section.blogHome },
+                { label: blog.rawNotes, href: 'https://github.com/Petri-Hub/notebook' },
+              ]}
+            />
+          </div>
+        </div>
+      ))}
+    </aside>
+
+    <div class="list">
+      {sections.map((section) => (
+        <div data-blog-list={section.language} hidden={!isCurrent(section.language)}>
+          {section.posts.length === 0 && (
+            <div class="empty">
+              <b>{blog.noPostsHeading}</b>
+              <p>{blog.noPostsText}</p>
+            </div>
+          )}
+          {section.posts.map((post, index) => (
+            <button
+              type="button"
+              class="post"
+              data-blog-select={toPostId(section.language, index)}
+              aria-current={isCurrent(section.language) && index === 0 ? 'true' : undefined}
+            >
+              <small>{listDate.format(parseDate(post.date))}</small>
+              <b>{post.title}</b>
+              {post.tags.length > 0 && (
+                <span class="tags">
+                  {post.tags.map((postTag) => (
+                    <span class="tag">#{postTag}</span>
+                  ))}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="view">
+    {sections.flatMap((section) =>
+      section.posts.map((post, index) => (
+        <article
+          data-blog-post={toPostId(section.language, index)}
+          hidden={!(isCurrent(section.language) && index === 0)}
+        >
+          <button type="button" class="back" data-blog-clear>
+            <Icon name="back" size={16} />
+            {blog.backToPosts}
+          </button>
+          <p class="when">{articleDate.format(parseDate(post.date))}</p>
+          <h2>{post.title}</h2>
+          {post.tags.length > 0 && (
+            <p class="tags">
+              {post.tags.map((postTag) => (
+                <a
+                  class="tag"
+                  href={`${section.blogHome}tags/${encodeURIComponent(postTag)}/`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  #{postTag}
+                </a>
+              ))}
+            </p>
+          )}
+          <p class="excerpt">{post.excerpt}</p>
+          <a class="read" href={post.url} target="_blank" rel="noopener">
+            <Icon name="out" size={16} />
+            {blog.readOnBlog}
+          </a>
+        </article>
+      )),
+    )}
+  </div>
+</div>
+
+<script>
+  const bindBlogWindow = (): void => {
+    const root = document.querySelector<HTMLElement>('[data-blog-root]')
+
+    if (!root || root.dataset.initialized === 'true') {
+      return
+    }
+
+    root.dataset.initialized = 'true'
+
+    const languageButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-blog-language]'),
+    )
+    const sidePanels = Array.from(root.querySelectorAll<HTMLElement>('[data-blog-side]'))
+    const listPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-blog-list]'))
+    const postButtons = Array.from(root.querySelectorAll<HTMLElement>('[data-blog-select]'))
+    const posts = Array.from(root.querySelectorAll<HTMLElement>('[data-blog-post]'))
+
+    const showPost = (id: string): void => {
+      for (const button of postButtons) {
+        if (button.dataset.blogSelect === id) {
+          button.setAttribute('aria-current', 'true')
+        } else {
+          button.removeAttribute('aria-current')
+        }
+      }
+
+      for (const post of posts) {
+        post.hidden = post.dataset.blogPost !== id
+      }
+    }
+
+    const showLanguage = (language: string): void => {
+      for (const button of languageButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.blogLanguage === language))
+      }
+
+      for (const panel of sidePanels) {
+        panel.hidden = panel.dataset.blogSide !== language
+      }
+
+      for (const panel of listPanels) {
+        panel.hidden = panel.dataset.blogList !== language
+      }
+
+      root.dataset.hasSelection = 'false'
+      showPost(`${language}-0`)
+    }
+
+    const controller = new AbortController()
+
+    root.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null
+        const language = target?.closest<HTMLElement>('[data-blog-language]')?.dataset.blogLanguage
+        const postId = target?.closest<HTMLElement>('[data-blog-select]')?.dataset.blogSelect
+
+        if (language) {
+          showLanguage(language)
+        }
+
+        if (postId) {
+          showPost(postId)
+          root.dataset.hasSelection = 'true'
+        }
+
+        if (target?.closest('[data-blog-clear]')) {
+          root.dataset.hasSelection = 'false'
+        }
+      },
+      { signal: controller.signal },
+    )
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        controller.abort()
+      },
+      { once: true },
+    )
+  }
+
+  document.addEventListener('astro:page-load', bindBlogWindow)
+</script>
+
+<style>
+  .blog {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .nav {
+    display: grid;
+    grid-template-columns: 17rem 18rem;
+    min-height: 0;
+    border-right: 1px solid var(--color-hair);
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    padding: 1.375rem 1.25rem 1.5rem;
+    border-right: 1px solid var(--color-hair);
+    background: var(--color-glass-subtle);
+  }
+
+  .side p {
+    margin: 0 0 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .faint {
+    color: var(--color-faint);
+  }
+
+  h1 {
+    margin: 0.125rem 0 0.625rem;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .label {
+    margin: 1.125rem 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .side .label.first {
+    margin-top: 0;
+  }
+
+  .languages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.25rem;
+  }
+
+  .languages button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.4375rem 0.625rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .languages button:hover {
+    background: var(--color-well);
+  }
+
+  .languages button[aria-pressed='true'] {
+    background: var(--color-selection);
+    font-weight: 600;
+  }
+
+  .rss {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    border-radius: var(--radius-control);
+    color: var(--color-plog-blue);
+  }
+
+  .rss:hover {
+    background: var(--color-well);
+    color: var(--color-plog-crimson);
+  }
+
+  .side-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .trail-slot {
+    --trail-color: var(--color-plog-blue);
+    --trail-hover-color: var(--color-plog-crimson);
+
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.625rem;
+  }
+
+  .tag {
+    color: var(--color-plog-blue);
+    font-size: 0.8125rem;
+    text-decoration: underline dashed;
+    text-decoration-color: color-mix(in srgb, var(--color-plog-blue) 60%, transparent);
+    text-underline-offset: 0.25em;
+  }
+
+  a.tag:hover {
+    color: var(--color-plog-crimson);
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+  }
+
+  .tag small {
+    margin-left: 0.25rem;
+    color: var(--color-faint);
+    font-size: 0.85em;
+  }
+
+  .list {
+    overflow: auto;
+    padding-bottom: 1rem;
+  }
+
+  .empty {
+    padding: 1.25rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .empty p {
+    margin: 0.375rem 0 0;
+    line-height: 1.55;
+    color: var(--color-faint);
+  }
+
+  .post {
+    display: grid;
+    gap: 0.3125rem;
+    width: 100%;
+    padding: 0.8125rem 1rem;
+    border-bottom: 1px solid var(--color-hair);
+    text-align: left;
+  }
+
+  .post:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .post[aria-current='true'] {
+    background: var(--color-selection);
+    box-shadow: inset 2px 0 0 var(--color-plog-blue);
+  }
+
+  .post b {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .post small {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .view {
+    min-width: 0;
+    overflow: auto;
+    padding: 1.375rem 1.5rem 1.5rem;
+  }
+
+  .when {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-faint);
+  }
+
+  h2 {
+    margin: 0.25rem 0 0;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .view .tags {
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .excerpt {
+    max-width: 38rem;
+    margin: 0 0 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .read {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .read:hover {
+    background: var(--color-well);
+  }
+
+  .back {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  @media (width <= 73.75rem) {
+    .nav {
+      grid-template-columns: 18rem;
+      grid-auto-rows: max-content;
+      overflow: auto;
+    }
+
+    .side {
+      overflow: visible;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-hair);
+    }
+
+    .trail-slot {
+      margin-top: 0;
+    }
+
+    .list {
+      overflow: visible;
+    }
+  }
+
+  @media (width <= 47.5rem) {
+    .blog {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nav {
+      grid-template-columns: minmax(0, 1fr);
+      border-right: 0;
+    }
+
+    .blog[data-has-selection='true'] .nav,
+    .blog[data-has-selection='false'] .view {
+      display: none;
+    }
+
+    .back {
+      display: inline-flex;
+    }
+  }
+</style>
