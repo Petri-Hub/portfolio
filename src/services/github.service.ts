@@ -1,9 +1,20 @@
-import type { GithubActivity, GithubCommit, GithubContribution } from '@/types/github.types'
+import type {
+  GithubActivity,
+  GithubCommit,
+  GithubContribution,
+  GithubRepository,
+} from '@/types/github.types'
 import type { HeatLevel } from '@/types/heatmap.types'
 import { isRecord } from '@/utils/json.utils'
 
-type GithubRepository = {
+type GithubRepositoryResponse = {
   name: string
+  description: string | null
+  language: string | null
+  pushed_at: string
+  topics?: readonly string[]
+  stargazers_count: number
+  fork: boolean
 }
 
 type GithubCommitResponse = {
@@ -24,7 +35,7 @@ type GithubCalendar = {
 
 const apiUrl = 'https://api.github.com'
 const owner = 'Petri-Hub'
-const publicRepositoriesUrl = `${apiUrl}/users/${owner}/repos?type=owner&per_page=100`
+const publicRepositoriesUrl = `${apiUrl}/users/${owner}/repos?type=owner&sort=pushed&per_page=100`
 const portfolioCommitsUrl = `${apiUrl}/repos/${owner}/portfolio/commits?per_page=30`
 const graphqlUrl = `${apiUrl}/graphql`
 const requestTimeoutMs = 10000
@@ -48,8 +59,17 @@ const heatLevels: Record<string, HeatLevel> = {
   FOURTH_QUARTILE: 4,
 }
 
-const isGithubRepository = (value: unknown): value is GithubRepository => {
-  return isRecord(value) && typeof value.name === 'string'
+const isGithubRepositoryResponse = (value: unknown): value is GithubRepositoryResponse => {
+  return (
+    isRecord(value) &&
+    typeof value.name === 'string' &&
+    (typeof value.description === 'string' || value.description === null) &&
+    (typeof value.language === 'string' || value.language === null) &&
+    typeof value.pushed_at === 'string' &&
+    (value.topics === undefined || Array.isArray(value.topics)) &&
+    typeof value.stargazers_count === 'number' &&
+    typeof value.fork === 'boolean'
+  )
 }
 
 const isGithubCommitResponse = (value: unknown): value is GithubCommitResponse => {
@@ -87,23 +107,27 @@ const isGithubCalendar = (value: unknown): value is GithubCalendar => {
   )
 }
 
-const requestGithub = async (url: string, init?: RequestInit): Promise<unknown> => {
+const sendGithub = async (url: string, init?: RequestInit, accept?: string): Promise<Response> => {
   const token = import.meta.env.GITHUB_TOKEN
 
   if (typeof token !== 'string' || token === '') {
     throw new Error('GITHUB_TOKEN is not set')
   }
 
-  const response = await fetch(url, {
+  return fetch(url, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      Accept: 'application/vnd.github+json',
+      Accept: accept ?? 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
       'X-GitHub-Api-Version': '2022-11-28',
     },
     signal: AbortSignal.timeout(requestTimeoutMs),
   })
+}
+
+const requestGithub = async (url: string, init?: RequestInit): Promise<unknown> => {
+  const response = await sendGithub(url, init)
 
   if (!response.ok) {
     throw new Error(`GitHub answered ${response.status} for ${url}`)
@@ -162,14 +186,61 @@ const getPortfolioCommits = async (): Promise<readonly GithubCommit[]> => {
   return body.map(toCommit).filter((commit) => !commit.message.startsWith('Merge '))
 }
 
-export const getPublicRepositoryNames = async (): Promise<ReadonlySet<string>> => {
+const toRepository = (item: GithubRepositoryResponse): GithubRepository => {
+  return {
+    name: item.name,
+    description: item.description ?? undefined,
+    language: item.language ?? undefined,
+    pushedAt: item.pushed_at,
+    topics: item.topics ?? [],
+    stars: item.stargazers_count,
+  }
+}
+
+export const getPublicRepositories = async (): Promise<readonly GithubRepository[]> => {
   const body = await requestGithub(publicRepositoriesUrl)
 
-  if (!Array.isArray(body) || !body.every(isGithubRepository)) {
+  if (!Array.isArray(body) || !body.every(isGithubRepositoryResponse)) {
     throw new Error(`GitHub sent repositories in an unexpected shape from ${publicRepositoriesUrl}`)
   }
 
-  return new Set(body.map((repository) => repository.name))
+  return body.filter((repository) => !repository.fork).map(toRepository)
+}
+
+export const getPublicRepositoryNames = async (): Promise<ReadonlySet<string>> => {
+  const repositories = await getPublicRepositories()
+
+  return new Set(repositories.map((repository) => repository.name))
+}
+
+const readmeRequests = new Map<string, Promise<string | undefined>>()
+
+const requestReadme = async (repository: string): Promise<string | undefined> => {
+  const url = `${apiUrl}/repos/${owner}/${repository}/readme`
+  const response = await sendGithub(url, undefined, 'application/vnd.github.raw+json')
+
+  if (response.status === 404) {
+    return undefined
+  }
+
+  if (!response.ok) {
+    throw new Error(`GitHub answered ${response.status} for ${url}`)
+  }
+
+  return response.text()
+}
+
+export const getReadmeMarkdown = (repository: string): Promise<string | undefined> => {
+  const cached = readmeRequests.get(repository)
+
+  if (cached) {
+    return cached
+  }
+
+  const request = requestReadme(repository)
+  readmeRequests.set(repository, request)
+
+  return request
 }
 
 export const getGithubActivity = async (): Promise<GithubActivity> => {

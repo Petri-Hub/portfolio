@@ -80,3 +80,13 @@ export const featuredProjects: readonly ProjectRecord[] = [
     ],
   },
 ]
+
+export const emojiTints: Readonly<Record<string, string>> = {
+  '🧰': '#d23f3a',
+  '🐦': '#3a8fd6',
+  '🖋': '#56657a',
+  '🏺': '#c4683a',
+  '🎓': '#4b4f66',
+  '🧪': '#25a99a',
+  '🍋': '#e2bb17',
+}

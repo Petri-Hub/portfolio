@@ -1,0 +1,12 @@
+---
+import ProjectsLayout from '@/layouts/ProjectsLayout.astro'
+import { getPublicRepositoryNames } from '@/services/github.service'
+
+export const getStaticPaths = async () => {
+  const names = await getPublicRepositoryNames().catch(() => new Set<string>())
+
+  return Array.from(names, (repo) => ({ params: { repo } }))
+}
+---
+
+<ProjectsLayout view="all" />

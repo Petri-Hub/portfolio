@@ -1,0 +1,189 @@
+@layer base {
+  [data-prose] {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  [data-prose] > :first-child {
+    margin-top: 0;
+  }
+
+  [data-prose] [align='center'] {
+    text-align: center;
+  }
+
+  [data-prose] > br {
+    display: none;
+  }
+
+  [data-prose] :is(h3, h4, h5, h6) {
+    margin: 1.4em 0 0.5em;
+    font-family: var(--font-display);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  [data-prose] h3 {
+    font-size: 1.45em;
+  }
+
+  [data-prose] h4 {
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--color-hair);
+    font-size: 1.22em;
+  }
+
+  [data-prose] :is(h5, h6) {
+    font-size: 1.05em;
+  }
+
+  [data-prose] :is(h3, h4)[align='center'] {
+    border-bottom: 0;
+  }
+
+  [data-prose] :is(p, ul, ol, table, pre, blockquote, details, .callout) {
+    margin: 0 0 0.9em;
+  }
+
+  [data-prose] :is(ul, ol) {
+    padding-left: 1.3em;
+  }
+
+  [data-prose] .contains-task-list {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  [data-prose] li + li {
+    margin-top: 0.25em;
+  }
+
+  [data-prose] a {
+    color: var(--color-accent-ink);
+    text-decoration: underline dashed;
+    text-decoration-color: color-mix(in srgb, var(--color-accent-ink) 55%, transparent);
+    text-underline-offset: 0.25em;
+  }
+
+  [data-prose] a:hover {
+    text-decoration-style: solid;
+  }
+
+  [data-prose] code {
+    padding: 1px 5px;
+    border: 1px solid var(--color-hair);
+    background: var(--color-well);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  [data-prose] pre {
+    overflow: auto;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--color-hair);
+    background: var(--color-well);
+    line-height: 1.5;
+  }
+
+  [data-prose] pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  [data-prose] pre span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+
+  [data-prose] pre[data-rendered] {
+    display: grid;
+    justify-items: center;
+    background: none;
+  }
+
+  [data-prose] pre[data-rendered] svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-prose] blockquote {
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--color-accent);
+    color: var(--color-faint);
+  }
+
+  [data-prose] table {
+    display: block;
+    overflow: auto;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+
+  [data-prose] :is(th, td) {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--color-hair);
+    text-align: left;
+  }
+
+  [data-prose] th {
+    background: var(--color-well);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  [data-prose] img {
+    max-width: 100%;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  [data-prose] hr {
+    margin: 1.4em 0;
+    border: 0;
+    border-top: 1px solid var(--color-hair);
+  }
+
+  [data-prose] summary {
+    cursor: pointer;
+    color: var(--color-text);
+  }
+
+  [data-prose] .callout {
+    --callout-color: var(--color-plog-blue);
+
+    padding: 0.625rem 0.875rem;
+    border-left: 3px solid var(--callout-color);
+    background: color-mix(in srgb, var(--callout-color) 10%, transparent);
+  }
+
+  [data-prose] .callout[data-callout='tip'] {
+    --callout-color: var(--color-ok);
+  }
+
+  [data-prose] .callout[data-callout='important'] {
+    --callout-color: var(--color-terra);
+  }
+
+  [data-prose] .callout[data-callout='warning'] {
+    --callout-color: var(--color-warn);
+  }
+
+  [data-prose] .callout[data-callout='caution'] {
+    --callout-color: var(--color-danger);
+  }
+
+  [data-prose] .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--callout-color);
+    font-weight: 600;
+  }
+
+  [data-prose] .callout-content > :last-child {
+    margin-bottom: 0;
+  }
+}

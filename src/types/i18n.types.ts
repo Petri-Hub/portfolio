@@ -238,6 +238,7 @@ export type Strings = {
     noReadme: string
     readmeFallback: string
     readOnGithub: string
+    unavailable: string
     metadata: {
       started: string
       language: string
