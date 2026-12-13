@@ -1,0 +1,39 @@
+---
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  language: Language
+}
+
+const { language } = Astro.props
+---
+
+<svg class="flag" viewBox="0 0 19 12" aria-hidden="true">
+  {language === 'en-us' ? (
+    <>
+      <rect width="19" height="12" fill="#b22234" />
+      <path
+        d="M0 1.39h19M0 3.23h19M0 5.08h19M0 6.92h19M0 8.77h19M0 10.62h19"
+        stroke="#fff"
+        stroke-width=".92"
+      />
+      <rect width="7.6" height="6.46" fill="#3c3b6e" />
+    </>
+  ) : (
+    <>
+      <rect width="19" height="12" fill="#009b3a" />
+      <path d="M9.5 1.4 17.3 6 9.5 10.6 1.7 6z" fill="#fedf00" />
+      <circle cx="9.5" cy="6" r="2.6" fill="#002776" />
+    </>
+  )}
+</svg>
+
+<style>
+  .flag {
+    flex: none;
+    width: 1.1875rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--color-hair-strong);
+  }
+</style>
