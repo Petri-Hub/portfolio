@@ -5,3 +5,10 @@ export const fillTemplate = (template: string, values: Record<string, string | n
     return value === undefined ? placeholder : String(value)
   })
 }
+
+export const normalizeSearchText = (text: string): string => {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+}

@@ -14,6 +14,7 @@ import type {
   TrashItemId,
 } from './content.types'
 import type { ActivityRangeId, ActivityTabId, AppId } from './desktop.types'
+import type { TerminalCommandId } from './terminal.types'
 
 type ErrorStrings = {
   title: string
@@ -390,6 +391,8 @@ export type Strings = {
     title: string
     description: string
     introLine: string
+    helpHeading: string
+    commands: Record<TerminalCommandId, string>
     commandLabel: string
     notFoundPrefix: string
     notFoundSuffix: string
@@ -397,6 +400,7 @@ export type Strings = {
     missingAppPrefix: string
     missingAppSuffix: string
     missingFilePrefix: string
+    missingFileSuffix: string
     missingFilePrompt: string
     sudoResponse: string
     rmResponse: string

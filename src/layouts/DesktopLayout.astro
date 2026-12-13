@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
+import CommandPalette from '@/components/desktop/CommandPalette.astro'
 import DesktopWindow from '@/components/desktop/DesktopWindow.astro'
 import IconRail from '@/components/desktop/IconRail.astro'
 import MenuBar from '@/components/desktop/MenuBar.astro'
@@ -90,6 +91,12 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
   </main>
 
   <ToastRegion dismissLabel={strings.desktop.dismissToast} />
+
+  <CommandPalette
+    language={language}
+    strings={strings}
+    closeHref={windowConfig ? desktopUrl : undefined}
+  />
 </BaseLayout>
 
 <style>

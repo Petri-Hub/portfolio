@@ -106,6 +106,16 @@ const groups = stackGroups.map((group) => ({
       result.hidden = false
     }
 
+    const selectItemFromHash = (): void => {
+      const label = decodeURIComponent(window.location.hash.slice(1))
+      const item = items.find((candidate) => candidate.dataset.stackItem === label)
+      const usage = item?.dataset.stackUsage
+
+      if (item && usage && selectedName !== label) {
+        selectItem(label, usage)
+      }
+    }
+
     const controller = new AbortController()
 
     root.addEventListener(
@@ -125,6 +135,8 @@ const groups = stackGroups.map((group) => ({
       { signal: controller.signal },
     )
 
+    window.addEventListener('hashchange', selectItemFromHash, { signal: controller.signal })
+
     document.addEventListener(
       'astro:before-swap',
       () => {
@@ -132,6 +144,8 @@ const groups = stackGroups.map((group) => ({
       },
       { once: true },
     )
+
+    selectItemFromHash()
   }
 
   document.addEventListener('astro:page-load', bindStackWindow)
