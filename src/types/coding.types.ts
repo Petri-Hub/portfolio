@@ -34,22 +34,6 @@ export type FlowChart = {
   peaks: readonly { index: number; position: number }[]
 }
 
-export type HeatCell = {
-  date: string
-  level: 0 | 1 | 2 | 3 | 4
-  title: string
-  isToday: boolean
-  isFuture: boolean
-}
-
-export type Heatmap = {
-  columns: number
-  offset: number
-  cells: readonly HeatCell[]
-  months: readonly string[]
-  todayColumn: number
-}
-
 export type CodingTrend = {
   seconds: number
   beforeSeconds: number

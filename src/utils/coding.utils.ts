@@ -4,10 +4,10 @@ import type {
   CodingTrend,
   FlowChart,
   FlowPoint,
-  HeatCell,
-  Heatmap,
 } from '@/types/coding.types'
 import type { ActivityRangeId } from '@/types/desktop.types'
+import type { HeatEntry, HeatLevel } from '@/types/heatmap.types'
+import { daysPerWeek, formatShortDate, parseDate } from '@/utils/date.utils'
 
 type Point = readonly [number, number]
 
@@ -35,22 +35,12 @@ const flowWidth = 1000
 const flowCenter = 100
 const flowAmplitude = 92
 const flowDays: Partial<Record<ActivityRangeId, number>> = { week: 7, month: 30 }
-const daysPerWeek = 7
 const maxPeaks = 3
 const secondsPerMinute = 60
 const minutesPerHour = 60
 const secondsPerHour = secondsPerMinute * minutesPerHour
 const heatMaxSeconds = 4 * secondsPerHour
 const heatThresholds = [0.25, 0.5, 0.8] as const
-
-const parseDate = (date: string): Date => new Date(`${date}T12:00:00`)
-
-const toIsoDate = (date: Date): string => {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-
-  return `${date.getFullYear()}-${month}-${day}`
-}
 
 const sumSeconds = (days: readonly { seconds: number }[]): number => {
   return days.reduce((total, day) => total + day.seconds, 0)
@@ -76,14 +66,6 @@ export const formatHours = (seconds: number): string => {
   }
 
   return `${(seconds / secondsPerHour).toFixed(seconds < 10 * secondsPerHour ? 1 : 0)} h`
-}
-
-export const formatShortDate = (date: string, tag: string): string => {
-  return new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short' }).format(parseDate(date))
-}
-
-export const formatMonthYear = (date: string, tag: string): string => {
-  return new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' }).format(parseDate(date))
 }
 
 export const getCodingLanguages = (
@@ -238,7 +220,7 @@ export const toFlowAxis = (
   return labels.filter((item, index) => index === 0 || item.label !== labels[index - 1]?.label)
 }
 
-const toHeatLevel = (seconds: number): HeatCell['level'] => {
+const toHeatLevel = (seconds: number): HeatLevel => {
   if (seconds <= 0) {
     return 0
   }
@@ -256,48 +238,13 @@ const toHeatLevel = (seconds: number): HeatCell['level'] => {
   return seconds < heatMaxSeconds * high ? 3 : 4
 }
 
-export const toHeatmap = (days: readonly CodingDay[], tag: string): Heatmap => {
-  const today = days.at(-1)
-
-  if (!today) {
-    return { columns: 0, offset: 0, cells: [], months: [], todayColumn: 0 }
-  }
-
-  const cells: HeatCell[] = days.map((day) => ({
+export const toCodingHeatEntries = (
+  days: readonly CodingDay[],
+  tag: string,
+): readonly HeatEntry[] => {
+  return days.map((day) => ({
     date: day.date,
     level: toHeatLevel(day.seconds),
     title: `${formatShortDate(day.date, tag)}: ${formatDuration(day.seconds)}`,
-    isToday: day.date === today.date,
-    isFuture: false,
   }))
-
-  const yearEnd = new Date(parseDate(today.date).getFullYear(), 11, 31, 12)
-
-  const next = parseDate(today.date)
-  next.setDate(next.getDate() + 1)
-
-  while (next <= yearEnd) {
-    cells.push({ date: toIsoDate(next), level: 0, title: '', isToday: false, isFuture: true })
-    next.setDate(next.getDate() + 1)
-  }
-
-  const offset = parseDate(days[0]?.date ?? today.date).getDay()
-  const columns = Math.ceil((offset + cells.length) / daysPerWeek)
-  const month = new Intl.DateTimeFormat(tag, { month: 'short' })
-  const months = Array.from({ length: columns }, (_, column) => {
-    const start = Math.max(0, column * daysPerWeek - offset)
-    const firstOfMonth = cells
-      .slice(start, column * daysPerWeek - offset + daysPerWeek)
-      .find((cell) => parseDate(cell.date).getDate() === 1)
-
-    return firstOfMonth ? month.format(parseDate(firstOfMonth.date)) : ''
-  })
-
-  return {
-    columns,
-    offset,
-    cells,
-    months,
-    todayColumn: Math.floor((offset + days.length - 1) / daysPerWeek),
-  }
 }

@@ -1,0 +1,30 @@
+---
+type Props = {
+  label: string
+  value: string
+}
+
+const { label, value } = Astro.props
+---
+
+<p class="label">{label}</p>
+<em class="value">{value}</em>
+<slot />
+
+<style>
+  .label {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .value {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.875rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+</style>

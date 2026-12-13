@@ -1,8 +1,10 @@
 ---
 import CodingTab from './CodingTab.astro'
+import CommitsTab from './CommitsTab.astro'
 import HomelabTab from './HomelabTab.astro'
 import type { CodingStats } from '@/types/coding.types'
 import type { HomelabService } from '@/types/content.types'
+import type { GithubActivity } from '@/types/github.types'
 import type { ActivityRangeId, ActivityTabId } from '@/types/desktop.types'
 import type { Strings } from '@/types/i18n.types'
 import type { LabStatus } from '@/types/lab.types'
@@ -14,12 +16,13 @@ type Props = {
   services: readonly HomelabService[]
   status?: LabStatus
   coding?: CodingStats
+  github?: GithubActivity
   publicProjects: ReadonlySet<string>
 }
 
-const { language, strings, services, status, coding, publicProjects } = Astro.props
+const { language, strings, services, status, coding, github, publicProjects } = Astro.props
 
-const tabs: readonly ActivityTabId[] = ['lab', 'coding']
+const tabs: readonly ActivityTabId[] = ['lab', 'coding', 'commits']
 const ranges: readonly ActivityRangeId[] = ['week', 'month', 'all']
 const defaultTab: ActivityTabId = 'lab'
 const defaultRange: ActivityRangeId = 'month'
@@ -64,6 +67,10 @@ const defaultRange: ActivityRangeId = 'month'
       publicProjects={publicProjects}
       defaultRange={defaultRange}
     />
+  </div>
+
+  <div data-activity-panel="commits" hidden>
+    <CommitsTab language={language} strings={strings} activity={github} />
   </div>
 </div>
 

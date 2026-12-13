@@ -1,8 +1,9 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import ActivityHead from './ActivityHead.astro'
+import ActivityStat from './ActivityStat.astro'
 import CodingFlow from './CodingFlow.astro'
-import CodingHeatmap from './CodingHeatmap.astro'
+import ActivityHeatmap from './ActivityHeatmap.astro'
 import Icon from '@/components/shared/Icon.astro'
 import WindowBand from '@/components/shared/WindowBand.astro'
 import WindowCell from '@/components/shared/WindowCell.astro'
@@ -15,8 +16,6 @@ import type { Language } from '@/types/language.types'
 import {
   formatDuration,
   formatHours,
-  formatMonthYear,
-  formatShortDate,
   getActiveDays,
   getBestDay,
   getCodingLanguages,
@@ -24,9 +23,11 @@ import {
   getTrend,
   toFlowAxis,
   toFlowChart,
+  toCodingHeatEntries,
   toFlowPoints,
-  toHeatmap,
 } from '@/utils/coding.utils'
+import { formatMonthYear, formatShortDate } from '@/utils/date.utils'
+import { toHeatmap } from '@/utils/heatmap.utils'
 import { getLanguageDetails } from '@/utils/locale.utils'
 import { fillTemplate } from '@/utils/text.utils'
 
@@ -97,7 +98,7 @@ const trends = stats
     ]
   : []
 
-const heatmap = stats ? toHeatmap(stats.days, tag) : undefined
+const heatmap = stats ? toHeatmap(toCodingHeatEntries(stats.days, tag), tag) : undefined
 const activeDays = stats ? getActiveDays(stats.days) : []
 const bestDay = stats ? getBestDay(stats.days) : undefined
 const recentDays = stats ? stats.days.slice(-7) : []
@@ -124,20 +125,20 @@ const weekday = new Intl.DateTimeFormat(tag, { weekday: 'short' })
     <WindowCells columns={2}>
       {trends.map(({ label, trend }) => (
         <WindowCell>
-          <p class="trend-label">{label}</p>
-          <em class="trend-value">{formatDuration(trend.seconds)}</em>
-          <small class="trend-change">
-            <b data-direction={trend.changePercent < 0 ? 'down' : 'up'}>
-              {trend.changePercent < 0 ? '↓' : '↑'} {Math.abs(trend.changePercent)}%
-            </b>
-            {formatDuration(trend.beforeSeconds)} {coding.beforeSuffix}
-          </small>
+          <ActivityStat label={label} value={formatDuration(trend.seconds)}>
+            <small class="trend-change">
+              <b data-direction={trend.changePercent < 0 ? 'down' : 'up'}>
+                {trend.changePercent < 0 ? '↓' : '↑'} {Math.abs(trend.changePercent)}%
+              </b>
+              {formatDuration(trend.beforeSeconds)} {coding.beforeSuffix}
+            </small>
+          </ActivityStat>
         </WindowCell>
       ))}
     </WindowCells>
 
     <WindowBand label={coding.pastYearHeading}>
-      <CodingHeatmap
+      <ActivityHeatmap
         heatmap={heatmap}
         todayLabel={coding.todayPin}
         label={`${activeDays.length} ${coding.activeDaysSuffix}`}
@@ -218,22 +219,6 @@ const weekday = new Intl.DateTimeFormat(tag, { weekday: 'short' })
 )}
 
 <style>
-  .trend-label {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--color-muted);
-  }
-
-  .trend-value {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 1.875rem;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-  }
-
   .trend-change {
     font-size: 0.75rem;
     color: var(--color-faint);
