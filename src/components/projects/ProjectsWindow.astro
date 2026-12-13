@@ -1,0 +1,734 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import ProjectFolder from './ProjectFolder.astro'
+import ProjectReadme from './ProjectReadme.astro'
+import Icon from '@/components/shared/Icon.astro'
+import Mark from '@/components/shared/Mark.astro'
+import Trail from '@/components/shared/Trail.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { emojiTints, featuredProjects } from '@/data/project.data'
+import type { GithubRepository } from '@/types/github.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+import type { ProjectView, ReadmeResult } from '@/types/project.types'
+import { getLanguageDetails } from '@/utils/locale.utils'
+import { getRepositoryEmoji } from '@/utils/project.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'projects' | 'apps'>
+  view: ProjectView
+  repositories?: readonly GithubRepository[]
+  selected?: string
+  readme?: ReadmeResult
+  servicesUp?: { up: number; total: number }
+  postCount: number
+}
+
+const { language, strings, view, repositories, selected, readme, servicesUp, postCount } =
+  Astro.props
+
+const projects = strings.projects
+const { tag } = getLanguageDetails(language)
+const githubUrl = 'https://github.com/Petri-Hub'
+const maxTags = 3
+
+const toUrl = (path: string): string => getRelativeLocaleUrl(language, path)
+const toRepositoryUrl = (name: string): string => `${githubUrl}/${encodeURIComponent(name)}`
+const findRepository = (name: string): GithubRepository | undefined =>
+  repositories?.find((repository) => repository.name === name)
+
+const pushedFormat = new Intl.DateTimeFormat(tag, {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+const selectedProject = featuredProjects.find((project) => project.id === selected)
+const selectedRepository = selected ? findRepository(selected) : undefined
+const projectsUrl = toUrl('projects')
+const allUrl = toUrl('projects/all')
+const itemCount = view === 'featured' ? featuredProjects.length : (repositories?.length ?? 0)
+const path = view === 'featured' ? 'projects' : 'github/Petri-Hub'
+
+const getFolderProps = (name: string): { emoji?: string; tint?: string } => {
+  const emoji = getRepositoryEmoji(findRepository(name)?.description)
+
+  return { emoji, tint: emoji ? emojiTints[emoji.replace('️', '')] : undefined }
+}
+
+const getTopics = (repository: GithubRepository | undefined): readonly string[] =>
+  repository?.topics ?? []
+---
+
+<div class="projects" data-has-selection={selected ? 'true' : 'false'}>
+  <h1 class="sr-only">{projects.title}</h1>
+
+  <div class="bar">
+    <span class="path">
+      ~/{path}
+      {selected && `/${selected}`}
+    </span>
+    <span class="count">
+      {itemCount} {projects.itemsCountSuffix}
+    </span>
+  </div>
+
+  <div class="finder">
+    <nav class="side" aria-label={projects.title}>
+      <div class="intro">
+        <p class="label">{projects.title}</p>
+        <p>{projects.sidebarIntro}</p>
+      </div>
+      <p class="heading">{projects.favoritesHeading}</p>
+      <a href={projectsUrl} aria-current={view === 'featured' ? 'true' : undefined}>
+        <Icon name="star" size={16} />
+        {projects.featuredLabel}
+      </a>
+      <a href={allUrl} aria-current={view === 'all' ? 'true' : undefined}>
+        <Icon name="folder" size={16} />
+        {projects.allRepositoriesLabel}
+      </a>
+      <p class="heading">{projects.elsewhereHeading}</p>
+      <a href={toUrl(desktopApps.trash.slug)}>
+        <Icon name="trash" size={16} />
+        {strings.apps.trash.label}
+      </a>
+      <a href={toUrl(desktopApps.blog.slug)}>
+        <Icon name="pen" size={16} />
+        {strings.apps.blog.label}
+      </a>
+    </nav>
+
+    <div class="main" data-projects-list>
+      {view === 'featured' ? (
+        <div class="files">
+          {featuredProjects.map((project) => (
+            <a
+              class="file"
+              href={toUrl(`projects/${project.id}`)}
+              aria-current={project.id === selected ? 'true' : undefined}
+            >
+              <span class="folder-art">
+                <ProjectFolder {...getFolderProps(project.id)} />
+              </span>
+              <b>{projects.items[project.id].name}</b>
+              <small>{project.id}</small>
+            </a>
+          ))}
+        </div>
+      ) : repositories ? (
+        <ul class="rows">
+          {repositories.map((repository) => (
+            <li>
+              <a
+                class="row"
+                href={toUrl(`projects/all/${repository.name}`)}
+                aria-current={repository.name === selected ? 'true' : undefined}
+              >
+                <small>
+                  {[repository.language, pushedFormat.format(new Date(repository.pushedAt))]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+                <b>{repository.name}</b>
+                {repository.description && <span>{repository.description}</span>}
+                {repository.topics.length > 0 && (
+                  <span class="tags">
+                    {repository.topics.slice(0, maxTags).map((topic) => (
+                      <span class="tag">{topic}</span>
+                    ))}
+                    {repository.topics.length > maxTags && (
+                      <span class="tag" title={repository.topics.slice(maxTags).join(', ')}>
+                        …
+                      </span>
+                    )}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="unavailable">{projects.unavailable}</p>
+      )}
+    </div>
+
+    <aside class="info">
+      {selected && (
+        <a class="back" href={view === 'featured' ? projectsUrl : allUrl}>
+          <Icon name="back" size={16} />
+          {view === 'featured' ? projects.backToProjects : projects.backToRepositories}
+        </a>
+      )}
+
+      {selectedProject ? (
+        <>
+          <div class="folder-big">
+            <ProjectFolder {...getFolderProps(selectedProject.id)} />
+          </div>
+          <h2>
+            <a
+              class="repo-link"
+              href={toRepositoryUrl(selectedProject.id)}
+              target="_blank"
+              rel="noopener"
+            >
+              {projects.items[selectedProject.id].name}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </h2>
+          <p class="repo-id">{selectedProject.id}</p>
+          {getTopics(selectedRepository).length > 0 && (
+            <p class="tags">
+              {getTopics(selectedRepository)
+                .slice(0, maxTags)
+                .map((topic) => (
+                  <span class="tag">{topic}</span>
+                ))}
+            </p>
+          )}
+          <p>
+            <b>{projects.items[selectedProject.id].summary}</b>
+          </p>
+          <p class="muted">{projects.items[selectedProject.id].text}</p>
+          <Trail
+            links={selectedProject.links.map((link) => ({
+              label: projects.linkLabels[link.kind],
+              href: link.href,
+            }))}
+          />
+
+          {selectedProject.live === 'lab' && servicesUp && (
+            <div class="live">
+              <span class="dot" aria-hidden="true"></span>
+              <span>
+                {servicesUp.up} / {servicesUp.total} {projects.live.labSuffix}
+              </span>
+              <a href={`${toUrl(desktopApps.activity.slug)}#lab`}>{projects.live.labAction}</a>
+            </div>
+          )}
+          {selectedProject.live === 'plog' && postCount > 0 && (
+            <div class="live">
+              <Icon name="pen" size={18} />
+              <span>
+                {postCount} {projects.live.blogSuffix}
+              </span>
+              <a href={toUrl(desktopApps.blog.slug)}>{projects.live.blogAction}</a>
+            </div>
+          )}
+          {selectedProject.live === 'fam-mcp' && selectedRepository && (
+            <div class="live">
+              <Mark name="pypi" size={18} />
+              <span>
+                {fillTemplate(projects.live.pypiTemplate, { stars: selectedRepository.stars })}
+              </span>
+            </div>
+          )}
+
+          <ul class="chips">
+            {selectedProject.stack.map((technology) => (
+              <li>
+                {technology.mark && <Mark name={technology.mark} size={14} />}
+                {technology.label}
+              </li>
+            ))}
+          </ul>
+
+          <dl class="facts">
+            <dt>{projects.metadata.started}</dt>
+            <dd>{selectedProject.year}</dd>
+            {selectedRepository && (
+              <>
+                <dt>{projects.metadata.language}</dt>
+                <dd>{selectedRepository.language ?? '—'}</dd>
+                <dt>{projects.metadata.lastPush}</dt>
+                <dd>{pushedFormat.format(new Date(selectedRepository.pushedAt))}</dd>
+              </>
+            )}
+          </dl>
+
+          {readme && (
+            <>
+              <p class="label">{projects.readmeLabel}</p>
+              <ProjectReadme repository={selectedProject.id} readme={readme} strings={strings} />
+            </>
+          )}
+        </>
+      ) : selected ? (
+        <>
+          <h2>
+            <a class="repo-link" href={toRepositoryUrl(selected)} target="_blank" rel="noopener">
+              {selected}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </h2>
+          {readme && <ProjectReadme repository={selected} readme={readme} strings={strings} />}
+        </>
+      ) : (
+        <>
+          <p class="label">{projects.emptyHeading}</p>
+          <p class="muted">{projects.emptyIntro}</p>
+          <Trail
+            links={[{ label: projects.emptyTrashLink, href: toUrl(desktopApps.trash.slug) }]}
+          />
+          {repositories && (
+            <p class="faint">
+              {repositories.length} {projects.emptyTotalSuffix}
+            </p>
+          )}
+        </>
+      )}
+    </aside>
+  </div>
+</div>
+
+<script>
+  const scrollKey = 'projects-list-scroll'
+
+  document.addEventListener('astro:before-swap', (event) => {
+    const list = document.querySelector<HTMLElement>('[data-projects-list]')
+
+    if (list && event.to.pathname.includes('/projects/')) {
+      sessionStorage.setItem(scrollKey, String(list.scrollTop))
+    }
+  })
+
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector<HTMLElement>('[data-projects-list]')
+    const saved = sessionStorage.getItem(scrollKey)
+
+    if (list && saved) {
+      list.scrollTop = Number(saved)
+    }
+
+    sessionStorage.removeItem(scrollKey)
+  })
+</script>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .projects {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .path {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  .count {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    color: var(--color-faint);
+  }
+
+  .finder {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 11.875rem minmax(0, 1fr) 18.75rem;
+  }
+
+  .finder > * {
+    overflow: auto;
+  }
+
+  .side a,
+  .file,
+  .row,
+  .back {
+    text-decoration: none;
+  }
+
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    padding: 0.875rem 0;
+    border-right: 1px solid var(--color-hair);
+    background: var(--color-glass-subtle);
+  }
+
+  .intro {
+    padding: 1rem 1rem 0.375rem;
+  }
+
+  .intro .label {
+    margin: 0 0 0.5rem;
+  }
+
+  .intro p:not(.label) {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .label {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .heading {
+    margin: 0;
+    padding: 0.625rem 1rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .side a {
+    display: flex;
+    align-items: center;
+    gap: 0.5625rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .side a:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .side a[aria-current='true'] {
+    background: var(--color-selection);
+    font-weight: 600;
+  }
+
+  .files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    align-content: start;
+    gap: 0.375rem;
+    padding: 1rem;
+  }
+
+  .file {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.75rem 0.375rem 0.625rem;
+    text-align: center;
+  }
+
+  .file:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .file[aria-current='true'] {
+    background: var(--color-selection);
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+
+  .folder-art {
+    display: block;
+    width: 4rem;
+    height: 3.25rem;
+  }
+
+  .file b {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .file small {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    gap: 0.1875rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .row:hover:not([aria-current='true']) {
+    background: var(--color-well);
+  }
+
+  .row[aria-current='true'] {
+    background: var(--color-selection);
+    box-shadow: inset 2px 0 0 var(--color-accent);
+  }
+
+  .row b {
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    color: var(--color-accent-ink);
+  }
+
+  .row span {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .row small {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.625rem 0;
+  }
+
+  .row .tags {
+    gap: 0.25rem;
+    margin: 0.3125rem 0 0;
+  }
+
+  .tag {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--color-hair);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  .row .tag {
+    padding: 1px 0.375rem;
+    font-size: 0.6875rem;
+  }
+
+  .unavailable {
+    margin: 0;
+    padding: 1.625rem 1.875rem;
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+
+  .info {
+    padding: 1.25rem 1.25rem 1.5rem;
+    border-left: 1px solid var(--color-hair);
+    background: var(--color-glass-subtle);
+  }
+
+  .info p {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .info .muted {
+    color: var(--color-muted);
+  }
+
+  .info .faint {
+    font-size: 0.8125rem;
+    color: var(--color-faint);
+  }
+
+  .info .label {
+    margin-top: 1.375rem;
+  }
+
+  .info > .label:first-child {
+    margin-top: 0;
+  }
+
+  .info h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
+  }
+
+  .repo-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    color: var(--color-accent-ink);
+  }
+
+  .repo-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .repo-link span {
+    font-size: 0.7em;
+  }
+
+  .repo-id {
+    margin: 0.125rem 0 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .folder-big {
+    width: 5.25rem;
+    height: 4.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 2.125rem;
+  }
+
+  .back {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-hair-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .live {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0.75rem 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-hair);
+    background: var(--color-glass-raised);
+    font-size: 0.875rem;
+  }
+
+  .live a {
+    margin-left: auto;
+    color: var(--color-accent-ink);
+  }
+
+  .dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-ok);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5625rem 0.25rem 0.4375rem;
+    border: 1px solid var(--color-hair);
+    border-radius: var(--radius-chip);
+    background: var(--color-well);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem 0.875rem;
+    margin: 0.875rem 0;
+    font-size: 0.875rem;
+  }
+
+  .facts dt {
+    color: var(--color-faint);
+  }
+
+  .facts dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width <= 68.75rem) {
+    .finder {
+      grid-template-columns: 11.875rem minmax(0, 1fr);
+    }
+
+    .info {
+      display: none;
+      border-left: 0;
+    }
+
+    .projects[data-has-selection='true'] .main {
+      display: none;
+    }
+
+    .projects[data-has-selection='true'] .info {
+      display: block;
+    }
+
+    .back {
+      display: inline-flex;
+    }
+  }
+
+  @media (width <= 47.5rem) {
+    .finder {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .side {
+      display: flex;
+      overflow-x: auto;
+      padding: 0.375rem 0.5rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-hair);
+    }
+
+    .intro,
+    .heading {
+      display: none;
+    }
+
+    .side a {
+      padding: 0.4375rem 0.75rem;
+      white-space: nowrap;
+    }
+  }
+</style>

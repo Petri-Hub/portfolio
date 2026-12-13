@@ -1,0 +1,85 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import ProjectsWindow from '@/components/projects/ProjectsWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { featuredProjects } from '@/data/project.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabStatus } from '@/services/gatus.service'
+import { getPublicRepositories, getReadmeMarkdown } from '@/services/github.service'
+import { getBlogPosts } from '@/services/plog.service'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import type { ProjectView, ReadmeResult } from '@/types/project.types'
+import { countServicesUp } from '@/utils/lab.utils'
+import { toLanguage } from '@/utils/locale.utils'
+import { renderReadme } from '@/utils/readme.utils'
+
+type Props = {
+  view: ProjectView
+}
+
+const { view } = Astro.props
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const selected = Astro.params.repo
+const path = ['projects', view === 'all' ? 'all' : undefined, selected]
+  .filter((segment) => segment !== undefined)
+  .join('/')
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', path),
+  'en-us': getRelativeLocaleUrl('en-us', path),
+}
+
+const loadReadme = async (repository: string): Promise<ReadmeResult> => {
+  try {
+    const markdown = await getReadmeMarkdown(repository)
+
+    return markdown === undefined
+      ? { status: 'missing' }
+      : { status: 'ready', html: await renderReadme(markdown, repository) }
+  } catch {
+    return { status: 'failed' }
+  }
+}
+
+const live = featuredProjects.find((project) => project.id === selected)?.live
+const [repositories, readme, labStatus, posts] = await Promise.all([
+  getPublicRepositories().catch(() => undefined),
+  selected ? loadReadme(selected) : undefined,
+  live === 'lab' ? getLabStatus().catch(() => undefined) : undefined,
+  live === 'plog' ? getBlogPosts(language).catch(() => []) : [],
+])
+
+const servicesUp = labStatus
+  ? { up: countServicesUp(labStatus), total: labStatus.services.length }
+  : undefined
+
+const projectsApp = desktopApps.projects
+---
+
+<DesktopLayout
+  title={strings.projects.title}
+  description={strings.projects.description}
+  alternates={alternates}
+  activeApp="projects"
+  window={{
+    title: strings.apps.projects.title,
+    icon: projectsApp.icon,
+    width: projectsApp.size[0],
+    height: projectsApp.size[1],
+  }}
+>
+  <ProjectsWindow
+    language={language}
+    strings={strings}
+    view={view}
+    repositories={repositories}
+    selected={selected}
+    readme={readme}
+    servicesUp={servicesUp}
+    postCount={posts.length}
+  />
+</DesktopLayout>

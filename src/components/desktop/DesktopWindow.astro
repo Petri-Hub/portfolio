@@ -70,6 +70,17 @@ const windowTransition: TransitionDirectionalAnimations = {
 <script>
   import { navigate } from 'astro:transitions/client'
 
+  document.addEventListener('astro:before-swap', (event) => {
+    const currentTitle = document.querySelector('[data-desktop-window]')?.getAttribute('aria-label')
+    const nextTitle = event.newDocument
+      .querySelector('[data-desktop-window]')
+      ?.getAttribute('aria-label')
+
+    if (currentTitle && currentTitle === nextTitle) {
+      event.newDocument.documentElement.dataset.sameWindow = 'true'
+    }
+  })
+
   const MOBILE_BREAKPOINT_PX = 760
 
   const bindDesktopWindow = (): void => {

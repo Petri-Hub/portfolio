@@ -103,3 +103,8 @@
     transform: scale(0.94);
   }
 }
+
+:root[data-same-window]::view-transition-old(desktop-window),
+:root[data-same-window]::view-transition-new(desktop-window) {
+  animation: none;
+}

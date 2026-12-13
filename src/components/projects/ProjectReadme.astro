@@ -1,0 +1,70 @@
+---
+import '@/styles/prose.css'
+import Trail from '@/components/shared/Trail.astro'
+import type { Strings } from '@/types/i18n.types'
+import type { ReadmeResult } from '@/types/project.types'
+
+type Props = {
+  repository: string
+  readme: ReadmeResult
+  strings: Pick<Strings, 'projects'>
+}
+
+const { repository, readme, strings } = Astro.props
+
+const projects = strings.projects
+const githubUrl = `https://github.com/Petri-Hub/${repository}#readme`
+---
+
+{readme.status === 'ready' ? (
+  <div data-prose data-readme set:html={readme.html} />
+) : (
+  <div class="message">
+    <p>{readme.status === 'missing' ? projects.noReadme : projects.readmeFallback}</p>
+    <Trail links={[{ label: projects.readOnGithub, href: githubUrl }]} />
+  </div>
+)}
+
+<script>
+  const bindReadme = async (): Promise<void> => {
+    const readme = document.querySelector<HTMLElement>('[data-readme]')
+    const diagrams = readme
+      ? Array.from(readme.querySelectorAll<HTMLElement>('pre[data-language="mermaid"]'))
+      : []
+
+    if (diagrams.length === 0) {
+      return
+    }
+
+    const { default: mermaid } = await import('mermaid')
+    const rootTheme = document.documentElement.dataset.theme
+    const isDark = rootTheme
+      ? rootTheme === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: isDark ? 'dark' : 'default',
+      fontFamily: getComputedStyle(document.body).fontFamily,
+    })
+
+    for (const [index, diagram] of diagrams.entries()) {
+      const { svg } = await mermaid.render(`readme-diagram-${index}`, diagram.textContent ?? '')
+
+      diagram.innerHTML = svg
+      diagram.dataset.rendered = 'true'
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    void bindReadme()
+  })
+</script>
+
+<style>
+  .message p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+</style>

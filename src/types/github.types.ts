@@ -17,3 +17,12 @@ export type GithubActivity = {
   days: readonly GithubContribution[]
   commits: readonly GithubCommit[]
 }
+
+export type GithubRepository = {
+  name: string
+  description?: string
+  language?: string
+  pushedAt: string
+  topics: readonly string[]
+  stars: number
+}

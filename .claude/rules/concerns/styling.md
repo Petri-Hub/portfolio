@@ -49,7 +49,7 @@ paths:
 | `src/styles/base.css`          | Box-sizing reset, body and heading defaults, focus outline and reduced motion | `base`           |
 | `<Component>.astro`, `<style>` | That component or layout, scoped by Astro                                     | None, so it wins |
 
-`BaseLayout` imports `tokens.css` and then `base.css`, and no other file imports them. There is no `prose.css`, because nothing renders Markdown yet.
+`BaseLayout` imports `tokens.css` and then `base.css`, and no other file imports them. `prose.css` styles rendered Markdown and is imported only by the README component (ADR 0017).
 
 ### Tokens today
 

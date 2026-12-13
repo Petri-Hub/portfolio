@@ -78,8 +78,8 @@ Planned pull requests:
 2. **Activity Monitor and Homelab tab:** the Activity window with grouped services, 50-check history, uptime and latency, plus the scheduled rebuild workflow. [#17](https://github.com/Petri-Hub/portfolio/pull/17), merged.
 3. **Coding tab:** Wakapi client, range switch, flow chart, trends, heatmap, languages and public projects. [#18](https://github.com/Petri-Hub/portfolio/pull/18), merged.
 4. **Commits tab:** GitHub contribution calendar, active days, longest streak, busiest day and the latest changes to this site. [#19](https://github.com/Petri-Hub/portfolio/pull/19), merged.
-5. **Projects:** the Finder-style browser with public repositories and sanitized READMEs.
-6. **Blog:** the PLOG reader with both RSS feeds, language switch, topics and a "no posts yet" screen until PLOG publishes. [#20](https://github.com/Petri-Hub/portfolio/pull/20).
+5. **Projects:** the Finder-style browser with featured folders, every public repository and each README rendered in the site's own styling, with GitHub alerts and Mermaid diagrams (ADR 0017). This pull request.
+6. **Blog:** the PLOG reader with both RSS feeds, language switch, topics and a "no posts yet" screen until PLOG publishes. [#20](https://github.com/Petri-Hub/portfolio/pull/20), merged.
 7. **AI agents, Command Palette and Terminal.**
 
 ## 6. Portuguese copy, polish and launch

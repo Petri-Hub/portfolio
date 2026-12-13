@@ -1,0 +1,10 @@
+---
+import { featuredProjects } from '@/data/project.data'
+import ProjectsLayout from '@/layouts/ProjectsLayout.astro'
+
+export const getStaticPaths = () => {
+  return featuredProjects.map((project) => ({ params: { repo: project.id } }))
+}
+---
+
+<ProjectsLayout view="featured" />

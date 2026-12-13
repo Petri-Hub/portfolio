@@ -358,6 +358,8 @@ export const enUs: Strings = {
     noReadme: 'No README in this one yet.',
     readmeFallback: "Couldn't load the README.",
     readOnGithub: 'read it on GitHub',
+    unavailable:
+      "The repositories couldn't be loaded right now. They come back on the next refresh, which happens three times a day.",
     metadata: {
       started: 'Started',
       language: 'Language',
