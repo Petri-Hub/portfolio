@@ -355,13 +355,14 @@ export type Strings = {
       latestPublicWork: string
       lastActivePrefix: string
       idleLabel: string
+      noPublicWork: string
+      unavailable: string
       items: Record<AgentId, AgentStrings>
     }
     relativeTime: {
       today: string
       yesterday: string
       daysAgoSuffix: string
-      thisWeek: string
       lastWeek: string
       fewWeeksAgo: string
       lastMonth: string
