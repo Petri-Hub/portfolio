@@ -79,7 +79,7 @@ Planned pull requests:
 3. **Coding tab:** Wakapi client, range switch, flow chart, trends, heatmap, languages and public projects. [#18](https://github.com/Petri-Hub/portfolio/pull/18), merged.
 4. **Commits tab:** GitHub contribution calendar, active days, longest streak, busiest day and the latest changes to this site. [#19](https://github.com/Petri-Hub/portfolio/pull/19), merged.
 5. **Projects:** the Finder-style browser with public repositories and sanitized READMEs.
-6. **Blog:** the PLOG reader with both RSS feeds, language switch, topics and sample posts until PLOG publishes. This pull request.
+6. **Blog:** the PLOG reader with both RSS feeds, language switch, topics and a "no posts yet" screen until PLOG publishes. [#20](https://github.com/Petri-Hub/portfolio/pull/20).
 7. **AI agents, Command Palette and Terminal.**
 
 ## 6. Portuguese copy, polish and launch

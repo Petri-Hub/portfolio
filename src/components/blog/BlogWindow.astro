@@ -3,7 +3,7 @@ import Icon from '@/components/shared/Icon.astro'
 import LanguageFlag from '@/components/shared/LanguageFlag.astro'
 import Trail from '@/components/shared/Trail.astro'
 import { profile } from '@/data/profile.data'
-import type { BlogFeed } from '@/types/blog.types'
+import type { BlogPost } from '@/types/blog.types'
 import type { Strings } from '@/types/i18n.types'
 import type { Language } from '@/types/language.types'
 import { getTopicCounts } from '@/utils/blog.utils'
@@ -13,7 +13,7 @@ import { getLanguageDetails, languages } from '@/utils/locale.utils'
 type Props = {
   language: Language
   strings: Pick<Strings, 'blog'>
-  feeds: Record<Language, BlogFeed>
+  feeds: Record<Language, readonly BlogPost[]>
 }
 
 const { language, strings, feeds } = Astro.props
@@ -31,8 +31,8 @@ const articleDate = new Intl.DateTimeFormat(tag, {
 const sections = languages.map((feedLanguage) => ({
   language: feedLanguage,
   name: getLanguageDetails(feedLanguage).name,
-  feed: feeds[feedLanguage],
-  topics: getTopicCounts(feeds[feedLanguage].posts),
+  posts: feeds[feedLanguage],
+  topics: getTopicCounts(feeds[feedLanguage]),
   blogHome: `${profile.blogUrl}/${feedLanguage}/`,
   rssUrl: `${profile.blogUrl}/${feedLanguage}/rss.xml`,
 }))
@@ -81,20 +81,24 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
           data-blog-side={section.language}
           hidden={!isCurrent(section.language)}
         >
-          <p class="label">{blog.topicsLabel}</p>
-          <p class="tags">
-            {section.topics.map((topic) => (
-              <a
-                class="tag"
-                href={`${section.blogHome}tags/${encodeURIComponent(topic.tag)}/`}
-                target="_blank"
-                rel="noopener"
-              >
-                #{topic.tag}
-                <small>{topic.count}</small>
-              </a>
-            ))}
-          </p>
+          {section.topics.length > 0 && (
+            <>
+              <p class="label">{blog.topicsLabel}</p>
+              <p class="tags">
+                {section.topics.map((topic) => (
+                  <a
+                    class="tag"
+                    href={`${section.blogHome}tags/${encodeURIComponent(topic.tag)}/`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    #{topic.tag}
+                    <small>{topic.count}</small>
+                  </a>
+                ))}
+              </p>
+            </>
+          )}
           <div class="trail-slot">
             <Trail
               links={[
@@ -110,18 +114,20 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
     <div class="list">
       {sections.map((section) => (
         <div data-blog-list={section.language} hidden={!isCurrent(section.language)}>
-          {section.feed.isSample && <p class="notice">{blog.sampleNotice}</p>}
-          {section.feed.posts.map((post, index) => (
+          {section.posts.length === 0 && (
+            <div class="empty">
+              <b>{blog.noPostsHeading}</b>
+              <p>{blog.noPostsText}</p>
+            </div>
+          )}
+          {section.posts.map((post, index) => (
             <button
               type="button"
               class="post"
               data-blog-select={toPostId(section.language, index)}
               aria-current={isCurrent(section.language) && index === 0 ? 'true' : undefined}
             >
-              <small>
-                {listDate.format(parseDate(post.date))}
-                {post.readTime && ` · ${post.readTime}`}
-              </small>
+              <small>{listDate.format(parseDate(post.date))}</small>
               <b>{post.title}</b>
               {post.tags.length > 0 && (
                 <span class="tags">
@@ -139,7 +145,7 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
 
   <div class="view">
     {sections.flatMap((section) =>
-      section.feed.posts.map((post, index) => (
+      section.posts.map((post, index) => (
         <article
           data-blog-post={toPostId(section.language, index)}
           hidden={!(isCurrent(section.language) && index === 0)}
@@ -148,10 +154,7 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
             <Icon name="back" size={16} />
             {blog.backToPosts}
           </button>
-          <p class="when">
-            {articleDate.format(parseDate(post.date))}
-            {post.readTime && ` · ${post.readTime}`}
-          </p>
+          <p class="when">{articleDate.format(parseDate(post.date))}</p>
           <h2>{post.title}</h2>
           {post.tags.length > 0 && (
             <p class="tags">
@@ -399,9 +402,14 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
     padding-bottom: 1rem;
   }
 
-  .notice {
-    margin: 0.75rem 1rem 0.375rem;
-    font-size: 0.75rem;
+  .empty {
+    padding: 1.25rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .empty p {
+    margin: 0.375rem 0 0;
+    line-height: 1.55;
     color: var(--color-faint);
   }
 

@@ -3,11 +3,9 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import DesktopLayout from './DesktopLayout.astro'
 import BlogWindow from '@/components/blog/BlogWindow.astro'
 import { desktopApps } from '@/data/desktop.data'
-import { profile } from '@/data/profile.data'
 import { getStrings } from '@/i18n/strings'
 import { getBlogPosts } from '@/services/plog.service'
-import type { BlogFeed } from '@/types/blog.types'
-import type { AlternateLanguageLinks, Language } from '@/types/language.types'
+import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
@@ -18,22 +16,10 @@ const alternates: AlternateLanguageLinks = {
   'en-us': getRelativeLocaleUrl('en-us', 'blog'),
 }
 
-const getFeed = async (feedLanguage: Language): Promise<BlogFeed> => {
-  const posts = await getBlogPosts(feedLanguage).catch(() => [])
-
-  if (posts.length > 0) {
-    return { posts, isSample: false }
-  }
-
-  const blogHome = `${profile.blogUrl}/${feedLanguage}/`
-
-  return {
-    posts: getStrings(feedLanguage).blog.samplePosts.map((post) => ({ ...post, url: blogHome })),
-    isSample: true,
-  }
-}
-
-const [ptBrFeed, enUsFeed] = await Promise.all([getFeed('pt-br'), getFeed('en-us')])
+const [ptBrPosts, enUsPosts] = await Promise.all([
+  getBlogPosts('pt-br').catch(() => []),
+  getBlogPosts('en-us').catch(() => []),
+])
 
 const blogApp = desktopApps.blog
 ---
@@ -53,6 +39,6 @@ const blogApp = desktopApps.blog
   <BlogWindow
     language={language}
     strings={strings}
-    feeds={{ 'pt-br': ptBrFeed, 'en-us': enUsFeed }}
+    feeds={{ 'pt-br': ptBrPosts, 'en-us': enUsPosts }}
   />
 </DesktopLayout>
