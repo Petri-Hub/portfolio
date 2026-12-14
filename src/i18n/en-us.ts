@@ -557,6 +557,9 @@ export const enUs: Strings = {
       latestPublicWork: 'Latest public work',
       lastActivePrefix: 'Last active',
       idleLabel: 'Idle',
+      noPublicWork: 'No public work yet.',
+      unavailable:
+        "The agents' numbers couldn't be loaded right now. They come back on the next refresh, which happens three times a day.",
       items: {
         pepper: {
           title: 'My personal assistant, by chat or voice',
@@ -574,12 +577,11 @@ export const enUs: Strings = {
       today: 'today',
       yesterday: 'yesterday',
       daysAgoSuffix: 'days ago',
-      thisWeek: 'This week',
-      lastWeek: 'Last week',
-      fewWeeksAgo: 'A few weeks ago',
-      lastMonth: 'Last month',
+      lastWeek: 'last week',
+      fewWeeksAgo: 'a few weeks ago',
+      lastMonth: 'last month',
       monthsAgoSuffix: 'months ago',
-      overYearAgo: 'Over a year ago',
+      overYearAgo: 'over a year ago',
     },
   },
   blog: {

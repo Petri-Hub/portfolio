@@ -1,3 +1,4 @@
+import type { AgentCommit } from '@/types/agent.types'
 import type {
   GithubActivity,
   GithubCommit,
@@ -22,6 +23,11 @@ type GithubCommitResponse = {
   commit: { message: string; author: { date: string } }
 }
 
+type GithubCommitSearchItem = GithubCommitResponse & {
+  html_url: string
+  repository: { name: string; private: boolean }
+}
+
 type GithubCalendarDay = {
   date: string
   contributionCount: number
@@ -38,6 +44,7 @@ const owner = 'Petri-Hub'
 const publicRepositoriesUrl = `${apiUrl}/users/${owner}/repos?type=owner&sort=pushed&per_page=100`
 const portfolioCommitsUrl = `${apiUrl}/repos/${owner}/portfolio/commits?per_page=30`
 const graphqlUrl = `${apiUrl}/graphql`
+const agentCommitLimit = 5
 const requestTimeoutMs = 10000
 
 const contributionsQuery = `{
@@ -80,6 +87,17 @@ const isGithubCommitResponse = (value: unknown): value is GithubCommitResponse =
     typeof value.commit.message === 'string' &&
     isRecord(value.commit.author) &&
     typeof value.commit.author.date === 'string'
+  )
+}
+
+const isGithubCommitSearchItem = (value: unknown): value is GithubCommitSearchItem => {
+  return (
+    isRecord(value) &&
+    typeof value.html_url === 'string' &&
+    isRecord(value.repository) &&
+    typeof value.repository.name === 'string' &&
+    typeof value.repository.private === 'boolean' &&
+    isGithubCommitResponse(value)
   )
 }
 
@@ -184,6 +202,29 @@ const getPortfolioCommits = async (): Promise<readonly GithubCommit[]> => {
   }
 
   return body.map(toCommit).filter((commit) => !commit.message.startsWith('Merge '))
+}
+
+const toAgentCommit = (item: GithubCommitSearchItem): AgentCommit => {
+  return { ...toCommit(item), repository: item.repository.name, url: item.html_url }
+}
+
+export const getAgentCommits = async (botLogin: string): Promise<readonly AgentCommit[]> => {
+  const query = encodeURIComponent(`author:${botLogin}`)
+  const url = `${apiUrl}/search/commits?q=${query}&sort=author-date&order=desc&per_page=30`
+  const body = await requestGithub(url)
+
+  if (
+    !isRecord(body) ||
+    !Array.isArray(body.items) ||
+    !body.items.every(isGithubCommitSearchItem)
+  ) {
+    throw new Error(`GitHub sent agent commits in an unexpected shape from ${url}`)
+  }
+
+  return body.items
+    .filter((item) => !item.repository.private && !item.commit.message.startsWith('Merge '))
+    .slice(0, agentCommitLimit)
+    .map(toAgentCommit)
 }
 
 const toRepository = (item: GithubRepositoryResponse): GithubRepository => {
