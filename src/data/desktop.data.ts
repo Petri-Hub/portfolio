@@ -12,7 +12,7 @@ export const desktopApps: Record<AppId, DesktopApp> = {
     slug: 'resume',
     icon: 'resume',
     size: [820, 860],
-    searchKeywords: ['cv', 'resume', 'curriculum', 'hire', 'pdf'],
+    searchKeywords: ['cv', 'resume', 'curriculum', 'currículo', 'hire', 'pdf'],
   },
   experience: {
     id: 'experience',
@@ -50,7 +50,7 @@ export const desktopApps: Record<AppId, DesktopApp> = {
     icon: 'server',
     size: [980, 720],
     aliasOf: { app: 'activity', tab: 'lab' },
-    searchKeywords: ['lab', 'server', 'status', 'uptime'],
+    searchKeywords: ['lab', 'server', 'servidor', 'status', 'uptime'],
   },
   agents: {
     id: 'agents',
@@ -58,14 +58,14 @@ export const desktopApps: Record<AppId, DesktopApp> = {
     icon: 'bot',
     size: [980, 720],
     aliasOf: { app: 'activity', tab: 'agents' },
-    searchKeywords: ['pepper', 'lemon', 'bots'],
+    searchKeywords: ['pepper', 'lemon', 'bots', 'agentes'],
   },
   blog: {
     id: 'blog',
     slug: 'blog',
     icon: 'pen',
     size: [1180, 740],
-    searchKeywords: ['plog', 'posts', 'rss', 'writing'],
+    searchKeywords: ['plog', 'posts', 'rss', 'writing', 'artigos'],
   },
   terminal: {
     id: 'terminal',

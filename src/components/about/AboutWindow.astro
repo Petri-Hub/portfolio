@@ -5,6 +5,8 @@ import { desktopApps } from '@/data/desktop.data'
 import { profile } from '@/data/profile.data'
 import type { Strings } from '@/types/i18n.types'
 import type { Language } from '@/types/language.types'
+import { formatMonthsDuration } from '@/utils/date.utils'
+import { getLanguageDetails } from '@/utils/locale.utils'
 
 type Props = {
   language: Language
@@ -19,9 +21,11 @@ const totalMonths = Math.max(
   (now.getFullYear() - profile.careerStartYear) * 12 +
     (now.getMonth() + 1 - profile.careerStartMonth),
 )
-const uptimeYears = Math.floor(totalMonths / 12)
-const uptimeMonths = totalMonths % 12
-const initialUptime = `${uptimeYears} years, ${uptimeMonths} months ${strings.about.values.uptimeSuffix}`
+const { tag } = getLanguageDetails(language)
+const initialUptime = strings.about.values.uptimeTemplate.replace(
+  '{duration}',
+  formatMonthsDuration(totalMonths, tag),
+)
 
 const homelabServiceCount = Object.keys(strings.activity.lab.serviceDescriptions).length
 
@@ -54,7 +58,8 @@ const changelogHref = `${getRelativeLocaleUrl(language, desktopApps.activity.slu
         data-about-uptime
         data-start-year={profile.careerStartYear}
         data-start-month={profile.careerStartMonth}
-        data-uptime-suffix={strings.about.values.uptimeSuffix}
+        data-uptime-template={strings.about.values.uptimeTemplate}
+        data-tag={tag}
       >
         {initialUptime}
       </dd>
@@ -92,6 +97,8 @@ const changelogHref = `${getRelativeLocaleUrl(language, desktopApps.activity.slu
 </div>
 
 <script>
+  import { formatMonthsDuration } from '@/utils/date.utils'
+
   const syncUptime = (): void => {
     const element = document.querySelector<HTMLElement>('[data-about-uptime]')
 
@@ -101,7 +108,8 @@ const changelogHref = `${getRelativeLocaleUrl(language, desktopApps.activity.slu
 
     const startYear = Number(element.dataset.startYear)
     const startMonth = Number(element.dataset.startMonth)
-    const suffix = element.dataset.uptimeSuffix ?? ''
+    const template = element.dataset.uptimeTemplate ?? ''
+    const tag = element.dataset.tag ?? 'en-US'
 
     if (!Number.isFinite(startYear) || !Number.isFinite(startMonth)) {
       return
@@ -112,10 +120,8 @@ const changelogHref = `${getRelativeLocaleUrl(language, desktopApps.activity.slu
       0,
       (today.getFullYear() - startYear) * 12 + (today.getMonth() + 1 - startMonth),
     )
-    const years = Math.floor(totalMonths / 12)
-    const months = totalMonths % 12
 
-    element.textContent = `${years} years, ${months} months ${suffix}`
+    element.textContent = template.replace('{duration}', formatMonthsDuration(totalMonths, tag))
   }
 
   document.addEventListener('astro:page-load', syncUptime)

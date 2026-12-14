@@ -23,12 +23,17 @@ export const formatTechnologyUsage = (
 
   const parts = [
     organizations.length > 0
-      ? `${strings.usedAtPrefix} ${organizations.join(` ${strings.usedAnd} `)}`
+      ? strings.usedAtTemplate.replace(
+          '{organizations}',
+          organizations.join(` ${strings.usedAnd} `),
+        )
       : '',
-    projectIds.length > 0 ? `${strings.usedInPrefix} ${projectIds.join(', ')}` : '',
+    projectIds.length > 0
+      ? strings.usedInTemplate.replace('{projects}', projectIds.join(', '))
+      : '',
   ].filter(Boolean)
 
   const where = parts.join(', ') || strings.usedFallback
 
-  return `${strings.usedPrefix} ${where}.`
+  return strings.usedTemplate.replace('{where}', where)
 }
