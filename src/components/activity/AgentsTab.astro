@@ -1,0 +1,309 @@
+---
+import ActivityHead from './ActivityHead.astro'
+import ActivityStat from './ActivityStat.astro'
+import Trail from '@/components/shared/Trail.astro'
+import WindowBand from '@/components/shared/WindowBand.astro'
+import WindowCell from '@/components/shared/WindowCell.astro'
+import WindowCells from '@/components/shared/WindowCells.astro'
+import type { AgentActivity } from '@/types/agent.types'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+import { formatDuration, getTrend } from '@/utils/coding.utils'
+import { formatShortDate, getDaysSince, getRelativeAge } from '@/utils/date.utils'
+import { getLanguageDetails } from '@/utils/locale.utils'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'activity'>
+  activities: readonly AgentActivity[]
+}
+
+const { language, strings, activities } = Astro.props
+
+const agents = strings.activity.agents
+const coding = strings.activity.coding
+const { tag } = getLanguageDetails(language)
+
+const idleAfterDays = 7
+const now = new Date()
+
+const trailLinks = [{ label: agents.whereTheyLive, href: '#lab' }]
+
+const toRelativeText = (dateTime: string): string => {
+  const { key, count } = getRelativeAge(getDaysSince(dateTime, now))
+  const text = strings.activity.relativeTime[key]
+
+  return count === undefined ? text : `${count} ${text}`
+}
+
+const getLastActiveAt = ({ coding, commits }: AgentActivity): string | undefined => {
+  const dates = [coding?.lastActiveAt, commits?.[0]?.date]
+    .filter((date) => date !== undefined)
+    .sort((first, second) => Date.parse(second) - Date.parse(first))
+
+  return dates[0]
+}
+
+const cards = activities.map((activity) => {
+  const lastActiveAt = getLastActiveAt(activity)
+  const days = activity.coding?.days ?? []
+  const peak = Math.max(...days.map((day) => day.seconds), 1)
+
+  return {
+    ...activity,
+    strings: agents.items[activity.agent.id],
+    lastActiveAt,
+    isIdle: lastActiveAt === undefined || getDaysSince(lastActiveAt, now) >= idleAfterDays,
+    stats: activity.coding
+      ? [
+          { label: strings.activity.ranges.week, seconds: getTrend(days, 7).seconds },
+          { label: strings.activity.ranges.month, seconds: getTrend(days, 30).seconds },
+          { label: strings.activity.ranges.all, seconds: activity.coding.allSeconds },
+        ]
+      : [],
+    bars: days.map((day) => ({
+      date: day.date,
+      height: Math.max(day.seconds / peak, day.seconds > 0 ? 0.04 : 0),
+    })),
+  }
+})
+---
+
+<div>
+  <ActivityHead heading={agents.heading} intro={agents.intro} links={trailLinks} />
+
+  {cards.map((card) => (
+    <article class="agent" style={`--tint: ${card.agent.tint};`}>
+      <WindowBand>
+        <header class="header">
+          <h2>
+            <span class="dot" aria-hidden="true"></span>
+            {card.agent.name}
+          </h2>
+          <p class="state" data-idle={card.isIdle}>
+            {card.isIdle && <b>{agents.idleLabel}</b>}
+            {card.lastActiveAt && (
+              <span>
+                {agents.lastActivePrefix} {toRelativeText(card.lastActiveAt)}
+              </span>
+            )}
+          </p>
+        </header>
+        <p class="title">{card.strings.title}</p>
+        <ul class="capabilities">
+          {card.strings.capabilities.map((capability) => (
+            <li>{capability}</li>
+          ))}
+        </ul>
+        <Trail links={[{ label: card.strings.moreLabel, href: card.agent.repositoryUrl }]} />
+      </WindowBand>
+
+      {!card.coding && !card.commits && <p class="unavailable">{agents.unavailable}</p>}
+
+      {card.coding && (
+        <>
+          <WindowCells columns={3} smallColumns={1}>
+            {card.stats.map((stat) => (
+              <WindowCell>
+                <ActivityStat label={stat.label} value={formatDuration(stat.seconds)} />
+              </WindowCell>
+            ))}
+          </WindowCells>
+
+          <WindowBand>
+            <div class="bars" role="img" aria-label={coding.chartCaptionDay}>
+              {card.bars.map((bar) => (
+                <i style={`--height: ${bar.height};`} title={formatShortDate(bar.date, tag)}></i>
+              ))}
+            </div>
+            <p class="caption">
+              {coding.chartCaptionDay} · {strings.activity.ranges.month}
+            </p>
+          </WindowBand>
+        </>
+      )}
+
+      {card.commits && (
+        <WindowBand label={agents.latestPublicWork}>
+          {card.commits.length > 0 ? (
+            <ol class="commits">
+              {card.commits.map((commit) => (
+                <li>
+                  <a href={commit.url} target="_blank" rel="noopener">
+                    <code>{commit.sha}</code>
+                  </a>
+                  <span class="message">{commit.message}</span>
+                  <span class="meta">
+                    <span>{commit.repository}</span>
+                    <time datetime={commit.date}>{toRelativeText(commit.date)}</time>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="none">{agents.noPublicWork}</p>
+          )}
+        </WindowBand>
+      )}
+    </article>
+  ))}
+</div>
+
+<style>
+  .agent {
+    border-bottom: 1px solid var(--color-hair);
+  }
+
+  .agent:last-child {
+    border-bottom: 0;
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+
+  .state {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .state b {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-well);
+    font-weight: 600;
+  }
+
+  .title {
+    margin: 0.375rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .capabilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .capabilities li {
+    padding: 0.1875rem 0.5625rem;
+    border: 1px solid var(--color-hair);
+    border-radius: var(--radius-chip);
+    font-size: 0.78125rem;
+    color: var(--color-muted);
+  }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 4rem;
+  }
+
+  .bars i {
+    flex: 1;
+    height: calc(var(--height) * 100%);
+    min-height: 1px;
+    background: var(--tint);
+    opacity: 0.85;
+  }
+
+  .caption {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .commits {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .commits li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.625rem;
+    padding: 0.5625rem 0;
+    border-bottom: 1px solid var(--color-hair);
+    font-size: 0.875rem;
+  }
+
+  .commits li:last-child {
+    border-bottom: 0;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-faint);
+  }
+
+  .message {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    color: var(--color-faint);
+    white-space: nowrap;
+  }
+
+  @media (width < 40rem) {
+    .commits li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .message {
+      white-space: normal;
+    }
+
+    .meta {
+      grid-column: 2;
+    }
+  }
+
+  .none,
+  .unavailable {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+
+  .unavailable {
+    padding: 1rem 1.875rem 1.625rem;
+  }
+</style>
