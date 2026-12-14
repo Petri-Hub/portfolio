@@ -1,0 +1,532 @@
+---
+import { profile, profileLinks } from '@/data/profile.data'
+import { featuredProjects } from '@/data/project.data'
+import { stackGroups } from '@/data/stack.data'
+import { terminalCommands, terminalFiles } from '@/data/terminal.data'
+import { agents } from '@/data/agent.data'
+import type { CodingStats } from '@/types/coding.types'
+import type { Strings } from '@/types/i18n.types'
+import type { LabStatus } from '@/types/lab.types'
+import type { Language } from '@/types/language.types'
+import type { TerminalApp } from '@/types/terminal.types'
+import { formatDuration } from '@/utils/coding.utils'
+import { countServicesUp } from '@/utils/lab.utils'
+import { getLanguageDetails } from '@/utils/locale.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  language: Language
+  strings: Pick<Strings, 'terminal' | 'readme' | 'about' | 'projects' | 'stack' | 'activity'>
+  apps: readonly TerminalApp[]
+  coding?: CodingStats
+  status?: LabStatus
+  exitHref: string
+  contactHref: string
+}
+
+const { language, strings, apps, coding, status, exitHref, contactHref } = Astro.props
+
+const terminal = strings.terminal
+const { tag } = getLanguageDetails(language)
+const host = 'petri@zip'
+const prompt = `${host} ~ %`
+const appIds = apps.map((app) => app.id).join(' ')
+const ranges = ['week', 'month', 'all'] as const
+const serviceCount = Object.keys(strings.activity.lab.serviceDescriptions).length
+const labHeading = fillTemplate(strings.activity.lab.heading, {
+  up: status ? countServicesUp(status) : '–',
+  total: status ? status.services.length : serviceCount,
+})
+const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] as const
+---
+
+<div
+  class="terminal"
+  data-terminal-root
+  data-exit-href={exitHref}
+  data-contact-href={contactHref}
+  data-locale-tag={tag}
+  data-timezone={profile.timezone}
+>
+  <h1 class="sr-only">{terminal.title}</h1>
+
+  <div class="log" role="log" data-terminal-log>
+    <p class="line muted">{terminal.introLine}</p>
+  </div>
+
+  <form class="entry" data-terminal-form>
+    <label class="sr-only" for="terminal-input">
+      {terminal.commandLabel}
+    </label>
+    <span class="prompt" aria-hidden="true">
+      {prompt}
+    </span>
+    <input
+      id="terminal-input"
+      class="input"
+      type="text"
+      autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      data-terminal-input
+    />
+  </form>
+
+  <ul class="apps" hidden>
+    {apps.map((app) => (
+      <li data-terminal-app={app.id} data-href={app.href} data-label={app.label}></li>
+    ))}
+  </ul>
+
+  <template data-terminal-echo>
+    <p class="line">
+      <span class="prompt">{prompt}</span> <span data-terminal-slot></span>
+    </p>
+  </template>
+
+  <template data-terminal-output="text">
+    <p class="line">
+      <span data-terminal-slot></span>
+    </p>
+  </template>
+
+  <template data-terminal-output="not-found">
+    <p class="line">
+      {terminal.notFoundPrefix} <span data-terminal-slot></span>. {terminal.notFoundSuffix}
+    </p>
+  </template>
+
+  <template data-terminal-output="opening">
+    <p class="line">
+      {terminal.openingPrefix} <span data-terminal-slot></span>…
+    </p>
+  </template>
+
+  <template data-terminal-output="open-missing">
+    <p class="line">
+      {terminal.missingAppPrefix} <span data-terminal-slot></span>. {terminal.missingAppSuffix}{' '}
+      {appIds}
+    </p>
+  </template>
+
+  <template data-terminal-output="open-usage">
+    <p class="line">
+      open: {terminal.missingAppSuffix} {appIds}
+    </p>
+  </template>
+
+  <template data-terminal-output="cat-usage">
+    <p class="line">{terminal.missingFilePrompt}</p>
+  </template>
+
+  <template data-terminal-output="cat-missing">
+    <p class="line">
+      {terminal.missingFilePrefix} <span data-terminal-slot></span>: {terminal.missingFileSuffix}
+    </p>
+  </template>
+
+  <template data-terminal-output="file-about.txt">
+    {strings.readme.tldr.map((line) => (
+      <p class="line">{line}</p>
+    ))}
+  </template>
+
+  <template data-terminal-output="help">
+    <p class="line muted">{terminal.helpHeading}</p>
+    <dl class="table">
+      {terminalCommands.map((command) => (
+        <>
+          <dt>{command}</dt>
+          <dd>{terminal.commands[command]}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="whoami">
+    <p class="line">
+      {profile.name}: {strings.readme.role}
+    </p>
+  </template>
+
+  <template data-terminal-output="ls">
+    <p class="line columns">
+      {apps.map((app) => (
+        <span>{app.id}/</span>
+      ))}
+      {terminalFiles.map((file) => (
+        <span>{file}</span>
+      ))}
+    </p>
+  </template>
+
+  <template data-terminal-output="projects">
+    <dl class="table">
+      {featuredProjects.map((project) => (
+        <>
+          <dt>{project.id}</dt>
+          <dd>{strings.projects.items[project.id].summary}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="stack">
+    <dl class="table">
+      {stackGroups.map((group) => (
+        <>
+          <dt>{strings.stack.groups[group.id]}</dt>
+          <dd>{group.items.map((item) => item.label).join(', ')}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="wakapi">
+    {coding ? (
+      <dl class="table">
+        {ranges.map((range) => (
+          <>
+            <dt>{strings.activity.ranges[range]}</dt>
+            <dd>{formatDuration(coding.ranges[range].totalSeconds)}</dd>
+          </>
+        ))}
+      </dl>
+    ) : (
+      <p class="line">{strings.activity.coding.unavailable}</p>
+    )}
+  </template>
+
+  <template data-terminal-output="lab">
+    <p class="line">{labHeading}</p>
+  </template>
+
+  <template data-terminal-output="agents">
+    <dl class="table">
+      {agents.map((agent) => (
+        <>
+          <dt>{agent.name}</dt>
+          <dd>{strings.activity.agents.items[agent.id].title}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="neofetch">
+    <p class="line accent">{host}</p>
+    <dl class="table">
+      <dt>{strings.about.fields.engineer}</dt>
+      <dd>{profile.name}</dd>
+      {neofetchFields.map((field) => (
+        <>
+          <dt>{strings.about.fields[field]}</dt>
+          <dd>{strings.about.values[field]}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="contact">
+    <dl class="table">
+      <dt>email</dt>
+      <dd>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </dd>
+      {profileLinks.map((link) => (
+        <>
+          <dt>{link.name}</dt>
+          <dd>
+            <a href={link.href} target="_blank" rel="noopener">
+              {link.href}
+            </a>
+          </dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="sudo">
+    <p class="line">{terminal.sudoResponse}</p>
+  </template>
+
+  <template data-terminal-output="rm">
+    <p class="line">{terminal.rmResponse}</p>
+  </template>
+
+  <template data-terminal-output="hire">
+    <p class="line">{terminal.hireResponse}</p>
+  </template>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+
+  const bindTerminal = (): void => {
+    const root = document.querySelector<HTMLElement>('[data-terminal-root]')
+    const log = root?.querySelector<HTMLElement>('[data-terminal-log]')
+    const form = root?.querySelector<HTMLFormElement>('[data-terminal-form]')
+    const input = root?.querySelector<HTMLInputElement>('[data-terminal-input]')
+
+    if (!root || !log || !form || !input || root.dataset.initialized === 'true') {
+      return
+    }
+
+    root.dataset.initialized = 'true'
+
+    const history: string[] = []
+    let historyIndex = 0
+
+    const findTemplate = (name: string): HTMLTemplateElement | null => {
+      return root.querySelector<HTMLTemplateElement>(`template[data-terminal-output="${name}"]`)
+    }
+
+    const print = (name: string, slot?: string): void => {
+      const template = findTemplate(name)
+
+      if (!template) {
+        return
+      }
+
+      const fragment = template.content.cloneNode(true)
+
+      if (!(fragment instanceof DocumentFragment)) {
+        return
+      }
+
+      const slotElement = fragment.querySelector<HTMLElement>('[data-terminal-slot]')
+
+      if (slotElement && slot !== undefined) {
+        slotElement.textContent = slot
+      }
+
+      log.append(fragment)
+    }
+
+    const echo = (line: string): void => {
+      const template = root.querySelector<HTMLTemplateElement>('template[data-terminal-echo]')
+      const fragment = template?.content.cloneNode(true)
+
+      if (!(fragment instanceof DocumentFragment)) {
+        return
+      }
+
+      const slotElement = fragment.querySelector<HTMLElement>('[data-terminal-slot]')
+
+      if (slotElement) {
+        slotElement.textContent = line
+      }
+
+      log.append(fragment)
+    }
+
+    const openApp = (name: string | undefined): void => {
+      if (!name) {
+        print('open-usage')
+        return
+      }
+
+      const app = root.querySelector<HTMLElement>(`[data-terminal-app="${CSS.escape(name)}"]`)
+
+      if (!app?.dataset.href) {
+        print('open-missing', name)
+        return
+      }
+
+      print('opening', app.dataset.label ?? name)
+      void navigate(app.dataset.href)
+    }
+
+    const printDate = (): void => {
+      const formatted = new Intl.DateTimeFormat(root.dataset.localeTag, {
+        timeZone: root.dataset.timezone,
+        dateStyle: 'full',
+        timeStyle: 'long',
+      }).format(new Date())
+
+      print('text', formatted)
+    }
+
+    const run = (line: string): void => {
+      const [command = '', ...args] = line.split(/\s+/)
+
+      if (command === 'clear') {
+        log.replaceChildren()
+      } else if (command === 'exit' && root.dataset.exitHref) {
+        void navigate(root.dataset.exitHref)
+      } else if (command === 'open') {
+        openApp(args[0])
+      } else if (command === 'cat') {
+        const file = args[0]
+
+        if (!file) {
+          print('cat-usage')
+        } else if (findTemplate(`file-${file}`)) {
+          print(`file-${file}`)
+        } else {
+          print('cat-missing', file)
+        }
+      } else if (command === 'date') {
+        printDate()
+      } else if (command === 'hire' && root.dataset.contactHref) {
+        print('hire')
+        void navigate(root.dataset.contactHref)
+      } else if (findTemplate(command) && !command.startsWith('file-')) {
+        print(command)
+      } else {
+        print('not-found', command)
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+
+      const line = input.value.trim()
+      input.value = ''
+
+      if (line === '') {
+        echo('')
+        return
+      }
+
+      history.push(line)
+      historyIndex = history.length
+      echo(line)
+      run(line)
+      input.scrollIntoView({ block: 'nearest' })
+    })
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+        return
+      }
+
+      event.preventDefault()
+      historyIndex = Math.min(
+        history.length,
+        Math.max(0, historyIndex + (event.key === 'ArrowUp' ? -1 : 1)),
+      )
+      input.value = history[historyIndex] ?? ''
+    })
+
+    root.addEventListener('click', () => {
+      if (window.getSelection()?.isCollapsed !== false) {
+        input.focus()
+      }
+    })
+
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      input.focus()
+    }
+  }
+
+  document.addEventListener('astro:page-load', bindTerminal)
+</script>
+
+<style>
+  .terminal {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 1rem 1.125rem;
+    background: var(--color-shell);
+    color: var(--color-shell-text);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .log {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .line {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--color-shell-muted);
+  }
+
+  .accent,
+  .prompt {
+    color: var(--color-accent);
+  }
+
+  .table {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+
+  .table dt {
+    color: var(--color-accent);
+  }
+
+  .table dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .entry:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    caret-color: var(--color-accent);
+  }
+
+  .input:focus-visible {
+    outline: none;
+  }
+
+  @media (width <= 47.5rem) {
+    .table {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .table dd {
+      margin-bottom: 0.375rem;
+    }
+  }
+</style>

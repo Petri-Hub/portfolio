@@ -280,6 +280,17 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
       strings={strings.desktop.status}
     />
 
+    <button
+      class="status-item search-button"
+      type="button"
+      aria-label={strings.desktop.status.searchAriaLabel}
+      title={`${strings.desktop.status.searchTooltipHeading}. ${strings.desktop.status.searchTooltipBody}`}
+      data-palette-open
+    >
+      <Icon name="search" size={16} />
+      <kbd>{strings.desktop.status.searchShortcut}</kbd>
+    </button>
+
     <a
       class="status-item language-link"
       href={otherLanguageUrl}
@@ -619,6 +630,11 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
     font-variant-numeric: tabular-nums;
   }
 
+  .search-button kbd {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
   .language-link {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
@@ -650,7 +666,8 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
   }
 
   @media (width <= 47.5rem) {
-    .menu-list {
+    .menu-list,
+    .search-button kbd {
       display: none;
     }
 

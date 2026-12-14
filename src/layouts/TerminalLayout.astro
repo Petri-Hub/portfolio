@@ -1,0 +1,63 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DesktopLayout from './DesktopLayout.astro'
+import TerminalWindow from '@/components/terminal/TerminalWindow.astro'
+import { desktopApps } from '@/data/desktop.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabStatus } from '@/services/gatus.service'
+import { getCodingStats } from '@/services/wakapi.service'
+import type { AppId } from '@/types/desktop.types'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import type { TerminalApp } from '@/types/terminal.types'
+import { toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', 'terminal'),
+  'en-us': getRelativeLocaleUrl('en-us', 'terminal'),
+}
+
+const getAppUrl = (id: AppId): string => {
+  const { slug, aliasOf } = desktopApps[id]
+  const url = slug ? getRelativeLocaleUrl(language, slug) : getRelativeLocaleUrl(language)
+
+  return aliasOf ? `${url}#${aliasOf.tab}` : url
+}
+
+const apps: readonly TerminalApp[] = Object.values(desktopApps).map((app) => ({
+  id: app.id,
+  label: strings.apps[app.id].label,
+  href: getAppUrl(app.id),
+}))
+
+const terminalApp = desktopApps.terminal
+const [coding, status] = await Promise.all([
+  getCodingStats().catch(() => undefined),
+  getLabStatus().catch(() => undefined),
+])
+---
+
+<DesktopLayout
+  title={strings.terminal.title}
+  description={strings.terminal.description}
+  alternates={alternates}
+  activeApp="terminal"
+  window={{
+    title: strings.apps.terminal.title,
+    icon: terminalApp.icon,
+    width: terminalApp.size[0],
+    height: terminalApp.size[1],
+  }}
+>
+  <TerminalWindow
+    language={language}
+    strings={strings}
+    apps={apps}
+    coding={coding}
+    status={status}
+    exitHref={getRelativeLocaleUrl(language, 'desktop')}
+    contactHref={getAppUrl('contact')}
+  />
+</DesktopLayout>

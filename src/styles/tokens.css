@@ -42,6 +42,10 @@
     var(--color-accent)
   );
 
+  --color-shell: #0e0f12;
+  --color-shell-text: #e8e8e6;
+  --color-shell-muted: #a0a4ab;
+
   --color-ok: light-dark(#1f7a44, #4cc47e);
   --color-warn: light-dark(#a65d14, #e59946);
   --color-danger: #d9383e;
