@@ -91,3 +91,7 @@ Planned pull requests:
 - **Link preview image:** Wave 1 shipped text-only link cards ([#6](https://github.com/Petri-Hub/portfolio/pull/6)). Add `og:image` (1200x630 PNG, per language if the text differs), `og:image:alt`, `og:image:width` and `og:image:height`, switch `twitter:card` to `summary_large_image`, and add `theme-color`. Verify cards on [opengraph.xyz](https://www.opengraph.xyz), [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), Discord and WhatsApp.
 - **Product analytics:** typed PostHog events for key interactions (resume print, email copy, command palette, terminal commands, outbound links) and `$pageview` tracking across `<ClientRouter />` navigations.
 - **Launch:** production deploy, DNS check, PostHog and Vercel dashboards confirmed, README rewritten, profile links (GitHub, LinkedIn) checked.
+
+Planned pull requests:
+
+1. **Portuguese copy:** the full `pt-br` dictionary, with phrases that used to be glued together in code (relative times, uptime, where a tool is used) moved into whole-phrase templates so both languages read naturally. This pull request.

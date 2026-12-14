@@ -24,6 +24,18 @@ export const formatMonthYear = (date: string, tag: string): string => {
   return new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' }).format(parseDate(date))
 }
 
+export const formatMonthsDuration = (totalMonths: number, tag: string): string => {
+  const years = Math.floor(totalMonths / 12)
+  const months = totalMonths % 12
+  const formatUnit = (value: number, unit: 'year' | 'month'): string =>
+    new Intl.NumberFormat(tag, { style: 'unit', unit, unitDisplay: 'long' }).format(value)
+
+  return new Intl.ListFormat(tag, { style: 'long', type: 'unit' }).format([
+    formatUnit(years, 'year'),
+    formatUnit(months, 'month'),
+  ])
+}
+
 type RelativeAge = {
   key: keyof Strings['activity']['relativeTime']
   count?: number
@@ -49,7 +61,7 @@ export const getRelativeAge = (days: number): RelativeAge => {
   }
 
   if (days < daysPerWeek) {
-    return { key: 'daysAgoSuffix', count: days }
+    return { key: 'daysAgoTemplate', count: days }
   }
 
   if (days < 2 * daysPerWeek) {
@@ -65,7 +77,7 @@ export const getRelativeAge = (days: number): RelativeAge => {
   }
 
   if (days < daysPerYear) {
-    return { key: 'monthsAgoSuffix', count: Math.floor(days / daysPerMonth) }
+    return { key: 'monthsAgoTemplate', count: Math.floor(days / daysPerMonth) }
   }
 
   return { key: 'overYearAgo' }

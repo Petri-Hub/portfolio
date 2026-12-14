@@ -136,6 +136,13 @@ export type Strings = {
         closeWindow: string
         openPrefix: string
       }
+      keywords: {
+        copyEmail: string
+        switchToDay: string
+        switchToNight: string
+        closeWindow: string
+        notebook: string
+      }
     }
     greetings: {
       morning: string
@@ -259,9 +266,9 @@ export type Strings = {
     title: string
     description: string
     intro: string
-    usedPrefix: string
-    usedAtPrefix: string
-    usedInPrefix: string
+    usedTemplate: string
+    usedAtTemplate: string
+    usedInTemplate: string
     usedAnd: string
     usedFallback: string
     groups: Record<StackGroupId, string>
@@ -363,11 +370,11 @@ export type Strings = {
     relativeTime: {
       today: string
       yesterday: string
-      daysAgoSuffix: string
+      daysAgoTemplate: string
       lastWeek: string
       fewWeeksAgo: string
       lastMonth: string
-      monthsAgoSuffix: string
+      monthsAgoTemplate: string
       overYearAgo: string
     }
   }
@@ -445,7 +452,7 @@ export type Strings = {
     values: {
       role: string
       location: string
-      uptimeSuffix: string
+      uptimeTemplate: string
       languages: string
       memory: string
       storageLink: string

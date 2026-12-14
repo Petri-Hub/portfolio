@@ -33,7 +33,7 @@ const toRelativeText = (dateTime: string): string => {
   const { key, count } = getRelativeAge(getDaysSince(dateTime, now))
   const text = strings.activity.relativeTime[key]
 
-  return count === undefined ? text : `${count} ${text}`
+  return count === undefined ? text : text.replace('{count}', String(count))
 }
 
 const getLastActiveAt = ({ coding, commits }: AgentActivity): string | undefined => {

@@ -115,7 +115,7 @@ const items: readonly PaletteItem[] = [
     group: 'actions',
     label: palette.actions.copyEmail,
     icon: 'copy',
-    keywords: `${profile.email} mail contact`,
+    keywords: `${profile.email} ${palette.keywords.copyEmail}`,
     target: { kind: 'action', action: 'copy-email' },
   },
   {
@@ -123,7 +123,7 @@ const items: readonly PaletteItem[] = [
     group: 'actions',
     label: palette.actions.switchToDay,
     icon: 'sun',
-    keywords: 'theme light mode',
+    keywords: palette.keywords.switchToDay,
     target: { kind: 'action', action: 'theme', when: 'dark' },
   },
   {
@@ -131,7 +131,7 @@ const items: readonly PaletteItem[] = [
     group: 'actions',
     label: palette.actions.switchToNight,
     icon: 'moon',
-    keywords: 'theme dark mode',
+    keywords: palette.keywords.switchToNight,
     target: { kind: 'action', action: 'theme', when: 'light' },
   },
   ...(closeHref
@@ -141,7 +141,7 @@ const items: readonly PaletteItem[] = [
           group: 'actions',
           label: palette.actions.closeWindow,
           icon: 'x',
-          keywords: 'back desktop',
+          keywords: palette.keywords.closeWindow,
           target: { kind: 'action', action: 'close-window' },
         } satisfies PaletteItem,
       ]
@@ -161,7 +161,7 @@ const items: readonly PaletteItem[] = [
     group: 'links',
     label: `${palette.actions.openPrefix} ${strings.desktop.menuItems.notebook}`,
     icon: 'out',
-    keywords: 'notes study github',
+    keywords: palette.keywords.notebook,
     target: link(profile.notebookUrl, true),
   },
 ]
