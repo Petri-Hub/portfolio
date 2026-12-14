@@ -7,7 +7,7 @@ const absoluteUrl = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i
 const processor = createSatteriMarkdownProcessor({
   hastPlugins: [satteriCallouts()],
   shikiConfig: {
-    themes: { light: 'github-light', dark: 'github-dark' },
+    themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
     defaultColor: false,
   },
 })

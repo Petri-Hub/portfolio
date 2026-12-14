@@ -171,8 +171,9 @@ const windowTransition: TransitionDirectionalAnimations = {
         }
 
         const hasOpenMenu = document.querySelector('[data-menu-trigger][aria-expanded="true"]')
+        const hasOpenDialog = document.querySelector('dialog[open]')
 
-        if (hasOpenMenu) {
+        if (hasOpenMenu || hasOpenDialog) {
           return
         }
 

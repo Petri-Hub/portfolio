@@ -79,7 +79,7 @@ const latestCommits = activity ? activity.commits.slice(0, latestCommitCount) : 
       <ActivityHeatmap heatmap={heatmap} todayLabel={commits.todayPin} label={heading} tone="ok" />
     </WindowBand>
 
-    <WindowBand label={commits.latestChangesHeading}>
+    <WindowBand label={commits.latestChangesHeading} headingLevel={3}>
       <ol class="commits">
         {latestCommits.map((commit) => {
           const summary = toCommitSummary(commit.message)

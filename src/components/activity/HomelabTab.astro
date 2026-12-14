@@ -54,7 +54,7 @@ const trailLinks = [
 
   {groups.map((group) => (
     <section class="group">
-      <h2>{group.label}</h2>
+      <h3>{group.label}</h3>
       <ul class="services">
         {group.items.map((item) => (
           <li class="service" data-lab-service={item.name} data-state={item.view.state}>
@@ -95,7 +95,7 @@ const trailLinks = [
       checksLabelTemplate: root.dataset.labChecksTemplate ?? '',
     }
 
-    const heading = root.querySelector<HTMLElement>('h1')
+    const heading = root.querySelector<HTMLElement>('[data-activity-heading]')
 
     if (heading) {
       heading.textContent = fillTemplate(root.dataset.labHeadlineTemplate ?? '', {
@@ -151,7 +151,7 @@ const trailLinks = [
     border-bottom: 0;
   }
 
-  h2 {
+  h3 {
     margin: 0;
     padding: 0.875rem var(--space-pad-x) 0.375rem;
     font-family: var(--font-text);
@@ -219,11 +219,11 @@ const trailLinks = [
 
   .service[data-state='down'] .name,
   .service[data-state='down'] .latency {
-    color: var(--color-danger);
+    color: var(--color-danger-ink);
   }
 
   @media (width <= 47.5rem) {
-    h2 {
+    h3 {
       padding-inline: 1.125rem;
     }
 

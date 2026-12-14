@@ -32,10 +32,20 @@ const defaultRange: ActivityRangeId = 'month'
 ---
 
 <div class="activity" data-activity-root>
+  <h1 class="sr-only">{strings.activity.title}</h1>
+
   <div class="toolbar">
-    <div class="segments" role="group" aria-label={strings.activity.tabsLabel}>
+    <div class="segments" role="tablist" aria-label={strings.activity.tabsLabel}>
       {tabs.map((tab) => (
-        <button type="button" data-activity-tab={tab} aria-pressed={tab === defaultTab}>
+        <button
+          id={`activity-tab-${tab}`}
+          type="button"
+          role="tab"
+          data-activity-tab={tab}
+          aria-selected={tab === defaultTab}
+          aria-controls={`activity-panel-${tab}`}
+          tabindex={tab === defaultTab ? 0 : -1}
+        >
           {strings.activity.tabs[tab]}
         </button>
       ))}
@@ -58,11 +68,22 @@ const defaultRange: ActivityRangeId = 'month'
     )}
   </div>
 
-  <div data-activity-panel="lab">
+  <div
+    id="activity-panel-lab"
+    role="tabpanel"
+    aria-labelledby="activity-tab-lab"
+    data-activity-panel="lab"
+  >
     <HomelabTab strings={strings} services={services} status={status} />
   </div>
 
-  <div data-activity-panel="coding" hidden>
+  <div
+    id="activity-panel-coding"
+    role="tabpanel"
+    aria-labelledby="activity-tab-coding"
+    data-activity-panel="coding"
+    hidden
+  >
     <CodingTab
       language={language}
       strings={strings}
@@ -72,11 +93,23 @@ const defaultRange: ActivityRangeId = 'month'
     />
   </div>
 
-  <div data-activity-panel="commits" hidden>
+  <div
+    id="activity-panel-commits"
+    role="tabpanel"
+    aria-labelledby="activity-tab-commits"
+    data-activity-panel="commits"
+    hidden
+  >
     <CommitsTab language={language} strings={strings} activity={github} />
   </div>
 
-  <div data-activity-panel="agents" hidden>
+  <div
+    id="activity-panel-agents"
+    role="tabpanel"
+    aria-labelledby="activity-tab-agents"
+    data-activity-panel="agents"
+    hidden
+  >
     <AgentsTab language={language} strings={strings} activities={agents} />
   </div>
 </div>
@@ -101,7 +134,9 @@ const defaultRange: ActivityRangeId = 'month'
 
     const selectTab = (tab: string): void => {
       for (const button of tabButtons) {
-        button.setAttribute('aria-pressed', String(button.dataset.activityTab === tab))
+        const isSelected = button.dataset.activityTab === tab
+        button.setAttribute('aria-selected', String(isSelected))
+        button.tabIndex = isSelected ? 0 : -1
       }
 
       for (const panel of tabPanels) {
@@ -152,6 +187,59 @@ const defaultRange: ActivityRangeId = 'month'
       { signal: controller.signal },
     )
 
+    root.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          event.key !== 'ArrowLeft' &&
+          event.key !== 'ArrowRight' &&
+          event.key !== 'Home' &&
+          event.key !== 'End'
+        ) {
+          return
+        }
+
+        const currentTab =
+          event.target instanceof HTMLButtonElement
+            ? event.target.closest<HTMLButtonElement>('[data-activity-tab]')
+            : null
+
+        if (!currentTab) {
+          return
+        }
+
+        const index = tabButtons.indexOf(currentTab)
+
+        if (index === -1) {
+          return
+        }
+
+        event.preventDefault()
+
+        let nextIndex = index
+
+        if (event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % tabButtons.length
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + tabButtons.length) % tabButtons.length
+        } else if (event.key === 'Home') {
+          nextIndex = 0
+        } else if (event.key === 'End') {
+          nextIndex = tabButtons.length - 1
+        }
+
+        const nextButton = tabButtons[nextIndex]
+        const nextTab = nextButton?.dataset.activityTab
+
+        if (nextButton && nextTab) {
+          selectTab(nextTab)
+          history.replaceState(null, '', `#${nextTab}`)
+          nextButton.focus()
+        }
+      },
+      { signal: controller.signal },
+    )
+
     window.addEventListener('hashchange', selectTabFromHash, { signal: controller.signal })
 
     document.addEventListener(
@@ -169,6 +257,18 @@ const defaultRange: ActivityRangeId = 'month'
 </script>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -197,7 +297,8 @@ const defaultRange: ActivityRangeId = 'month'
     white-space: nowrap;
   }
 
-  .segments button[aria-pressed='true'] {
+  .segments button[aria-pressed='true'],
+  .segments button[aria-selected='true'] {
     background: var(--color-glass-raised);
     color: var(--color-text);
     box-shadow: inset 0 -2px 0 var(--color-accent);

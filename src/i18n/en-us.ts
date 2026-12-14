@@ -4,6 +4,8 @@ export const enUs: Strings = {
   site: {
     name: 'Fernando Petri',
     language: 'Ler em português',
+    ogImageAlt:
+      'petri.zip desktop preview showing Fernando Petri, software engineer: fullstack, fintech payments, infrastructure, 24/7 AI agents and homelab.',
   },
   errors: {
     404: {
@@ -23,6 +25,7 @@ export const enUs: Strings = {
     title: 'Desktop',
     description: 'Fernando Petri portfolio desktop.',
     desktopLabel: 'Desktop',
+    skipToContent: 'Skip to content',
     systemMenuLabel: 'petri.zip menu',
     closeWindow: 'Close',
     backToHome: 'Back to home',

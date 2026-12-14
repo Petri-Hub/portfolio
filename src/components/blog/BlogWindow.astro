@@ -55,6 +55,7 @@ const isCurrent = (feedLanguage: Language): boolean => feedLanguage === language
           <>
             <button
               type="button"
+              lang={getLanguageDetails(section.language).tag}
               data-blog-language={section.language}
               aria-pressed={isCurrent(section.language)}
             >

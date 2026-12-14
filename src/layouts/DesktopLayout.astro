@@ -41,6 +41,10 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
 <BaseLayout title={title} description={description} alternates={alternates}>
   <slot name="head" slot="head" />
 
+  <a class="skip-link" href="#main-content">
+    {strings.desktop.skipToContent}
+  </a>
+
   <TopographyWallpaper />
 
   <MenuBar
@@ -68,7 +72,7 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
     appStrings={strings.apps}
   />
 
-  <main class="stage">
+  <main id="main-content" class="stage" tabindex="-1">
     {windowConfig ? (
       <DesktopWindow
         title={windowConfig.title}
@@ -100,6 +104,26 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
 </BaseLayout>
 
 <style>
+  .skip-link {
+    position: fixed;
+    z-index: 1000;
+    top: -4rem;
+    left: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    background: var(--color-glass-raised);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-popover);
+  }
+
+  .skip-link:focus-visible {
+    top: 0.75rem;
+  }
+
   .stage {
     position: fixed;
     z-index: 10;
@@ -130,6 +154,10 @@ const desktopUrl = getRelativeLocaleUrl(language, 'desktop')
   }
 
   @media print {
+    .skip-link {
+      display: none;
+    }
+
     .stage {
       position: static;
       display: block;

@@ -578,8 +578,9 @@ const getTopics = (repository: GithubRepository | undefined): readonly string[] 
 
   .repo-link {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.3em;
+    min-height: 1.5rem;
     color: var(--color-accent-ink);
   }
 
@@ -633,6 +634,9 @@ const getTopics = (repository: GithubRepository | undefined): readonly string[] 
   }
 
   .live a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
     margin-left: auto;
     color: var(--color-accent-ink);
   }

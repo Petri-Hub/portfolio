@@ -4,6 +4,8 @@ export const ptBr: Strings = {
   site: {
     name: 'Fernando Petri',
     language: 'Read in English',
+    ogImageAlt:
+      'Prévia da área de trabalho do petri.zip com Fernando Petri, engenheiro de software: fullstack, pagamentos em fintech, infraestrutura, agentes de IA 24/7 e homelab.',
   },
   errors: {
     404: {
@@ -25,6 +27,7 @@ export const ptBr: Strings = {
     title: 'Área de trabalho',
     description: 'Área de trabalho do portfólio de Fernando Petri.',
     desktopLabel: 'Área de trabalho',
+    skipToContent: 'Ir para o conteúdo',
     systemMenuLabel: 'Menu do petri.zip',
     closeWindow: 'Fechar',
     backToHome: 'Voltar ao início',

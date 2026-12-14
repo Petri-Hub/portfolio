@@ -66,12 +66,14 @@ export type Strings = {
   site: {
     name: string
     language: string
+    ogImageAlt: string
   }
   errors: Record<404 | 500, ErrorStrings>
   desktop: {
     title: string
     description: string
     desktopLabel: string
+    skipToContent: string
     systemMenuLabel: string
     closeWindow: string
     backToHome: string

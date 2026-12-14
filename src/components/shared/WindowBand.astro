@@ -4,13 +4,15 @@ import type { DitherKind } from '@/utils/dither.utils'
 
 type Props = {
   label?: string
+  headingLevel?: 2 | 3
   compact?: boolean
   wide?: boolean
   hero?: boolean
   dither?: DitherKind
 }
 
-const { label, compact = false, wide = false, hero = false, dither } = Astro.props
+const { label, headingLevel = 2, compact = false, wide = false, hero = false, dither } = Astro.props
+const HeadingTag = headingLevel === 3 ? 'h3' : 'h2'
 ---
 
 <section
@@ -21,7 +23,7 @@ const { label, compact = false, wide = false, hero = false, dither } = Astro.pro
   data-dithered={dither !== undefined}
 >
   {dither && <Dither kind={dither} />}
-  {label && <h2 class="band-label">{label}</h2>}
+  {label && <HeadingTag class="band-label">{label}</HeadingTag>}
   <slot />
 </section>
 

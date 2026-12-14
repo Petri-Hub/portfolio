@@ -21,7 +21,7 @@
 
   --color-text: light-dark(#15171b, #ededed);
   --color-muted: light-dark(#4c525c, #a3a3a3);
-  --color-faint: light-dark(#59606b, #8c8c8c);
+  --color-faint: light-dark(#4e5560, #999999);
 
   --color-edge: light-dark(rgba(20, 22, 27, 0.16), rgba(255, 255, 255, 0.11));
   --color-hair: light-dark(rgba(20, 22, 27, 0.1), rgba(255, 255, 255, 0.08));
@@ -47,8 +47,9 @@
   --color-shell-muted: #a0a4ab;
 
   --color-ok: light-dark(#1f7a44, #4cc47e);
-  --color-warn: light-dark(#a65d14, #e59946);
-  --color-danger: #d9383e;
+  --color-warn: light-dark(#8f4c09, #e59946);
+  --color-danger: #c4272d;
+  --color-danger-ink: light-dark(#c4272d, #f26b70);
   --color-on-danger: #ffffff;
   --color-terra: light-dark(#a83f24, #ec7a5a);
 
