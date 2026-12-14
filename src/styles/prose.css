@@ -172,7 +172,7 @@
   }
 
   [data-prose] .callout[data-callout='caution'] {
-    --callout-color: var(--color-danger);
+    --callout-color: var(--color-danger-ink);
   }
 
   [data-prose] .callout-title {

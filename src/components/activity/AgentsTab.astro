@@ -76,10 +76,10 @@ const cards = activities.map((activity) => {
     <article class="agent" style={`--tint: ${card.agent.tint};`}>
       <WindowBand dither="blob">
         <header class="header">
-          <h2>
+          <h3>
             <span class="dot" aria-hidden="true"></span>
             {card.agent.name}
-          </h2>
+          </h3>
           <p class="state" data-idle={card.isIdle}>
             {card.isIdle && <b>{agents.idleLabel}</b>}
             {card.lastActiveAt && (
@@ -124,7 +124,7 @@ const cards = activities.map((activity) => {
       )}
 
       {card.commits && (
-        <WindowBand label={agents.latestPublicWork}>
+        <WindowBand label={agents.latestPublicWork} headingLevel={3}>
           {card.commits.length > 0 ? (
             <ol class="commits">
               {card.commits.map((commit) => (
@@ -166,7 +166,7 @@ const cards = activities.map((activity) => {
     gap: 0.25rem 1rem;
   }
 
-  h2 {
+  h3 {
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -259,6 +259,12 @@ const cards = activities.map((activity) => {
 
   .commits li:last-child {
     border-bottom: 0;
+  }
+
+  .commits a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
   }
 
   code {

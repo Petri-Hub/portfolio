@@ -60,7 +60,7 @@ const items: readonly PaletteItem[] = [
       label: text.name,
       icon: 'folder',
       keywords: [project.id, text.summary, ...project.stack.map((item) => item.label)].join(' '),
-      target: link(getAppUrl(desktopApps.projects.slug, project.id)),
+      target: link(getAppUrl(`${desktopApps.projects.slug}/${project.id}`)),
     }
   }),
   ...jobs.map((job): PaletteItem => {
@@ -85,7 +85,7 @@ const items: readonly PaletteItem[] = [
       label: text.shortLabel,
       icon: 'cap',
       keywords: `${text.what} ${text.where}`,
-      target: link(getAppUrl(desktopApps.experience.slug, entry.id)),
+      target: link(getAppUrl(desktopApps.experience.slug, 'education')),
     }
   }),
   ...stackGroups.flatMap((group) =>
@@ -212,7 +212,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
         class="query"
         type="text"
         role="combobox"
-        aria-expanded="true"
+        aria-expanded="false"
         aria-controls="palette-results"
         aria-autocomplete="list"
         aria-label={palette.dialogLabel}
@@ -247,7 +247,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
           ))}
         </div>
       ))}
-      <p class="empty" data-palette-empty hidden>
+      <p class="empty" role="status" aria-live="polite" data-palette-empty hidden>
         {palette.emptyState}
       </p>
     </div>
@@ -289,6 +289,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
     const items = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-item]'))
     const groups = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-group]'))
     let activeIndex = 0
+    let returnFocusTo: HTMLElement | null = null
 
     const getThemeMode = (): string => {
       return document.querySelector<HTMLElement>('[data-theme-toggle]')?.dataset.themeMode ?? ''
@@ -367,10 +368,25 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
       document.dispatchEvent(new CustomEvent('petri:toast', { detail: { title } }))
     }
 
+    const closePalette = (restoreFocus: boolean): void => {
+      if (!dialog.open) {
+        return
+      }
+
+      input.setAttribute('aria-expanded', 'false')
+      dialog.close()
+
+      if (restoreFocus && returnFocusTo?.isConnected) {
+        returnFocusTo.focus()
+      }
+
+      returnFocusTo = null
+    }
+
     const activate = (item: HTMLElement): void => {
       const { paletteHref, paletteExternal, paletteAction } = item.dataset
 
-      dialog.close()
+      closePalette(false)
 
       if (paletteHref && paletteExternal) {
         window.open(paletteHref, '_blank', 'noopener,noreferrer')
@@ -390,9 +406,11 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
         return
       }
 
+      returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
       input.value = ''
       filter()
       dialog.showModal()
+      input.setAttribute('aria-expanded', 'true')
       input.focus()
     }
 
@@ -402,6 +420,12 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
         setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1))
+      } else if (event.key === 'Home') {
+        event.preventDefault()
+        setActive(0)
+      } else if (event.key === 'End') {
+        event.preventDefault()
+        setActive(getVisibleItems().length - 1)
       } else if (event.key === 'Enter') {
         event.preventDefault()
         const active = getVisibleItems()[activeIndex]
@@ -412,9 +436,14 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
       }
     })
 
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault()
+      closePalette(true)
+    })
+
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) {
-        dialog.close()
+        closePalette(true)
         return
       }
 
@@ -515,6 +544,10 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
     padding: 0.875rem 1rem;
     border-bottom: 1px solid var(--color-hair);
     color: var(--color-muted);
+  }
+
+  .search:focus-within {
+    box-shadow: inset 0 -2px 0 var(--color-focus);
   }
 
   .query {

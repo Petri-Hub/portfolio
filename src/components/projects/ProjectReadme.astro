@@ -26,34 +26,95 @@ const githubUrl = `https://github.com/Petri-Hub/${repository}#readme`
 )}
 
 <script>
+  let renderPass = 0
+
+  const isDarkTheme = (): boolean => {
+    const rootTheme = document.documentElement.dataset.theme
+
+    if (rootTheme) {
+      return rootTheme === 'dark'
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  }
+
   const bindReadme = async (): Promise<void> => {
     const readme = document.querySelector<HTMLElement>('[data-readme]')
-    const diagrams = readme
-      ? Array.from(readme.querySelectorAll<HTMLElement>('pre[data-language="mermaid"]'))
-      : []
+
+    if (!readme || readme.dataset.initialized === 'true') {
+      return
+    }
+
+    const diagrams = Array.from(
+      readme.querySelectorAll<HTMLElement>('pre[data-language="mermaid"]'),
+    )
 
     if (diagrams.length === 0) {
       return
     }
 
-    const { default: mermaid } = await import('mermaid')
-    const rootTheme = document.documentElement.dataset.theme
-    const isDark = rootTheme
-      ? rootTheme === 'dark'
-      : window.matchMedia('(prefers-color-scheme: dark)').matches
+    readme.dataset.initialized = 'true'
 
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDark ? 'dark' : 'default',
-      fontFamily: getComputedStyle(document.body).fontFamily,
+    for (const diagram of diagrams) {
+      diagram.dataset.mermaidSource = diagram.textContent ?? ''
+    }
+
+    const { default: mermaid } = await import('mermaid')
+
+    if (!readme.isConnected) {
+      return
+    }
+
+    const renderDiagrams = async (): Promise<void> => {
+      renderPass += 1
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDarkTheme() ? 'dark' : 'default',
+        fontFamily: getComputedStyle(document.body).fontFamily,
+      })
+
+      for (const [index, diagram] of diagrams.entries()) {
+        const source = diagram.dataset.mermaidSource ?? ''
+        const { svg } = await mermaid.render(`readme-diagram-${renderPass}-${index}`, source)
+
+        diagram.innerHTML = svg
+        diagram.dataset.rendered = 'true'
+      }
+    }
+
+    await renderDiagrams()
+
+    if (!readme.isConnected) {
+      return
+    }
+
+    const controller = new AbortController()
+    const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
+    const themeObserver = new MutationObserver(() => {
+      void renderDiagrams()
     })
 
-    for (const [index, diagram] of diagrams.entries()) {
-      const { svg } = await mermaid.render(`readme-diagram-${index}`, diagram.textContent ?? '')
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
 
-      diagram.innerHTML = svg
-      diagram.dataset.rendered = 'true'
-    }
+    darkScheme.addEventListener(
+      'change',
+      () => {
+        void renderDiagrams()
+      },
+      { signal: controller.signal },
+    )
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        controller.abort()
+        themeObserver.disconnect()
+      },
+      { once: true },
+    )
   }
 
   document.addEventListener('astro:page-load', () => {
