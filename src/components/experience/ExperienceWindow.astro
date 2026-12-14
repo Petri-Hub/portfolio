@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
+import Dither from '@/components/shared/Dither.astro'
 import Icon from '@/components/shared/Icon.astro'
 import Mark from '@/components/shared/Mark.astro'
 import Trail from '@/components/shared/Trail.astro'
@@ -55,6 +56,7 @@ const trailLinks = [
 
 <div class="experience" data-experience-root>
   <section class="experience-head">
+    <Dither />
     <h1>{strings.experience.heading}</h1>
     <p class="intro">{strings.experience.intro}</p>
 
@@ -310,6 +312,8 @@ const trailLinks = [
   }
 
   .experience-head {
+    position: relative;
+    isolation: isolate;
     padding: 1.625rem 1.875rem 1rem;
   }
 

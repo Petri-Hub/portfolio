@@ -70,11 +70,11 @@ const cards = activities.map((activity) => {
 ---
 
 <div>
-  <ActivityHead heading={agents.heading} intro={agents.intro} links={trailLinks} />
+  <ActivityHead heading={agents.heading} intro={agents.intro} links={trailLinks} dither={false} />
 
   {cards.map((card) => (
     <article class="agent" style={`--tint: ${card.agent.tint};`}>
-      <WindowBand>
+      <WindowBand dither="blob">
         <header class="header">
           <h2>
             <span class="dot" aria-hidden="true"></span>
