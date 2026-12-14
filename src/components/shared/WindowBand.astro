@@ -1,15 +1,26 @@
 ---
+import Dither from '@/components/shared/Dither.astro'
+import type { DitherKind } from '@/utils/dither.utils'
+
 type Props = {
   label?: string
   compact?: boolean
   wide?: boolean
   hero?: boolean
+  dither?: DitherKind
 }
 
-const { label, compact = false, wide = false, hero = false } = Astro.props
+const { label, compact = false, wide = false, hero = false, dither } = Astro.props
 ---
 
-<section class="band" data-compact={compact} data-wide={wide} data-hero={hero}>
+<section
+  class="band"
+  data-compact={compact}
+  data-wide={wide}
+  data-hero={hero}
+  data-dithered={dither !== undefined}
+>
+  {dither && <Dither kind={dither} />}
   {label && <h2 class="band-label">{label}</h2>}
   <slot />
 </section>
@@ -30,6 +41,11 @@ const { label, compact = false, wide = false, hero = false } = Astro.props
 
   .band[data-compact] {
     padding-block: 0.5625rem;
+  }
+
+  .band[data-dithered='true'] {
+    position: relative;
+    isolation: isolate;
   }
 
   .band[data-hero] {

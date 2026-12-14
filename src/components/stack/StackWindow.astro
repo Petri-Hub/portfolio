@@ -1,4 +1,5 @@
 ---
+import Dither from '@/components/shared/Dither.astro'
 import Mark from '@/components/shared/Mark.astro'
 import { jobs } from '@/data/experience.data'
 import { featuredProjects } from '@/data/project.data'
@@ -28,6 +29,7 @@ const groups = stackGroups.map((group) => ({
   <h1 class="sr-only">{strings.stack.title}</h1>
 
   <p class="status" aria-live="polite">
+    <Dither />
     <span data-stack-intro>{strings.stack.intro}</span>
     <span data-stack-result hidden>
       <strong class="selected-name" data-stack-name></strong>: <span data-stack-where></span>
@@ -165,6 +167,8 @@ const groups = stackGroups.map((group) => ({
   }
 
   .status {
+    position: relative;
+    isolation: isolate;
     margin: 0;
     padding: 0.875rem var(--space-pad-x);
     border-bottom: 1px solid var(--color-hair);

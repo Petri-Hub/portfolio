@@ -94,4 +94,5 @@ Planned pull requests:
 
 Planned pull requests:
 
-1. **Portuguese copy:** the full `pt-br` dictionary, with phrases that used to be glued together in code (relative times, uptime, where a tool is used) moved into whole-phrase templates so both languages read naturally. This pull request.
+1. **Portuguese copy:** the full `pt-br` dictionary, with phrases that used to be glued together in code (relative times, uptime, where a tool is used) moved into whole-phrase templates so both languages read naturally. [#24](https://github.com/Petri-Hub/portfolio/pull/24), merged.
+2. **Hero dither:** the Bayer drift texture behind the top-right corner of window heroes, and breathing blobs on each AI agent card (ADR 0019). This pull request.

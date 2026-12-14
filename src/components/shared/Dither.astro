@@ -1,0 +1,210 @@
+---
+import type { DitherKind } from '@/utils/dither.utils'
+
+type Props = {
+  kind?: DitherKind
+}
+
+const { kind = 'drift' } = Astro.props
+---
+
+<canvas class="dither" data-dither={kind} aria-hidden="true"></canvas>
+
+<style>
+  .dither {
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    width: 16rem;
+    max-width: 100%;
+    height: 100%;
+    max-height: 9rem;
+    color: var(--color-text);
+    opacity: 0.3;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  .dither[data-dither='blob'] {
+    color: var(--tint, var(--color-text));
+    opacity: 0.45;
+  }
+
+  @media (width <= 47.5rem) {
+    .dither {
+      width: 10rem;
+    }
+  }
+</style>
+
+<script>
+  import { isDitherKind, paintDither, type DitherInk, type DitherKind } from '@/utils/dither.utils'
+
+  const PIXEL_SCALE = 2
+  const FRAME_INTERVAL_MS = 100
+  const STATIC_TIME_SECONDS = 3
+
+  type Surface = {
+    canvas: HTMLCanvasElement
+    context: CanvasRenderingContext2D
+    kind: DitherKind
+    image: ImageData
+    ink: DitherInk
+  }
+
+  const readInk = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): DitherInk => {
+    context.clearRect(0, 0, 1, 1)
+    context.fillStyle = getComputedStyle(canvas).color
+    context.fillRect(0, 0, 1, 1)
+
+    const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data
+
+    return [red, green, blue]
+  }
+
+  const createSurface = (canvas: HTMLCanvasElement): Surface | undefined => {
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    const kind = canvas.dataset.dither
+
+    if (!context || !isDitherKind(kind)) {
+      return undefined
+    }
+
+    return {
+      canvas,
+      context,
+      kind,
+      image: context.createImageData(1, 1),
+      ink: readInk(context, canvas),
+    }
+  }
+
+  const startDither = (): void => {
+    const surfaces = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-dither]')]
+      .map(createSurface)
+      .filter((surface) => surface !== undefined)
+
+    if (surfaces.length === 0) {
+      return
+    }
+
+    const controller = new AbortController()
+    const { signal } = controller
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    const darkScheme = matchMedia('(prefers-color-scheme: dark)')
+    const visible = new Set<Surface>()
+    let frame = 0
+    let lastFrameAt = 0
+
+    const paint = (surface: Surface, time: number): void => {
+      const { width, height } = surface.image
+
+      paintDither(surface.image.data, width, height, time, surface.kind, surface.ink)
+      surface.context.putImageData(surface.image, 0, 0)
+    }
+
+    const resize = (surface: Surface): void => {
+      const rect = surface.canvas.getBoundingClientRect()
+      const width = Math.max(1, Math.ceil(rect.width / PIXEL_SCALE))
+      const height = Math.max(1, Math.ceil(rect.height / PIXEL_SCALE))
+
+      surface.canvas.width = width
+      surface.canvas.height = height
+      surface.image = surface.context.createImageData(width, height)
+      surface.ink = readInk(surface.context, surface.canvas)
+    }
+
+    const paintStatic = (): void => {
+      surfaces.forEach((surface) => {
+        resize(surface)
+        paint(surface, STATIC_TIME_SECONDS)
+      })
+    }
+
+    const tick = (now: number): void => {
+      frame = requestAnimationFrame(tick)
+
+      if (now - lastFrameAt < FRAME_INTERVAL_MS) {
+        return
+      }
+
+      lastFrameAt = now
+      visible.forEach((surface) => paint(surface, now / 1000))
+    }
+
+    const syncLoop = (): void => {
+      cancelAnimationFrame(frame)
+
+      if (reducedMotion.matches) {
+        paintStatic()
+        return
+      }
+
+      if (!document.hidden && visible.size > 0) {
+        frame = requestAnimationFrame(tick)
+      }
+    }
+
+    const handleThemeChange = (): void => {
+      surfaces.forEach((surface) => {
+        surface.ink = readInk(surface.context, surface.canvas)
+      })
+      syncLoop()
+    }
+
+    const sizeObserver = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const surface = surfaces.find((candidate) => candidate.canvas === entry.target)
+
+        if (surface) {
+          resize(surface)
+          paint(surface, STATIC_TIME_SECONDS)
+        }
+      })
+    })
+
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const surface = surfaces.find((candidate) => candidate.canvas === entry.target)
+
+        if (!surface) {
+          return
+        }
+
+        if (entry.isIntersecting) {
+          visible.add(surface)
+        } else {
+          visible.delete(surface)
+        }
+      })
+
+      syncLoop()
+    })
+
+    const themeObserver = new MutationObserver(handleThemeChange)
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+
+    surfaces.forEach((surface) => {
+      sizeObserver.observe(surface.canvas)
+      visibilityObserver.observe(surface.canvas)
+    })
+
+    document.addEventListener('visibilitychange', syncLoop, { signal })
+    reducedMotion.addEventListener('change', syncLoop, { signal })
+    darkScheme.addEventListener('change', handleThemeChange, { signal })
+
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame)
+      sizeObserver.disconnect()
+      visibilityObserver.disconnect()
+      themeObserver.disconnect()
+    })
+
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+  }
+
+  document.addEventListener('astro:page-load', startDither)
+</script>
