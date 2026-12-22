@@ -1,5 +1,6 @@
 import type { BlogPost } from '@/types/blog.types'
 import type { Language } from '@/types/language.types'
+import { createCachedRequest } from '@/utils/request.utils'
 
 const blogUrl = 'https://blog.petri.zip'
 const requestTimeoutMs = 10000
@@ -44,21 +45,23 @@ const toPost = (itemXml: string, feedUrl: string): BlogPost => {
   }
 }
 
-export const getBlogPosts = async (language: Language): Promise<readonly BlogPost[]> => {
-  const feedUrl = `${blogUrl}/${language}/rss.xml`
-  const response = await fetch(feedUrl, { signal: AbortSignal.timeout(requestTimeoutMs) })
+export const getBlogPosts = createCachedRequest(
+  async (language: Language): Promise<readonly BlogPost[]> => {
+    const feedUrl = `${blogUrl}/${language}/rss.xml`
+    const response = await fetch(feedUrl, { signal: AbortSignal.timeout(requestTimeoutMs) })
 
-  if (!response.ok) {
-    throw new Error(`PLOG answered ${response.status} for ${feedUrl}`)
-  }
+    if (!response.ok) {
+      throw new Error(`PLOG answered ${response.status} for ${feedUrl}`)
+    }
 
-  const xml = await response.text()
+    const xml = await response.text()
 
-  if (!xml.includes('<rss')) {
-    throw new Error(`PLOG did not send an RSS feed from ${feedUrl}`)
-  }
+    if (!xml.includes('<rss')) {
+      throw new Error(`PLOG did not send an RSS feed from ${feedUrl}`)
+    }
 
-  return Array.from(xml.matchAll(/<item>([\s\S]*?)<\/item>/g), (match) =>
-    toPost(match[1] ?? '', feedUrl),
-  )
-}
+    return Array.from(xml.matchAll(/<item>([\s\S]*?)<\/item>/g), (match) =>
+      toPost(match[1] ?? '', feedUrl),
+    )
+  },
+)
