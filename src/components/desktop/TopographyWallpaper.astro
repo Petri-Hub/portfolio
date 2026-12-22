@@ -1,4 +1,9 @@
-<div class="wallpaper" transition:persist="topography-wallpaper" aria-hidden="true">
+<div
+  class="wallpaper"
+  transition:persist="topography-wallpaper"
+  transition:animate="none"
+  aria-hidden="true"
+>
   <canvas class="canvas" data-topography-canvas></canvas>
 </div>
 
@@ -27,6 +32,14 @@
       inkRgb: getRgbTriplet(bodyStyle.color),
       accent: rootStyle.getPropertyValue('--color-accent').trim() || '#f2b705',
     }
+  }
+
+  const isSamePalette = (left: TopographyPalette, right: TopographyPalette): boolean => {
+    return (
+      left.background === right.background &&
+      left.inkRgb === right.inkRgb &&
+      left.accent === right.accent
+    )
   }
 
   const getCanvasDimensions = (canvas: HTMLCanvasElement): { width: number; height: number } => {
@@ -59,6 +72,7 @@
       const offscreen = canvas.transferControlToOffscreen()
       const worker = new TopographyWorker()
       const { width, height } = getCanvasDimensions(canvas)
+      let currentPalette = readPalette()
 
       worker.postMessage(
         {
@@ -66,7 +80,7 @@
           canvas: offscreen,
           width,
           height,
-          palette: readPalette(),
+          palette: currentPalette,
           isRunning: shouldAnimate(),
         },
         [offscreen],
@@ -77,7 +91,14 @@
       }
 
       const handleThemeChange = (): void => {
-        worker.postMessage({ type: 'palette', palette: readPalette() })
+        const nextPalette = readPalette()
+
+        if (isSamePalette(currentPalette, nextPalette)) {
+          return
+        }
+
+        currentPalette = nextPalette
+        worker.postMessage({ type: 'palette', palette: nextPalette })
       }
 
       const handleResize = (): void => {
@@ -112,21 +133,34 @@
       return
     }
 
+    let currentPalette = readPalette()
+
     const paintStatic = (): void => {
       const { width, height } = getCanvasDimensions(canvas)
+      currentPalette = readPalette()
       canvas.width = width
       canvas.height = height
-      drawTopography(context, width, height, INITIAL_TIME_SECONDS, readPalette())
+      drawTopography(context, width, height, INITIAL_TIME_SECONDS, currentPalette)
     }
 
-    const themeObserver = new MutationObserver(paintStatic)
+    const handleStaticThemeChange = (): void => {
+      const nextPalette = readPalette()
+
+      if (isSamePalette(currentPalette, nextPalette)) {
+        return
+      }
+
+      paintStatic()
+    }
+
+    const themeObserver = new MutationObserver(handleStaticThemeChange)
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     })
 
     window.addEventListener('resize', paintStatic)
-    darkSchemeQuery.addEventListener('change', paintStatic)
+    darkSchemeQuery.addEventListener('change', handleStaticThemeChange)
     paintStatic()
   }
 

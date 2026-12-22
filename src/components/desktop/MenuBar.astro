@@ -351,9 +351,9 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
     return matchMedia('(prefers-color-scheme: dark)').matches
   }
 
-  const syncThemeButtons = (): void => {
+  const syncThemeButtons = (targetDocument: Document = document): void => {
     const mode = isDarkTheme() ? 'dark' : 'light'
-    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    targetDocument.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
       button.dataset.themeMode = mode
     })
   }
@@ -559,6 +559,10 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
       { once: true },
     )
   }
+
+  document.addEventListener('astro:before-swap', (event) => {
+    syncThemeButtons(event.newDocument)
+  })
 
   document.addEventListener('astro:page-load', bindMenuBar)
 </script>
