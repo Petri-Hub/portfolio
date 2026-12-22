@@ -41,6 +41,7 @@ const { strings } = Astro.props
         type="text"
         value={strings.contact.defaultSubject}
         data-contact-subject
+        data-typing-sound
       />
     </div>
 
@@ -52,6 +53,7 @@ const { strings } = Astro.props
       name="body"
       placeholder={strings.contact.messagePlaceholder}
       data-contact-body
+      data-typing-sound
     >{strings.contact.defaultBody}</textarea>
 
     <div class="actions">

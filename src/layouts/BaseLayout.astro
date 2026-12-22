@@ -3,6 +3,7 @@ import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import SpeedInsights from '@vercel/speed-insights/astro'
 import PostHog from '@/components/PostHog.astro'
+import Sounds from '@/components/shared/Sounds.astro'
 import { getStrings } from '@/i18n/strings'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
@@ -118,5 +119,6 @@ const isVercelBuild = process.env.VERCEL === '1'
   </head>
   <body>
     <slot />
+    <Sounds />
   </body>
 </html>
