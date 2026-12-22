@@ -32,6 +32,7 @@ export const ptBr: Strings = {
     closeWindow: 'Fechar',
     backToHome: 'Voltar ao início',
     dismissToast: 'Dispensar',
+    emptyHintPrefix: 'Abra um ícone, ou aperte',
     menus: {
       work: 'Trabalho',
       projects: 'Projetos',
@@ -193,7 +194,7 @@ export const ptBr: Strings = {
     tldr: [
       'Engenheiro de software há mais de 4 anos, os dois últimos em fintech.',
       'Uso IA a fundo em ambientes de muita autonomia, entregando código de ponta a ponta.',
-      'Fora do trabalho, mexo no meu homelab, escrevo no blog e estudo o que me der curiosidade.',
+      'Fora do trabalho, mexo no meu homelab, escrevo um blog e estudo o que me der curiosidade.',
     ],
     ctaContact: 'Vamos conversar',
     ctaResume: 'Currículo',

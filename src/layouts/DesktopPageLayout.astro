@@ -18,4 +18,54 @@ const alternates: AlternateLanguageLinks = {
   title={strings.desktop.title}
   description={strings.desktop.description}
   alternates={alternates}
-/>
+>
+  <div class="desktop-mark">
+    <p class="wordmark">petri.zip</p>
+    <p class="hint">
+      {strings.desktop.emptyHintPrefix} <kbd>{strings.desktop.status.searchShortcut}</kbd>
+    </p>
+  </div>
+</DesktopLayout>
+
+<style>
+  .desktop-mark {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    user-select: none;
+  }
+
+  .wordmark {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--color-muted);
+  }
+
+  .hint {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .hint kbd {
+    font: inherit;
+    color: inherit;
+  }
+
+  @media (width <= 47.5rem) {
+    .desktop-mark {
+      display: none;
+    }
+  }
+
+  @media print {
+    .desktop-mark {
+      display: none;
+    }
+  }
+</style>

@@ -30,6 +30,7 @@ export const enUs: Strings = {
     closeWindow: 'Close',
     backToHome: 'Back to home',
     dismissToast: 'Dismiss',
+    emptyHintPrefix: 'Open an icon, or press',
     menus: {
       work: 'Work',
       projects: 'Projects',

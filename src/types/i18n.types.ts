@@ -104,6 +104,7 @@ export type Strings = {
     closeWindow: string
     backToHome: string
     dismissToast: string
+    emptyHintPrefix: string
     menus: {
       work: string
       projects: string
