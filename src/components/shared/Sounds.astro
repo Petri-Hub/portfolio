@@ -1,0 +1,223 @@
+<script>
+  type Engine = {
+    context: AudioContext
+    master: GainNode
+    whiteNoise: AudioBuffer
+  }
+
+  type NoiseSound = {
+    frequency: number
+    q: number
+    attack: number
+    peak: number
+    duration: number
+    delay?: number
+  }
+
+  type ToneSound = {
+    from: number
+    to: number
+    peak: number
+    attack: number
+    duration: number
+  }
+
+  const MASTER_VOLUME = 0.22
+  const NOISE_SECONDS = 0.6
+
+  let engine: Engine | null = null
+  let lastPointerType = ''
+
+  const between = (min: number, max: number): number => {
+    return min + Math.random() * (max - min)
+  }
+
+  const createWhiteNoiseBuffer = (context: AudioContext): AudioBuffer => {
+    const buffer = context.createBuffer(
+      1,
+      Math.round(context.sampleRate * NOISE_SECONDS),
+      context.sampleRate,
+    )
+    const samples = buffer.getChannelData(0)
+
+    for (let index = 0; index < samples.length; index++) {
+      samples[index] = Math.random() * 2 - 1
+    }
+
+    return buffer
+  }
+
+  const createEngine = (): Engine | null => {
+    if (typeof AudioContext === 'undefined') {
+      return null
+    }
+
+    const context = new AudioContext()
+    const master = context.createGain()
+
+    master.gain.value = MASTER_VOLUME
+    master.connect(context.destination)
+
+    return {
+      context,
+      master,
+      whiteNoise: createWhiteNoiseBuffer(context),
+    }
+  }
+
+  const getRunningEngine = (): Engine | null => {
+    return engine?.context.state === 'running' ? engine : null
+  }
+
+  const createEnvelope = (
+    context: AudioContext,
+    now: number,
+    peak: number,
+    attack: number,
+    duration: number,
+  ): GainNode => {
+    const envelope = context.createGain()
+
+    envelope.gain.setValueAtTime(0, now)
+    envelope.gain.linearRampToValueAtTime(peak, now + attack)
+    envelope.gain.exponentialRampToValueAtTime(0.001, now + duration)
+
+    return envelope
+  }
+
+  const playNoise = (
+    { context, master, whiteNoise }: Engine,
+    { frequency, q, attack, peak, duration, delay = 0 }: NoiseSound,
+  ): void => {
+    const now = context.currentTime + delay
+    const source = context.createBufferSource()
+    const filter = context.createBiquadFilter()
+    const envelope = createEnvelope(context, now, peak, attack, duration)
+
+    source.buffer = whiteNoise
+    filter.type = 'bandpass'
+    filter.frequency.setValueAtTime(frequency, now)
+    filter.Q.value = q
+
+    source.connect(filter)
+    filter.connect(envelope)
+    envelope.connect(master)
+    source.start(now, Math.random() * 0.1)
+    source.stop(now + duration + 0.02)
+  }
+
+  const playTone = (
+    { context, master }: Engine,
+    { from, to, peak, attack, duration }: ToneSound,
+  ): void => {
+    const now = context.currentTime
+    const tone = context.createOscillator()
+    const envelope = createEnvelope(context, now, peak, attack, duration)
+
+    tone.frequency.setValueAtTime(from, now)
+    tone.frequency.exponentialRampToValueAtTime(to, now + duration)
+    tone.connect(envelope)
+    envelope.connect(master)
+    tone.start(now)
+    tone.stop(now + duration + 0.02)
+  }
+
+  const handleUserGesture = (): void => {
+    engine ??= createEngine()
+
+    if (engine?.context.state === 'suspended') {
+      void engine.context.resume()
+    }
+  }
+
+  const playClick = (): void => {
+    const running = getRunningEngine()
+
+    if (!running) {
+      return
+    }
+
+    playNoise(running, {
+      frequency: 8000,
+      q: 0.8,
+      attack: 0.0005,
+      peak: 0.42,
+      duration: 0.012,
+    })
+    playTone(running, { from: 1020, to: 900, peak: 0.028, attack: 0.0005, duration: 0.012 })
+    playNoise(running, {
+      frequency: 8000,
+      q: 0.8,
+      attack: 0.0005,
+      peak: 0.028,
+      duration: 0.008,
+      delay: 0.11,
+    })
+  }
+
+  const playKey = (isSpace: boolean): void => {
+    const running = getRunningEngine()
+
+    if (!running) {
+      return
+    }
+
+    const pitch = between(0.92, 1.08) * (isSpace ? 0.72 : 1)
+
+    playNoise(running, {
+      frequency: 4800 * pitch,
+      q: 1.4,
+      attack: 0.0005,
+      peak: 0.55,
+      duration: 0.016,
+    })
+    playTone(running, { from: 190 * pitch, to: 120, peak: 0.12, attack: 0.001, duration: 0.035 })
+    playNoise(running, {
+      frequency: 6500 * pitch,
+      q: 1.6,
+      attack: 0.0005,
+      peak: 0.18,
+      duration: 0.01,
+      delay: 0.065,
+    })
+  }
+
+  const isTypingKey = ({ key, ctrlKey, metaKey }: KeyboardEvent): boolean => {
+    const isEdit = key.length === 1 || ['Backspace', 'Delete', 'Unidentified'].includes(key)
+
+    return isEdit && !ctrlKey && !metaKey
+  }
+
+  const handlePointerDown = (event: PointerEvent): void => {
+    handleUserGesture()
+    lastPointerType = event.pointerType
+
+    if (event.button === 0 && event.pointerType === 'mouse') {
+      playClick()
+    }
+  }
+
+  const handleClick = (event: MouseEvent): void => {
+    const isKeyboardClick = event.detail === 0
+
+    if (isKeyboardClick || lastPointerType !== 'mouse') {
+      handleUserGesture()
+      playClick()
+    }
+  }
+
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    handleUserGesture()
+
+    const isTypingField =
+      event.target instanceof Element && event.target.closest('[data-typing-sound]') !== null
+
+    if (isTypingField && isTypingKey(event)) {
+      playKey(event.key === ' ')
+    }
+  }
+
+  document.addEventListener('pointerdown', handlePointerDown, { capture: true, passive: true })
+  document.addEventListener('keydown', handleKeyDown, { capture: true, passive: true })
+  document.addEventListener('click', handleClick, { capture: true, passive: true })
+</script>

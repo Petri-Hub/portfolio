@@ -30,6 +30,7 @@ export const enUs: Strings = {
     closeWindow: 'Close',
     backToHome: 'Back to home',
     dismissToast: 'Dismiss',
+    emptyHintPrefix: 'Open an icon, or press',
     menus: {
       work: 'Work',
       projects: 'Projects',
@@ -266,16 +267,112 @@ export const enUs: Strings = {
   resume: {
     title: 'Resume',
     description: 'One-page printable resume of Fernando Petri, software engineer.',
-    barNote: 'Made from the same text as this desktop.',
+    barNote: 'One-page printable version, formatted for A4.',
     printAction: 'Print or save as PDF',
+    role: 'Software Engineer | Backend and Full-Stack',
+    locationLine: 'Nova Odessa, SP, Brazil (Campinas region) | On-site, hybrid or remote',
     contactLine:
-      'fernando.petri01@gmail.com · github.com/Petri-Hub · linkedin.com/in/fernando-petri · Brazil, UTC-3 · Portuguese and English',
+      'fernando.petri01@gmail.com | linkedin.com/in/fernando-petri | github.com/Petri-Hub | petri.zip',
+    summary:
+      'Software engineer with four years in production, the last two in banking and payment systems. Builds back ends in Java and Quarkus and front ends in TypeScript with Next.js and React Native, shipped to Kubernetes on AWS. Works with AI agents daily, with human review on what they produce.',
+    stackLabel: 'Stack',
+    languagesText: 'Portuguese (native), English (C1)',
     headings: {
-      experience: 'Experience',
+      summary: 'Summary',
+      skills: 'Technical Skills',
+      experience: 'Professional Experience',
+      projects: 'Selected Projects',
       education: 'Education',
-      stack: 'Stack',
-      projects: 'Projects',
+      languages: 'Languages',
     },
+    skills: [
+      { label: 'Languages', items: 'Java, TypeScript, JavaScript, Python, SQL' },
+      {
+        label: 'Back end',
+        items: 'Quarkus, Node.js, NestJS, REST APIs, webhooks, event-driven, microservices',
+      },
+      { label: 'Front end', items: 'React, Next.js, React Native' },
+      { label: 'Data', items: 'PostgreSQL, MongoDB, Redis, OpenSearch' },
+      {
+        label: 'Cloud and DevOps',
+        items: 'AWS, Kubernetes, Docker, Argo CD, Terraform, GitHub Actions, CI/CD',
+      },
+      {
+        label: 'Security and observability',
+        items: 'Keycloak, OAuth2, OIDC, Grafana, Prometheus, Loki, Tempo',
+      },
+      {
+        label: 'AI engineering',
+        items: 'Claude Code, MCP, AI agent workflows, human-in-the-loop',
+      },
+    ],
+    jobs: [
+      {
+        organization: 'Globals',
+        role: 'Software Engineer',
+        location: 'Americana, SP',
+        when: 'Nov 2024 - Present',
+        scope:
+          'Fintech with two whitelabel, multi-tenant payment products, banking as a service and receivables anticipation. Took features from the request to production, through architecture, implementation, QA and release.',
+        points: [
+          'Integrated four banking and credit providers end to end over REST APIs and webhooks: PIX, boleto, TED, KYC onboarding, prepaid cards and bank credit notes (CCB), with idempotency, reconciliation and audit trails.',
+          'Built the receivables anticipation platform from the first commit: an event-driven Java and Quarkus API with AOT compilation, a back office, an operational CLI, and Keycloak (OAuth2, OIDC) as code in Terraform.',
+          'Turned a React Native app and a Next.js internet banking from a branch per client into one whitelabel codebase. A fix for four clients went from about six hours to a single deploy.',
+          'Kept 37 Java and Quarkus microservices running on Kubernetes (EKS) with Argo CD and Terraform, part of that time as the only engineer on them, and consolidated 28 of them into a monorepo.',
+          'Built AI agent workflows for technical refinement, implementation, code review and incident investigation over logs and traces, with human-in-the-loop review, also used by colleagues.',
+          'Gave internal talks on idempotency, MCP internals and prompt engineering, and onboarded junior developers.',
+        ],
+        stack:
+          'Java, Quarkus, TypeScript, Next.js, React Native, Expo, Node.js, NestJS, PostgreSQL, MongoDB, Redis, OpenSearch, Keycloak, Flyway, Docker, Kubernetes, Argo CD, Terraform, AWS, Grafana, Prometheus, Loki, Tempo',
+      },
+      {
+        organization: 'Allinsys',
+        role: 'Software Engineer',
+        location: 'Remote',
+        when: 'Jul 2022 - Oct 2024',
+        scope:
+          'Software consultancy with a JavaScript low-code platform on which other developers assembled whole ERPs in JSON.',
+        points: [
+          'Built the component layer those developers consumed: tables, forms, maps, text editors and a file explorer, each one configurable per client down to a single form input.',
+          "Set up the company's GitHub organization with the CEO, in a company with no version control: teams, access management, CI/CD on GitHub Actions and the branching model.",
+          'Refactored a product configurator with cascading compatibility rules. Removing a factorial iteration took assembly from 20 seconds to 11 milliseconds.',
+        ],
+      },
+    ],
+    projects: [
+      {
+        name: 'fam-mcp',
+        stack: 'Python, FastMCP',
+        description:
+          'MCP server with 21 read-only tools that turns a university portal with no API into structured data for AI assistants. Published on PyPI.',
+      },
+      {
+        name: 'lab',
+        stack: 'Terraform, Docker Compose',
+        description:
+          'Homelab on one laptop, declared as code: Cloudflare tunnel with one-time-code access, NGINX reverse proxy, deduplicated Restic backups and Terraform validation in GitHub Actions.',
+      },
+      {
+        name: 'demiurge',
+        stack: 'Claude Code, Markdown',
+        description:
+          'Public harness where an agent designs other agents and the review pipelines they follow: phases, failure paths and exit conditions. MIT licensed.',
+      },
+    ],
+    education: [
+      {
+        detail: 'Bachelor of Computer Science, Faculdade de Americana (FAM)',
+        when: 'Expected Jun 2028',
+      },
+      {
+        detail: 'Technical Diploma in Systems Development, ETEC Polivalente de Americana',
+        when: '2019 - 2021',
+      },
+      {
+        detail: 'Silver Medal, Brazilian Physics Olympiad (OBFEP)',
+        when: '2018',
+      },
+    ],
   },
   experience: {
     title: 'Experience',

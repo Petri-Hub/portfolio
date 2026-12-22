@@ -62,6 +62,32 @@ type TrashItemStrings = {
   kept: string
 }
 
+type ResumeSkillStrings = {
+  label: string
+  items: string
+}
+
+type ResumeJobStrings = {
+  organization: string
+  role: string
+  location: string
+  when: string
+  scope: string
+  points: readonly string[]
+  stack?: string
+}
+
+type ResumeProjectStrings = {
+  name: string
+  stack: string
+  description: string
+}
+
+type ResumeEducationStrings = {
+  detail: string
+  when: string
+}
+
 export type Strings = {
   site: {
     name: string
@@ -78,6 +104,7 @@ export type Strings = {
     closeWindow: string
     backToHome: string
     dismissToast: string
+    emptyHintPrefix: string
     menus: {
       work: string
       projects: string
@@ -203,13 +230,24 @@ export type Strings = {
     description: string
     barNote: string
     printAction: string
+    role: string
+    locationLine: string
     contactLine: string
+    summary: string
+    stackLabel: string
+    languagesText: string
     headings: {
+      summary: string
+      skills: string
       experience: string
-      education: string
-      stack: string
       projects: string
+      education: string
+      languages: string
     }
+    skills: readonly ResumeSkillStrings[]
+    jobs: readonly ResumeJobStrings[]
+    projects: readonly ResumeProjectStrings[]
+    education: readonly ResumeEducationStrings[]
   }
   experience: {
     title: string
