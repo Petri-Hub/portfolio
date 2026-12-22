@@ -501,11 +501,6 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
     gap: 0.5rem;
   }
 
-  .entry:focus-within {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
   .input {
     flex: 1;
     min-width: 0;
@@ -517,6 +512,7 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
     caret-color: var(--color-accent);
   }
 
+  .input:focus,
   .input:focus-visible {
     outline: none;
   }
