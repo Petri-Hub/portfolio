@@ -58,9 +58,6 @@
 
   --color-paper: #ffffff;
   --color-paper-ink: #16181c;
-  --color-paper-muted: #4c525c;
-  --color-paper-faint: #6b7280;
-  --color-paper-hair: #dfe1e5;
 
   --shadow-bar: light-dark(
     0 10px 30px -14px rgba(10, 16, 24, 0.28),

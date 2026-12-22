@@ -1,13 +1,10 @@
 ---
 import Icon from '@/components/shared/Icon.astro'
-import { education, jobs } from '@/data/experience.data'
 import { profile } from '@/data/profile.data'
-import { featuredProjects } from '@/data/project.data'
-import { stackGroups } from '@/data/stack.data'
 import type { Strings } from '@/types/i18n.types'
 
 type Props = {
-  strings: Pick<Strings, 'readme' | 'resume' | 'experience' | 'stack' | 'projects'>
+  strings: Pick<Strings, 'resume'>
 }
 
 const { strings } = Astro.props
@@ -25,57 +22,64 @@ const { strings } = Astro.props
   <article class="paper">
     <header>
       <h1>{profile.name}</h1>
-      <p>{strings.readme.role}</p>
+      <p class="role">{strings.resume.role}</p>
+      <p class="contact">{strings.resume.locationLine}</p>
       <p class="contact">{strings.resume.contactLine}</p>
     </header>
 
-    <p>{strings.readme.summary}</p>
+    <h2>{strings.resume.headings.summary}</h2>
+    <p>{strings.resume.summary}</p>
+
+    <h2>{strings.resume.headings.skills}</h2>
+    {strings.resume.skills.map((skill) => (
+      <p class="skill">
+        <b>{skill.label}:</b> {skill.items}
+      </p>
+    ))}
 
     <h2>{strings.resume.headings.experience}</h2>
-    {jobs.map((job) => (
-      <section>
-        <div class="row">
-          <b>
-            {strings.experience.jobs[job.id].title}, {job.organization}
-          </b>
-          <span>{strings.experience.jobs[job.id].when}</span>
-        </div>
-        <p class="job-desc">{strings.experience.jobs[job.id].description}</p>
+    {strings.resume.jobs.map((job) => (
+      <section class="job">
+        <p class="row">
+          <span>
+            <b>
+              {job.organization} | {job.role}
+            </b>{' '}
+            | {job.location}
+          </span>
+          <span>{job.when}</span>
+        </p>
+        <p class="scope">{job.scope}</p>
         <ul>
-          {strings.experience.jobs[job.id].points.map((point) => (
+          {job.points.map((point) => (
             <li>{point}</li>
           ))}
         </ul>
-        <p class="stack">{job.stack.map((technology) => technology.label).join(', ')}</p>
+        {job.stack && (
+          <p class="stack">
+            <b>{strings.resume.stackLabel}:</b> {job.stack}
+          </p>
+        )}
       </section>
     ))}
 
-    <h2>{strings.resume.headings.education}</h2>
-    {education.map((entry) => (
-      <div class="row">
-        <span>
-          <b>{strings.experience.education[entry.id].what}</b>,{' '}
-          {strings.experience.education[entry.id].where}
-        </span>
-        <span>{strings.experience.education[entry.id].when}</span>
-      </div>
-    ))}
-
-    <h2>{strings.resume.headings.stack}</h2>
-    {stackGroups.map((group) => (
-      <p class="stack">
-        <b>{strings.stack.groups[group.id]}:</b>{' '}
-        {group.items.map((technology) => technology.label).join(', ')}
-      </p>
-    ))}
-
     <h2>{strings.resume.headings.projects}</h2>
-    {featuredProjects.map((project) => (
-      <p class="stack">
-        <b>{strings.projects.items[project.id].name}</b>:{' '}
-        {strings.projects.items[project.id].summary} {strings.projects.items[project.id].text}
+    {strings.resume.projects.map((project) => (
+      <p class="project">
+        <b>{project.name}</b> ({project.stack}): {project.description}
       </p>
     ))}
+
+    <h2>{strings.resume.headings.education}</h2>
+    {strings.resume.education.map((entry) => (
+      <p class="row">
+        <span>{entry.detail}</span>
+        <span>{entry.when}</span>
+      </p>
+    ))}
+
+    <h2>{strings.resume.headings.languages}</h2>
+    <p>{strings.resume.languagesText}</p>
   </article>
 </div>
 
@@ -132,89 +136,117 @@ const { strings } = Astro.props
   }
 
   .paper {
-    max-width: 42.5rem;
+    max-width: 46rem;
     margin: 1.25rem auto 0;
-    padding: 2.75rem 3rem;
+    padding: 2.25rem 2.75rem;
     border-radius: var(--radius-chip);
     background: var(--color-paper);
     color: var(--color-paper-ink);
     box-shadow: var(--shadow-window);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-variant-ligatures: none;
+    letter-spacing: 0;
     user-select: text;
-  }
-
-  .paper header p {
-    margin: 0.25rem 0 0;
-    color: var(--color-paper-muted);
-  }
-
-  .paper .contact {
-    font-size: 0.75rem;
   }
 
   .paper h1 {
     margin: 0;
-    font-size: 1.75rem;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-family: var(--font-text);
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .role {
+    margin: 0.0625rem 0 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .contact {
+    margin: 0;
+    font-size: 0.75rem;
   }
 
   .paper h2 {
-    margin: 1.375rem 0 0.5rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--color-paper-hair);
-    font-size: 0.875rem;
+    margin: 0.625rem 0 0.25rem;
+    padding-bottom: 0.0625rem;
+    border-bottom: 1px solid var(--color-paper-ink);
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .paper p {
+    margin: 0 0 0.125rem;
+    text-wrap: normal;
+  }
+
+  .skill {
+    margin: 0 0 0.0625rem;
+  }
+
+  .job {
+    margin-top: 0.3125rem;
   }
 
   .row {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 0.75rem;
-    margin: 0.375rem 0 0.125rem;
+    margin: 0 0 0.0625rem;
   }
 
   .row span:last-child {
-    color: var(--color-paper-faint);
-    font-size: 0.75rem;
     white-space: nowrap;
   }
 
-  .job-desc {
-    margin: 0.125rem 0 0.25rem;
-    color: var(--color-paper-muted);
+  .scope {
+    margin: 0 0 0.0625rem;
+    font-style: italic;
   }
 
   ul {
-    margin: 0.25rem 0 0.375rem;
-    padding-left: 1.125rem;
+    margin: 0.0625rem 0;
+    padding-left: 0.875rem;
   }
 
   li {
-    margin: 0.125rem 0;
+    margin: 0 0 0.125rem;
   }
 
   .stack {
-    margin: 0.1875rem 0;
+    margin: 0.0625rem 0 0;
     font-size: 0.75rem;
-    color: var(--color-paper-muted);
   }
 
-  section {
-    margin-bottom: 0.625rem;
+  .project {
+    margin: 0 0 0.125rem;
   }
 
   @media (width <= 47.5rem) {
     .paper {
       margin: 0.75rem 0.5rem 0;
-      padding: 1.625rem 1.25rem;
+      padding: 1.5rem 1.25rem;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 0.25rem;
     }
   }
 
   @media print {
     @page {
       size: A4;
-      margin: 11mm 12mm;
+      margin: 9mm 12mm 8mm 12mm;
     }
 
     .paper-wrap {
@@ -231,46 +263,52 @@ const { strings } = Astro.props
       padding: 0;
       border-radius: 0;
       box-shadow: none;
-      font-size: 9pt;
-      line-height: 1.3;
+      font-size: 9.6pt;
+      line-height: 1.26;
     }
 
     .paper h1 {
-      font-size: 18pt;
+      font-size: 19pt;
     }
 
-    .paper header p {
-      margin-top: 2pt;
+    .role {
+      margin: 1px 0 2px;
+      font-size: 10.6pt;
     }
 
-    .paper h2 {
-      margin: 8pt 0 3pt;
+    .contact,
+    .stack {
       font-size: 9pt;
     }
 
-    .paper .contact,
-    .stack {
-      font-size: 8pt;
+    .paper h2 {
+      margin: 7px 0 3px;
+      padding-bottom: 1px;
+      font-size: 9.8pt;
     }
 
-    .row {
-      margin: 1.5pt 0 1pt;
+    .paper p,
+    .project {
+      margin: 0 0 2px;
     }
 
-    .job-desc {
-      margin: 0.5pt 0 1.5pt;
+    .skill,
+    .row,
+    .scope {
+      margin: 0 0 1px;
+    }
+
+    .job {
+      margin-top: 4px;
     }
 
     ul {
-      margin: 1pt 0 2pt;
+      margin: 1px 0;
+      padding-left: 13px;
     }
 
     li {
-      margin: 0.25pt 0;
-    }
-
-    section {
-      margin-bottom: 3pt;
+      margin: 0 0 1.5px;
     }
   }
 </style>

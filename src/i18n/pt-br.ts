@@ -271,17 +271,113 @@ export const ptBr: Strings = {
   resume: {
     title: 'Currículo',
     description:
-      'Currículo de uma página, para imprimir, de Fernando Petri, engenheiro de software.',
-    barNote: 'Feito com o mesmo texto desta área de trabalho.',
+      'Currículo de uma página, para imprimir, de Fernando Petri, desenvolvedor de software.',
+    barNote: 'Versão de uma página para imprimir, formatada em A4.',
     printAction: 'Imprimir ou salvar como PDF',
+    role: 'Desenvolvedor de Software | Backend e Full-Stack',
+    locationLine: 'Nova Odessa, SP (região de Campinas) | Presencial, híbrido ou remoto',
     contactLine:
-      'fernando.petri01@gmail.com · github.com/Petri-Hub · linkedin.com/in/fernando-petri · Brasil, UTC-3 · Português e inglês',
+      'fernando.petri01@gmail.com | linkedin.com/in/fernando-petri | github.com/Petri-Hub | petri.zip',
+    summary:
+      'Desenvolvedor de software com quatro anos em produção, os dois últimos em sistemas bancários e de pagamento. Back-end em Java e Quarkus, front-end em TypeScript com Next.js e React Native, entregues em Kubernetes na AWS. Trabalho com agentes de IA no dia a dia, com revisão humana sobre o que produzem.',
+    stackLabel: 'Stack',
+    languagesText: 'Português (nativo), Inglês (avançado, C1)',
     headings: {
-      experience: 'Experiência',
-      education: 'Formação',
-      stack: 'Stack',
+      summary: 'Resumo',
+      skills: 'Competências Técnicas',
+      experience: 'Experiência Profissional',
       projects: 'Projetos',
+      education: 'Formação Acadêmica',
+      languages: 'Idiomas',
     },
+    skills: [
+      { label: 'Linguagens', items: 'Java, TypeScript, JavaScript, Python, SQL' },
+      {
+        label: 'Back-end',
+        items: 'Quarkus, Node.js, NestJS, APIs REST, webhooks, event-driven, microsserviços',
+      },
+      { label: 'Front-end', items: 'React, Next.js, React Native' },
+      { label: 'Dados', items: 'PostgreSQL, MongoDB, Redis, OpenSearch' },
+      {
+        label: 'Cloud e DevOps',
+        items: 'AWS, Kubernetes, Docker, Argo CD, Terraform, GitHub Actions, CI/CD',
+      },
+      {
+        label: 'Segurança e observabilidade',
+        items: 'Keycloak, OAuth2, OIDC, Grafana, Prometheus, Loki, Tempo',
+      },
+      {
+        label: 'Engenharia com IA',
+        items: 'Claude Code, MCP, fluxos de agentes de IA, human-in-the-loop',
+      },
+    ],
+    jobs: [
+      {
+        organization: 'Globals',
+        role: 'Desenvolvedor de Software',
+        location: 'Americana, SP',
+        when: '11/2024 - Atual',
+        scope:
+          'Fintech com dois produtos de pagamento whitelabel e multi-tenant, banking as a service e antecipação de recebíveis. Conduzi funcionalidades da demanda à produção, passando por arquitetura, implementação, QA e release.',
+        points: [
+          'Integrei quatro provedores bancários e de crédito de ponta a ponta, via APIs REST e webhooks: PIX, boleto, TED, onboarding com KYC, cartão pré-pago e CCB, com idempotência, conciliação e trilha de auditoria.',
+          'Construí do primeiro commit a plataforma de antecipação de recebíveis: API event-driven em Java e Quarkus com compilação AOT, backoffice, CLI operacional e Keycloak (OAuth2, OIDC) como código em Terraform.',
+          'Transformei um app React Native e um internet banking em Next.js, de uma branch por cliente, numa base whitelabel única. Corrigir algo para quatro clientes passou de cerca de seis horas para um deploy.',
+          'Mantive 37 microsserviços Java e Quarkus em Kubernetes (EKS) com Argo CD e Terraform, parte do tempo como único engenheiro neles, e consolidei 28 deles em um monorepo.',
+          'Construí fluxos de agentes de IA para refinamento técnico, implementação, code review e investigação de incidentes sobre logs e traces, com revisão humana (human-in-the-loop), usados por mim e por colegas.',
+          'Dei palestras internas sobre idempotência, internals do MCP e prompt engineering, e fiz onboarding de júniores.',
+        ],
+        stack:
+          'Java, Quarkus, TypeScript, Next.js, React Native, Expo, Node.js, NestJS, PostgreSQL, MongoDB, Redis, OpenSearch, Keycloak, Flyway, Docker, Kubernetes, Argo CD, Terraform, AWS, Grafana, Prometheus, Loki, Tempo',
+      },
+      {
+        organization: 'Allinsys',
+        role: 'Desenvolvedor de Software',
+        location: 'Remoto',
+        when: '07/2022 - 10/2024',
+        scope:
+          'Consultoria de software com uma plataforma low-code em JavaScript sobre a qual outros desenvolvedores montavam ERPs inteiros em JSON.',
+        points: [
+          'Construí a camada de componentes que esses desenvolvedores consumiam: tabelas, formulários, mapas, editores de texto e explorador de arquivos, cada um configurável por cliente até um único input de formulário.',
+          'Montei com o CEO a organização da empresa no GitHub, numa empresa sem controle de versão: times, gestão de acesso, CI/CD no GitHub Actions e modelo de branch.',
+          'Refatorei um configurador de produtos com regras de compatibilidade em cascata. Eliminei a iteração fatorial e a montagem caiu de 20 segundos para 11 milissegundos.',
+        ],
+      },
+    ],
+    projects: [
+      {
+        name: 'fam-mcp',
+        stack: 'Python, FastMCP',
+        description:
+          'Servidor MCP com 21 ferramentas somente leitura que transforma um portal universitário sem API em dados estruturados para assistentes de IA. Publicado no PyPI.',
+      },
+      {
+        name: 'lab',
+        stack: 'Terraform, Docker Compose',
+        description:
+          'Homelab num notebook, declarado como código: túnel Cloudflare com acesso por código de uso único, proxy reverso NGINX, backup deduplicado com Restic e validação de Terraform no GitHub Actions.',
+      },
+      {
+        name: 'demiurge',
+        stack: 'Claude Code, Markdown',
+        description:
+          'Harness público em que um agente projeta outros agentes e os fluxos de revisão que eles seguem: fases, caminhos de falha e condições de saída. Licença MIT.',
+      },
+    ],
+    education: [
+      {
+        detail: 'Bacharelado em Ciência da Computação, Faculdade de Americana (FAM)',
+        when: 'Previsão: jun/2028',
+      },
+      {
+        detail: 'Técnico em Desenvolvimento de Sistemas, ETEC Polivalente de Americana',
+        when: '2019 - 2021',
+      },
+      {
+        detail: 'Medalha de Prata, Olimpíada Brasileira de Física (OBFEP)',
+        when: '2018',
+      },
+    ],
   },
   experience: {
     title: 'Experiência',
