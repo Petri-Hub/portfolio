@@ -4,15 +4,16 @@ The rebuild arrives in waves. Petri reviews each one and may reorder, split or d
 
 Every wave ships as one or more pull requests. When a wave starts, list its planned pull requests under its section, then link each one as it opens.
 
-| Wave | Goal                               | Status |
-| ---- | ---------------------------------- | ------ |
-| 0    | Research and grounding             | Done   |
-| 1    | Foundation                         | Done   |
-| 2    | Design spec, decisions and content | Done   |
-| 3    | Desktop shell, tokens and routing  | Done   |
-| 4    | Static portfolio windows           | Done   |
-| 5    | Live data and interactive apps     | Done   |
-| 6    | Portuguese copy, polish and launch | Done   |
+| Wave | Goal                               | Status      |
+| ---- | ---------------------------------- | ----------- |
+| 0    | Research and grounding             | Done        |
+| 1    | Foundation                         | Done        |
+| 2    | Design spec, decisions and content | Done        |
+| 3    | Desktop shell, tokens and routing  | Done        |
+| 4    | Static portfolio windows           | Done        |
+| 5    | Live data and interactive apps     | Done        |
+| 6    | Portuguese copy, polish and launch | Done        |
+| 7    | Final UI polish                    | In progress |
 
 ## 0. Research and grounding
 
@@ -97,3 +98,11 @@ Planned pull requests:
 1. **Portuguese copy:** the full `pt-br` dictionary, with phrases that used to be glued together in code (relative times, uptime, where a tool is used) moved into whole-phrase templates so both languages read naturally. [#24](https://github.com/Petri-Hub/portfolio/pull/24), merged.
 2. **Hero dither:** the Bayer drift texture behind the top-right corner of window heroes, and breathing blobs on each AI agent card (ADR 0019). [#25](https://github.com/Petri-Hub/portfolio/pull/25), merged.
 3. **Quality, accessibility and link preview image:** contrast fixes across Paper and Carbon, WAI-ARIA tabs and heading hierarchy in Activity, keyboard navigation and deep-link fixes in Command Palette, MenuBar and DesktopWindow, skip link, Mermaid theme reactivity, and localized 1200x630 Open Graph preview images with `theme-color`. [#26](https://github.com/Petri-Hub/portfolio/pull/26), merged. (Product analytics and launch checklist dropped at Petri's request.)
+
+## 7. Final UI polish
+
+Refine the finished desktop from Petri's feedback, one round at a time.
+
+Planned pull requests:
+
+1. **First round:** the one-page resume, click and typing sounds, a simpler menu bar with a flag as the language switch, the empty desktop mark and theme fixes across page changes. [#28](https://github.com/Petri-Hub/portfolio/pull/28).
