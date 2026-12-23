@@ -389,8 +389,8 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
     panel.hidden = false
   }
 
-  const updateClock = (): void => {
-    const clockElement = document.querySelector<HTMLElement>('[data-sp-clock]')
+  const updateClock = (targetDocument: Document = document): void => {
+    const clockElement = targetDocument.querySelector<HTMLElement>('[data-sp-clock]')
 
     if (!clockElement) {
       return
@@ -417,7 +417,7 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
     updateClock()
     syncThemeButtons()
     window.clearInterval(clockTimerId)
-    clockTimerId = window.setInterval(updateClock, CLOCK_INTERVAL_MS)
+    clockTimerId = window.setInterval(() => updateClock(), CLOCK_INTERVAL_MS)
 
     if (bar.dataset.initialized === 'true') {
       return
@@ -552,6 +552,7 @@ const topMenus: readonly { id: string; label: string; items: readonly MenuLink[]
 
   document.addEventListener('astro:before-swap', (event) => {
     syncThemeButtons(event.newDocument)
+    updateClock(event.newDocument)
   })
 
   document.addEventListener('astro:page-load', bindMenuBar)

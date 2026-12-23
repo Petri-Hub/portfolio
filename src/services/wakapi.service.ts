@@ -4,6 +4,7 @@ import type { AgentId } from '@/types/content.types'
 import type { ActivityRangeId } from '@/types/desktop.types'
 import { siteTimeZone } from '@/utils/date.utils'
 import { isRecord } from '@/utils/json.utils'
+import { createCachedRequest } from '@/utils/request.utils'
 
 type WakapiRanking = {
   name: string
@@ -169,7 +170,7 @@ const toCodingDay = (summary: WakapiSummary): CodingDay => {
   }
 }
 
-export const getCodingStats = async (): Promise<CodingStats> => {
+export const getCodingStats = createCachedRequest(async (): Promise<CodingStats> => {
   const [week, month, all, summaries] = await Promise.all([
     getStats(statsRanges.week, 'owner'),
     getStats(statsRanges.month, 'owner'),
@@ -182,9 +183,9 @@ export const getCodingStats = async (): Promise<CodingStats> => {
     days: summaries.map(toCodingDay),
     trackingSince: all.start.slice(0, 10),
   }
-}
+})
 
-export const getAgentCoding = async (agent: AgentId): Promise<AgentCoding> => {
+export const getAgentCoding = createCachedRequest(async (agent: AgentId): Promise<AgentCoding> => {
   const [all, summaries] = await Promise.all([
     getStats(statsRanges.all, agent),
     getSummaries(agent, agentDays),
@@ -195,4 +196,4 @@ export const getAgentCoding = async (agent: AgentId): Promise<AgentCoding> => {
     days: summaries.map(toCodingDay),
     lastActiveAt: all.end,
   }
-}
+})

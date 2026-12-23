@@ -7,6 +7,7 @@ import type {
 } from '@/types/github.types'
 import type { HeatLevel } from '@/types/heatmap.types'
 import { isRecord } from '@/utils/json.utils'
+import { createCachedRequest } from '@/utils/request.utils'
 
 type GithubRepositoryResponse = {
   name: string
@@ -208,24 +209,26 @@ const toAgentCommit = (item: GithubCommitSearchItem): AgentCommit => {
   return { ...toCommit(item), repository: item.repository.name, url: item.html_url }
 }
 
-export const getAgentCommits = async (botLogin: string): Promise<readonly AgentCommit[]> => {
-  const query = encodeURIComponent(`author:${botLogin}`)
-  const url = `${apiUrl}/search/commits?q=${query}&sort=author-date&order=desc&per_page=30`
-  const body = await requestGithub(url)
+export const getAgentCommits = createCachedRequest(
+  async (botLogin: string): Promise<readonly AgentCommit[]> => {
+    const query = encodeURIComponent(`author:${botLogin}`)
+    const url = `${apiUrl}/search/commits?q=${query}&sort=author-date&order=desc&per_page=30`
+    const body = await requestGithub(url)
 
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    !body.items.every(isGithubCommitSearchItem)
-  ) {
-    throw new Error(`GitHub sent agent commits in an unexpected shape from ${url}`)
-  }
+    if (
+      !isRecord(body) ||
+      !Array.isArray(body.items) ||
+      !body.items.every(isGithubCommitSearchItem)
+    ) {
+      throw new Error(`GitHub sent agent commits in an unexpected shape from ${url}`)
+    }
 
-  return body.items
-    .filter((item) => !item.repository.private && !item.commit.message.startsWith('Merge '))
-    .slice(0, agentCommitLimit)
-    .map(toAgentCommit)
-}
+    return body.items
+      .filter((item) => !item.repository.private && !item.commit.message.startsWith('Merge '))
+      .slice(0, agentCommitLimit)
+      .map(toAgentCommit)
+  },
+)
 
 const toRepository = (item: GithubRepositoryResponse): GithubRepository => {
   return {
@@ -238,15 +241,19 @@ const toRepository = (item: GithubRepositoryResponse): GithubRepository => {
   }
 }
 
-export const getPublicRepositories = async (): Promise<readonly GithubRepository[]> => {
-  const body = await requestGithub(publicRepositoriesUrl)
+export const getPublicRepositories = createCachedRequest(
+  async (): Promise<readonly GithubRepository[]> => {
+    const body = await requestGithub(publicRepositoriesUrl)
 
-  if (!Array.isArray(body) || !body.every(isGithubRepositoryResponse)) {
-    throw new Error(`GitHub sent repositories in an unexpected shape from ${publicRepositoriesUrl}`)
-  }
+    if (!Array.isArray(body) || !body.every(isGithubRepositoryResponse)) {
+      throw new Error(
+        `GitHub sent repositories in an unexpected shape from ${publicRepositoriesUrl}`,
+      )
+    }
 
-  return body.filter((repository) => !repository.fork).map(toRepository)
-}
+    return body.filter((repository) => !repository.fork).map(toRepository)
+  },
+)
 
 export const getPublicRepositoryNames = async (): Promise<ReadonlySet<string>> => {
   const repositories = await getPublicRepositories()
@@ -254,38 +261,25 @@ export const getPublicRepositoryNames = async (): Promise<ReadonlySet<string>> =
   return new Set(repositories.map((repository) => repository.name))
 }
 
-const readmeRequests = new Map<string, Promise<string | undefined>>()
+export const getReadmeMarkdown = createCachedRequest(
+  async (repository: string): Promise<string | undefined> => {
+    const url = `${apiUrl}/repos/${owner}/${repository}/readme`
+    const response = await sendGithub(url, undefined, 'application/vnd.github.raw+json')
 
-const requestReadme = async (repository: string): Promise<string | undefined> => {
-  const url = `${apiUrl}/repos/${owner}/${repository}/readme`
-  const response = await sendGithub(url, undefined, 'application/vnd.github.raw+json')
+    if (response.status === 404) {
+      return undefined
+    }
 
-  if (response.status === 404) {
-    return undefined
-  }
+    if (!response.ok) {
+      throw new Error(`GitHub answered ${response.status} for ${url}`)
+    }
 
-  if (!response.ok) {
-    throw new Error(`GitHub answered ${response.status} for ${url}`)
-  }
+    return response.text()
+  },
+)
 
-  return response.text()
-}
-
-export const getReadmeMarkdown = (repository: string): Promise<string | undefined> => {
-  const cached = readmeRequests.get(repository)
-
-  if (cached) {
-    return cached
-  }
-
-  const request = requestReadme(repository)
-  readmeRequests.set(repository, request)
-
-  return request
-}
-
-export const getGithubActivity = async (): Promise<GithubActivity> => {
+export const getGithubActivity = createCachedRequest(async (): Promise<GithubActivity> => {
   const [contributions, commits] = await Promise.all([getContributions(), getPortfolioCommits()])
 
   return { ...contributions, commits }
-}
+})

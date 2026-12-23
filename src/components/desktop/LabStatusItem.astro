@@ -87,7 +87,9 @@ const { href, endpoint, services, strings } = Astro.props
 
     item.title = `${heading}\n${item.dataset.labBody ?? ''}`
     item.setAttribute('aria-label', `${item.dataset.labAriaLabel ?? ''} ${up}/${total}`)
+  }
 
+  const notifyLabStatus = (status: LabStatus): void => {
     document.dispatchEvent(new CustomEvent(labStatusEvent, { detail: status }))
   }
 
@@ -101,6 +103,7 @@ const { href, endpoint, services, strings } = Astro.props
     latest = status
     latestAt = Date.now()
     render(item, status)
+    notifyLabStatus(status)
   }
 
   const bindLabStatus = (): void => {
@@ -115,6 +118,7 @@ const { href, endpoint, services, strings } = Astro.props
 
     if (latest) {
       render(item, latest)
+      notifyLabStatus(latest)
     }
 
     if (!latest || Date.now() - latestAt >= POLL_INTERVAL_MS) {
@@ -129,7 +133,15 @@ const { href, endpoint, services, strings } = Astro.props
   }
 
   document.addEventListener('astro:page-load', bindLabStatus)
-  document.addEventListener('astro:before-swap', () => window.clearInterval(pollTimerId))
+  document.addEventListener('astro:before-swap', (event) => {
+    window.clearInterval(pollTimerId)
+
+    const nextItem = event.newDocument.querySelector<HTMLElement>('[data-lab-status]')
+
+    if (nextItem && latest) {
+      render(nextItem, latest)
+    }
+  })
 </script>
 
 <style>
