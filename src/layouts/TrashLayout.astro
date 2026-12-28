@@ -1,34 +1,126 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import TrashWindow from '@/components/trash/TrashWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { trashGroups, trashItems } from '@/data/trash.data'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'trash'),
-  'en-us': getRelativeLocaleUrl('en-us', 'trash'),
-}
-
-const trashApp = desktopApps.trash
+const text = strings.trash
 ---
 
-<DesktopLayout
-  title={strings.trash.title}
-  description={strings.trash.description}
-  alternates={alternates}
-  activeApp="trash"
-  window={{
-    title: strings.apps.trash.title,
-    icon: trashApp.icon,
-    width: trashApp.size[0],
-    height: trashApp.size[1],
-  }}
+<DocsLayout
+  title={text.title}
+  path="trash"
+  trail={[{ label: strings.pages.apps.title, href: getRelativeLocaleUrl(language, 'apps') }]}
+  description={text.description}
 >
-  <TrashWindow language={language} strings={strings} />
-</DesktopLayout>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="trash" size={1.4375} />
+        <h1>{text.title}</h1>
+      </div>
+      <button type="button" class="empty" data-empty-trash={text.notEmptiedToast}>
+        {text.emptyAction}
+      </button>
+    </div>
+    <p class="page-lead">{strings.pages.trash.lead}</p>
+
+    {trashGroups.map((group) => (
+      <section>
+        <h2 class="group">{text.groups[group]}</h2>
+        <div class="accordion-list">
+          {trashItems
+            .filter((item) => item.group === group)
+            .map(({ id, name }) => (
+              <details class="acc-item" id={id}>
+                <summary>
+                  <code>{name}</code>
+                  <span class="when">{text.items[id].deleted}</span>
+                </summary>
+                <div class="why">
+                  <p>{text.items[id].why}</p>
+                  <p>
+                    <strong>{strings.pages.trash.stayed}</strong>
+                    {text.items[id].kept}
+                  </p>
+                </div>
+              </details>
+            ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</DocsLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLElement>('[data-empty-trash]')
+
+    if (!button) {
+      return
+    }
+
+    button.addEventListener('click', () => {
+      const title = button.dataset.emptyTrash ?? ''
+      document.dispatchEvent(new CustomEvent('petri:toast', { detail: { title } }))
+    })
+
+    const asked = document.getElementById(location.hash.slice(1))
+
+    if (asked instanceof HTMLDetailsElement) {
+      asked.open = true
+    }
+  })
+</script>
+
+<style>
+  .empty {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    color: var(--docs-ink);
+    font: 500 0.75rem/1.6 var(--docs-font-mono);
+  }
+
+  .empty:hover {
+    border-color: var(--docs-ink);
+  }
+
+  .group {
+    margin: 1.75rem 0 0.375rem;
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+    letter-spacing: 0;
+  }
+
+  summary code {
+    margin-right: auto;
+    font: 700 0.8125rem/1.4 var(--docs-font-mono);
+  }
+
+  .when {
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .why {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.75rem 2.5rem;
+    padding: 0.125rem 0 1.125rem;
+    color: var(--docs-muted);
+  }
+
+  .why p {
+    margin: 0;
+  }
+
+  .why strong {
+    display: block;
+    color: var(--docs-ink);
+  }
+</style>

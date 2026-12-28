@@ -1,0 +1,308 @@
+---
+import Cable from './Cable.astro'
+import Sticker from './Sticker.astro'
+import { stickers } from '@/data/sticker.data'
+
+const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+---
+
+<div class="exterior" transition:persist="exterior" aria-hidden="true">
+  <div class="handle"></div>
+  <Cable side="top" tone="dark" at="21%" />
+  <Cable side="top" tone="yellow" at="24%" />
+  <Cable side="top" tone="light" at="27%" />
+  <Cable side="left" tone="light" at="24%" fall="6rem" isLoop />
+  <Cable side="left" tone="orange" at="52%" fall="8rem" />
+  <Cable side="left" tone="dark" at="57%" fall="11rem" />
+  <Cable side="right" tone="yellow" at="32%" fall="5rem" isLoop />
+  <Cable side="right" tone="dark" at="56%" fall="7rem" />
+  <Cable side="right" tone="light" at="61%" fall="10rem" />
+  <div class="front">
+    <div class="vents"></div>
+    <div class="ports">
+      <i class="round"></i>
+      <i class="round">
+        <Cable side="front" tone="yellow" />
+      </i>
+      <i class="round"></i>
+    </div>
+    <div class="ports">
+      <i class="card"></i>
+      <i class="switch"></i>
+    </div>
+    <div class="ports">
+      <i class="usb"></i>
+      <i class="usb">
+        <Cable side="front" tone="dark" />
+      </i>
+      <i class="usb"></i>
+    </div>
+    <div class="ports">
+      <i class="video"></i>
+      <i class="slot"></i>
+      <i class="slot">
+        <Cable side="front" tone="light" />
+      </i>
+    </div>
+    <div class="ports">
+      <i class="network">
+        <Cable side="front" tone="orange" />
+      </i>
+      <i class="network">
+        <b data-link-light></b>
+      </i>
+    </div>
+  </div>
+  {corners.map((corner) => (
+    <div class="corner" data-at={corner} />
+  ))}
+  <div class="stickers-room">
+    <div class="stickers">
+      {stickers.map((sticker) => (
+        <Sticker {...sticker} />
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { labStatusEvent } from '@/utils/lab.utils'
+
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)')
+
+  /* The light of the network port blinks when an answer from the home server arrives. */
+  document.addEventListener(labStatusEvent, () => {
+    if (!isStill.matches) {
+      document
+        .querySelector('[data-link-light]')
+        ?.animate({ opacity: [1, 0.15, 1] }, { duration: 160, iterations: 5 })
+    }
+  })
+</script>
+
+<style>
+  .exterior {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  @media (width >= 60rem) {
+    .exterior {
+      --corner-inside: 0.375rem;
+      --corner-outside: 0.25rem;
+      --corner-thickness: calc(var(--corner-inside) + var(--corner-outside));
+
+      display: block;
+    }
+  }
+
+  .exterior,
+  .exterior > * {
+    pointer-events: none;
+  }
+
+  .exterior > * {
+    position: absolute;
+  }
+
+  /* The controls are close to the lower corners when the window is short. */
+  @media (width >= 60rem) and (height < 50rem) {
+    .exterior {
+      --corner-inside: 0.1875rem;
+    }
+  }
+
+  .handle {
+    bottom: 100%;
+    left: 50%;
+    width: 15rem;
+    height: 1.0625rem;
+    border: solid var(--docs-corner);
+    border-width: 0.4375rem 0.875rem 0;
+    border-radius: var(--docs-radius) var(--docs-radius) 0 0;
+    filter: drop-shadow(0 0 0.75px var(--docs-corner-line))
+      drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.22));
+    translate: -50% 0;
+  }
+
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: -0.4375rem 2.5rem auto;
+    height: 0.4375rem;
+    background: repeating-linear-gradient(90deg, transparent 0 4px, rgb(0 0 0 / 0.2) 4px 6px);
+  }
+
+  .front {
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--device-lip);
+    padding-inline: 4rem;
+    background: linear-gradient(
+      var(--docs-front),
+      color-mix(in oklab, var(--docs-front) 86%, #000000)
+    );
+    box-shadow: inset 0 1px 0 var(--docs-shine);
+  }
+
+  .vents {
+    flex: none;
+    width: 9rem;
+    height: 46%;
+    background: repeating-linear-gradient(90deg, var(--docs-hole) 0 3px, transparent 3px 8px);
+  }
+
+  .ports {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+  }
+
+  .ports i {
+    display: block;
+    height: 0.5rem;
+    background: var(--docs-hole);
+    box-shadow: 0 0 0 1.5px var(--docs-port);
+  }
+
+  .ports i {
+    position: relative;
+  }
+
+  .ports .round {
+    width: 0.5rem;
+    border-radius: 50%;
+  }
+
+  .ports .slot {
+    width: 1.25rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(var(--docs-port), var(--docs-port)) center / 0.75rem 2px no-repeat
+      var(--docs-hole);
+  }
+
+  .ports .card {
+    width: 2.75rem;
+    height: 0.25rem;
+  }
+
+  .ports .switch {
+    width: 1.375rem;
+    background: linear-gradient(90deg, var(--docs-signal) 50%, var(--docs-hole) 50%);
+  }
+
+  .ports .usb {
+    width: 1.125rem;
+    background: linear-gradient(var(--docs-glass-ink), var(--docs-glass-ink)) center 25% / 0.8125rem
+      0.1875rem no-repeat var(--docs-hole);
+  }
+
+  .ports .video {
+    width: 1.375rem;
+    background: light-dark(var(--docs-hole), var(--docs-port));
+    box-shadow: none;
+    clip-path: polygon(0 0, 100% 0, 100% 55%, 86% 100%, 14% 100%, 0 55%);
+  }
+
+  .ports .network {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 1.25rem;
+    height: 0.6875rem;
+    padding-right: 0.1875rem;
+  }
+
+  .network b {
+    width: 0.25rem;
+    height: 0.25rem;
+    background: var(--docs-glass-lamp);
+    box-shadow: 0 0 5px var(--docs-glass-lamp);
+  }
+
+  /* A guard around the corners. The lower ones also wrap the front. */
+  .corner {
+    --guard: linear-gradient(var(--docs-corner), var(--docs-corner));
+
+    z-index: 2;
+    width: 3rem;
+    height: 3rem;
+    filter: drop-shadow(0 0 0.75px var(--docs-corner-line))
+      drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.22));
+    background:
+      var(--guard) var(--side) / var(--corner-thickness) 100% no-repeat,
+      var(--guard) var(--end) / 100% var(--corner-thickness) no-repeat;
+  }
+
+  .corner[data-at^='top'] {
+    --end: top;
+
+    top: calc(-1 * var(--corner-outside));
+  }
+
+  .corner[data-at^='bottom'] {
+    --end: bottom;
+    --corner-lip: calc(var(--device-lip) + var(--corner-outside));
+
+    /* Over the menu, which has its own background down here. */
+    z-index: 46;
+    bottom: calc(-1 * var(--corner-lip));
+    height: calc(3rem + var(--device-lip));
+    background:
+      var(--guard) var(--side) / var(--corner-thickness) 100% no-repeat,
+      linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1)) bottom / 100% var(--corner-lip) no-repeat,
+      var(--guard) bottom / 100% calc(var(--corner-lip) + var(--corner-inside)) no-repeat;
+  }
+
+  .corner[data-at$='left'] {
+    --side: left;
+
+    left: calc(-1 * var(--corner-outside));
+  }
+
+  .corner[data-at$='right'] {
+    --side: right;
+
+    right: calc(-1 * var(--corner-outside));
+  }
+
+  .corner[data-at='top-left'] {
+    border-top-left-radius: var(--docs-radius-device);
+  }
+
+  .corner[data-at='top-right'] {
+    border-top-right-radius: var(--docs-radius-device);
+  }
+
+  /* They hold the loading screen too, or they would look wider once it leaves. */
+  :global([data-starting]) .corner[data-at] {
+    z-index: 71;
+  }
+
+  .stickers-room {
+    inset: 0 0 auto;
+    container-type: inline-size;
+  }
+
+  .stickers {
+    position: absolute;
+    top: 0.4375rem;
+    right: 19rem;
+    display: none;
+    gap: 0.5rem;
+  }
+
+  @container (width >= 74rem) {
+    .stickers {
+      display: flex;
+    }
+  }
+</style>

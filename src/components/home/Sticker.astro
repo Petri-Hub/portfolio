@@ -1,0 +1,36 @@
+---
+import type { StickerDrawing } from '@/types/pixel.types'
+import { toSquares } from '@/utils/pixel.utils'
+
+type Props = StickerDrawing
+
+const { rows, colors, tilt } = Astro.props
+const width = Math.max(...rows.map((row) => row.length))
+const height = rows.length
+---
+
+<svg
+  class="sticker"
+  viewBox={`-1.5 -1.5 ${width + 3} ${height + 3}`}
+  style={`rotate: ${tilt}deg`}
+  aria-hidden="true"
+>
+  <path class="paper" d={toSquares(rows, (mark) => mark !== '.')}></path>
+  {Object.entries(colors).map(([mark, color]) => (
+    <path d={toSquares(rows, (drawn) => drawn === mark)} fill={color} />
+  ))}
+</svg>
+
+<style>
+  .sticker {
+    height: 2.375rem;
+    overflow: visible;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+  }
+
+  .paper {
+    fill: #ffffff;
+    stroke: #ffffff;
+    stroke-width: 2.4;
+  }
+</style>

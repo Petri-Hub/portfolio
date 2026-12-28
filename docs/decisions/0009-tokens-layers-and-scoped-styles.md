@@ -1,6 +1,6 @@
 # 0009. Global tokens in a cascade layer, styles scoped to components
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0017](0017-project-readmes-rendered-at-build-time.md), [0020](0020-documentation-site-on-a-device.md) and [0022](0022-field-manual-tokens-and-fonts.md)
 - **Date:** 2026-12-02
 
 ## Context

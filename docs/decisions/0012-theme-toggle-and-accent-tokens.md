@@ -1,6 +1,6 @@
 # 0012. Manual theme toggle with single-accent tokens
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0022](0022-field-manual-tokens-and-fonts.md)
 - **Date:** 2026-12-09
 
 ## Context

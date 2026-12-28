@@ -5,7 +5,7 @@ import { fillTemplate } from './text.utils'
 
 export const labStatusEvent = 'lab-status'
 
-export const labCheckCount = 50
+const labCheckCount = 50
 
 const emptyValue = '–'
 
@@ -26,6 +26,20 @@ export const isLabStatus = (value: unknown): value is LabStatus => {
   )
 }
 
+const requestTimeoutMs = 5000
+
+/** Asks this site for the homelab's status from the browser, and gives nothing when it can't. */
+export const requestLabStatus = async (endpoint: string): Promise<LabStatus | undefined> => {
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(requestTimeoutMs) })
+    const body: unknown = response.ok ? await response.json() : undefined
+
+    return isLabStatus(body) ? body : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const countServicesUp = (status: LabStatus): number => {
   return status.services.filter((service) => service.isUp).length
 }
@@ -39,6 +53,17 @@ const getRecentChecks = (checks: readonly boolean[]): readonly LabCheckState[] =
   })
 
   return [...missing, ...states]
+}
+
+/** Each of the last rounds of checks, down when any service failed it. */
+export const getCheckRounds = (status: LabStatus | undefined): readonly LabCheckState[] => {
+  const services = status?.services.map(({ checks }) => getRecentChecks(checks)) ?? []
+
+  return Array.from({ length: labCheckCount }, (_, round) => {
+    const states = services.map((checks) => checks[round] ?? 'unknown')
+
+    return states.includes('down') ? 'down' : states.includes('up') ? 'up' : 'unknown'
+  })
 }
 
 export const toServiceView = (

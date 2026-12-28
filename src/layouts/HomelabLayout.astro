@@ -1,0 +1,82 @@
+---
+import DocsLayout from './DocsLayout.astro'
+import Bars from '@/components/home/Bars.astro'
+import LabFacts from '@/components/home/LabFacts.astro'
+import LabMap from '@/components/home/LabMap.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { profile } from '@/data/profile.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabHistory, getLabStatus } from '@/services/gatus.service'
+import { getCommitHistory, getGithubProjects } from '@/services/github.service'
+import { toBars } from '@/utils/chart.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const { tag } = getLanguageDetails(language)
+
+const [lab, history, projects] = await Promise.all([
+  getLabStatus().catch(() => undefined),
+  getLabHistory().catch(() => []),
+  getGithubProjects(),
+])
+
+const text = strings.pages.homelab
+const project = projects.find(({ name }) => name === 'lab')
+const commits = project ? await getCommitHistory('lab', project.createdAt, project.pushedAt) : []
+const weeks = toBars(commits, tag, (count) => `${count}`)
+---
+
+<DocsLayout section="homelab" description={text.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="homelab" size={1.4375} />
+        <h1>{text.title}</h1>
+      </div>
+      <div class="head-links">
+        <a href={profile.labRepositoryUrl} target="_blank" rel="noopener noreferrer">
+          {strings.projects.linkLabels.repository} ↗
+        </a>
+        <a href={profile.labStatusUrl} target="_blank" rel="noopener noreferrer">
+          {strings.projects.linkLabels.status} ↗
+        </a>
+      </div>
+    </div>
+    <p class="page-lead">{text.lead}</p>
+
+    <LabFacts lab={lab} history={history} strings={text} tag={tag} />
+
+    <h2 class="part-title">{text.mapHeading}</h2>
+    <LabMap
+      lab={lab}
+      history={history}
+      strings={text}
+      labels={strings.activity.lab}
+      tag={tag}
+      initial="Hermes"
+    />
+
+    <h2 class="part-title">{text.howHeading}</h2>
+    <ul class="note-row">
+      {text.how.map(({ title, text }) => (
+        <li>
+          <strong>{title}</strong>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+
+    {project && (
+      <div class="chart-card">
+        <Bars
+          label={text.commitsLabel}
+          items={weeks}
+          total={`${project.commitCount}`}
+          startLabel={weeks[0]?.when ?? ''}
+          endLabel={strings.home.docs.now}
+        />
+      </div>
+    )}
+  </div>
+</DocsLayout>

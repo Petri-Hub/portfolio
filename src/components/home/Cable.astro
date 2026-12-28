@@ -1,0 +1,309 @@
+---
+type Props = {
+  /** The side of the device it is plugged into. A cable at the front starts inside its port. */
+  side: 'left' | 'right' | 'top' | 'front'
+  tone: 'orange' | 'yellow' | 'dark' | 'light'
+  /** How far down the side it is, or how far along the top. */
+  at?: string
+  /** How far down it falls on its way out, or between the two ends of a loop. */
+  fall?: string
+  /** Goes back into the device instead of leaving the window. */
+  isLoop?: boolean
+}
+
+const { side, tone, at = '0', fall = '9rem', isLoop = false } = Astro.props
+const isUpright = side === 'top' || side === 'front'
+const path = isLoop
+  ? 'M100 0C-30 0 -30 100 100 100'
+  : isUpright
+    ? 'M50 100C50 45 0 60 0 0'
+    : 'M100 0C30 0 70 100 0 100'
+---
+
+<div
+  class="cable"
+  data-side={side}
+  data-tone={tone}
+  data-loop={isLoop ? '' : undefined}
+  style={`--at: ${at}; --fall: ${fall}`}
+>
+  <i class="socket" data-cable-socket></i>
+  {isLoop && <i class="socket is-end" data-cable-socket />}
+  <div class="cord" data-cable-cord>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="edge" d={path}></path>
+      <path class="core" d={path}></path>
+      <path class="weave" d={path}></path>
+      <path class="grip" d={path}></path>
+    </svg>
+    <i class="plug" data-cable-plug></i>
+    {isLoop && <i class="plug is-end" data-cable-plug />}
+  </div>
+</div>
+
+<script>
+  import { pullOut, pushIn } from '@/device/cable'
+
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)')
+  const say = (name: 'petri:unplug' | 'petri:plug'): void => {
+    document.dispatchEvent(new Event(name))
+  }
+
+  /* A click on a cable pulls it out, and a click on the empty socket puts it back. */
+  document.addEventListener('click', ({ target }) => {
+    const part =
+      target instanceof Element && target.closest('[data-cable-cord], [data-cable-socket]')
+    const cable = part && part.closest<HTMLElement>('.cable')
+
+    if (!cable) {
+      return
+    }
+
+    const isLeaving = part.matches('[data-cable-cord]')
+    const handleEnd = (): void => {
+      cable.dataset.cable = isLeaving ? 'out' : 'in'
+    }
+
+    if (isStill.matches) {
+      say(isLeaving ? 'petri:unplug' : 'petri:plug')
+      handleEnd()
+      return
+    }
+
+    cable.dataset.cable = isLeaving ? 'leaving' : 'in'
+
+    if (isLeaving) {
+      pullOut(cable, () => say('petri:unplug'), handleEnd)
+    } else {
+      pushIn(cable, () => say('petri:plug'), handleEnd)
+    }
+  })
+</script>
+
+<style>
+  .cable {
+    --plug-long: 1.0625rem;
+    --plug-wide: 1.25rem;
+
+    position: absolute;
+  }
+
+  .cable[data-side='left'],
+  .cable[data-side='right'] {
+    top: var(--at);
+    width: var(--device-gap-x);
+    height: calc(var(--fall) + var(--plug-wide));
+  }
+
+  .cable[data-side='left'] {
+    right: 100%;
+  }
+
+  .cable[data-side='right'] {
+    left: 100%;
+    scale: -1 1;
+  }
+
+  .cable[data-loop] {
+    width: min(6rem, var(--device-gap-x) - 0.25rem);
+  }
+
+  .cable[data-side='top'] {
+    bottom: 100%;
+    left: var(--at);
+    width: 1.75rem;
+    height: calc(var(--desk-top) + var(--device-gap-y));
+  }
+
+  .cable[data-side='front'] {
+    top: -0.125rem;
+    left: 50%;
+    width: 1.75rem;
+    height: calc(var(--desk-bottom) + var(--device-gap-y));
+    margin-left: -0.875rem;
+    scale: 1 -1;
+  }
+
+  .cord {
+    --pull-x: -0.15rem;
+    --pull-y: 0;
+
+    position: absolute;
+    inset: 0;
+    transition: translate 0.12s ease-out;
+  }
+
+  .cable[data-side='top'] .cord,
+  .cable[data-side='front'] .cord {
+    --pull-x: 0;
+    --pull-y: -0.15rem;
+  }
+
+  .cord:hover {
+    translate: var(--pull-x) var(--pull-y);
+  }
+
+  .grip {
+    pointer-events: stroke;
+    stroke: transparent;
+    stroke-width: 1.125rem;
+  }
+
+  .plug,
+  .cable:is([data-cable='leaving'], [data-cable='out']) .socket {
+    pointer-events: auto;
+  }
+
+  .cable[data-cable='leaving'] :is(.grip, .plug) {
+    pointer-events: none;
+  }
+
+  .grip,
+  .plug,
+  .socket {
+    cursor: pointer;
+  }
+
+  .cable[data-cable='out'] .cord {
+    visibility: hidden;
+  }
+
+  /* What is left without the plug. The ports at the front are drawn already. */
+  .socket {
+    position: absolute;
+    top: 0.1875rem;
+    right: 0;
+    width: 0.3125rem;
+    height: calc(var(--plug-wide) - 0.375rem);
+    background: linear-gradient(var(--docs-hole), var(--docs-hole)) center / 100% 0.375rem no-repeat
+      var(--docs-plug);
+  }
+
+  .socket.is-end {
+    top: auto;
+    bottom: 0.1875rem;
+  }
+
+  .socket::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem -0.125rem -0.375rem -1rem;
+  }
+
+  [data-side='top'] .socket,
+  [data-side='front'] .socket {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: calc(50% - var(--plug-wide) / 2 + 0.1875rem);
+    width: calc(var(--plug-wide) - 0.375rem);
+    height: 0.3125rem;
+    background: linear-gradient(var(--docs-hole), var(--docs-hole)) center / 0.375rem 100% no-repeat
+      var(--docs-plug);
+  }
+
+  [data-side='top'] .socket::before,
+  [data-side='front'] .socket::before {
+    inset: -1rem -0.375rem -0.125rem;
+  }
+
+  [data-side='front'] .socket {
+    background: none;
+  }
+
+  svg {
+    position: absolute;
+    inset: calc(var(--plug-wide) / 2) calc(var(--plug-long) - 0.125rem) calc(var(--plug-wide) / 2) 0;
+    width: calc(100% - var(--plug-long) + 0.125rem);
+    height: calc(100% - var(--plug-wide));
+    overflow: visible;
+    fill: none;
+    filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.26));
+  }
+
+  [data-side='top'] svg,
+  [data-side='front'] svg {
+    inset: 0 0 calc(var(--plug-long) - 0.125rem);
+    width: 100%;
+    height: calc(100% - var(--plug-long) + 0.125rem);
+  }
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .edge {
+    stroke: var(--cable-edge);
+    stroke-width: calc(var(--cable-width) + 2.5px);
+  }
+
+  .core {
+    stroke: var(--cable-core);
+    stroke-width: var(--cable-width);
+  }
+
+  .weave {
+    stroke: var(--cable-edge);
+    stroke-width: var(--cable-width);
+    stroke-dasharray: 2 5;
+  }
+
+  [data-tone='orange'] {
+    --cable-core: var(--docs-signal);
+    --cable-edge: var(--docs-signal-deep);
+    --cable-width: 6px;
+  }
+
+  [data-tone='yellow'] {
+    --cable-core: #f4c430;
+    --cable-edge: #b98a0c;
+    --cable-width: 3.5px;
+  }
+
+  [data-tone='dark'] {
+    --cable-core: light-dark(#35413f, #55625f);
+    --cable-edge: light-dark(#141c1b, #0a0f0f);
+    --cable-width: 5px;
+  }
+
+  [data-tone='light'] {
+    --cable-core: light-dark(#fbfcfb, #dfe6e4);
+    --cable-edge: light-dark(#8f9996, #6f7b78);
+    --cable-width: 4px;
+  }
+
+  .cable:not([data-tone='orange']) .weave {
+    display: none;
+  }
+
+  .plug {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--plug-long);
+    height: var(--plug-wide);
+    background:
+      linear-gradient(var(--docs-plug), var(--docs-plug)) right / 0.6875rem 100% no-repeat,
+      linear-gradient(var(--docs-plug), var(--docs-plug)) left / 0.4375rem 0.75rem no-repeat;
+    transform-origin: 0 50%;
+  }
+
+  .plug.is-end {
+    top: auto;
+    bottom: 0;
+  }
+
+  [data-side='top'] .plug,
+  [data-side='front'] .plug {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: calc(50% - var(--plug-wide) / 2);
+    width: var(--plug-wide);
+    height: var(--plug-long);
+    background:
+      linear-gradient(var(--docs-plug), var(--docs-plug)) bottom / 100% 0.625rem no-repeat,
+      linear-gradient(var(--docs-plug), var(--docs-plug)) top / 0.625rem 0.5rem no-repeat;
+    transform-origin: 50% 0;
+  }
+</style>

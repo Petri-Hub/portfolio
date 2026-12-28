@@ -15,7 +15,7 @@ export const stackGroups: readonly StackGroup[] = [
     items: [
       { label: 'Quarkus', mark: 'quarkus' },
       { label: 'Next.js', mark: 'nextdotjs' },
-      { label: 'Nest.js', mark: 'nestjs' },
+      { label: 'NestJS', mark: 'nestjs' },
       { label: 'Astro', mark: 'astro' },
       { label: 'React Native', mark: 'react' },
       { label: 'Node.js', mark: 'nodedotjs' },
@@ -29,6 +29,7 @@ export const stackGroups: readonly StackGroup[] = [
       { label: 'Docker', mark: 'docker' },
       { label: 'Terraform', mark: 'terraform' },
       { label: 'AWS', mark: 'aws' },
+      { label: 'Keycloak', mark: 'keycloak' },
     ],
   },
   {

@@ -1,0 +1,763 @@
+---
+import '@/styles/docs.css'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import BaseLayout from './BaseLayout.astro'
+import CommandPalette from '@/components/shared/CommandPalette.astro'
+import ToastRegion from '@/components/shared/ToastRegion.astro'
+import ContactKeys from '@/components/home/ContactKeys.astro'
+import NowScreen from '@/components/home/NowScreen.astro'
+import Knob from '@/components/home/Knob.astro'
+import PageKeys from '@/components/home/PageKeys.astro'
+import Desk from '@/components/home/Desk.astro'
+import Glass from '@/components/home/Glass.astro'
+import Loader from '@/components/home/Loader.astro'
+import Exterior from '@/components/home/Exterior.astro'
+import AppKeys from '@/components/home/AppKeys.astro'
+import LanguageSwitch from '@/components/home/LanguageSwitch.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import ReturnKeys from '@/components/home/ReturnKeys.astro'
+import { dockApps, dockSections, docsApps, docsSections } from '@/data/home.data'
+import { homelabServices } from '@/data/homelab.data'
+import { profile } from '@/data/profile.data'
+import { featuredProjects } from '@/data/project.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabStatus } from '@/services/gatus.service'
+import { getGithubActivity, getGithubProjects } from '@/services/github.service'
+import { getCodingStats } from '@/services/wakapi.service'
+import type { DocsSectionId } from '@/types/content.types'
+import type { AlternateLanguageLinks } from '@/types/language.types'
+import { formatDuration, formatHourCount } from '@/utils/coding.utils'
+import { formatShortDate } from '@/utils/date.utils'
+import { getLabEndpoint } from '@/utils/deployment.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  /** The key of the menu this page belongs to, for the pages that have one. */
+  section?: DocsSectionId
+  /** The name of the page, when it isn't the one of its key. */
+  title?: string
+  /** Where the page is inside its language, when it isn't where its key leads. */
+  path?: string
+  /** The pages above this one, between the first page and it. */
+  trail?: readonly { label: string; href: string }[]
+  /** The title of the document, when it isn't the name of the page. */
+  documentTitle?: string
+  description: string
+  /** Gives the whole glass to the page, with nothing around or after it. */
+  isFilled?: boolean
+}
+
+const {
+  section,
+  title: ownTitle,
+  path: ownPath,
+  trail = [],
+  documentTitle,
+  description,
+  isFilled = false,
+} = Astro.props
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+
+const path = ownPath ?? docsSections.find(({ id }) => id === section)?.path ?? ''
+const alternates: AlternateLanguageLinks = {
+  'pt-br': getRelativeLocaleUrl('pt-br', path),
+  'en-us': getRelativeLocaleUrl('en-us', path),
+}
+
+/* A page that wasn't found has no address of its own, so it declares none. */
+const hasAddress = section !== undefined || ownPath !== undefined
+
+const sections = docsSections.map(({ id, path }) => ({
+  id,
+  label: strings.home.docs.sectionLabels[id],
+  href: getRelativeLocaleUrl(language, path),
+}))
+const dock = [
+  ...sections.filter(({ id }) => dockSections.includes(id)),
+  ...docsApps
+    .filter(({ id }) => dockApps.includes(id))
+    .map(({ id, path }) => ({
+      id,
+      label: strings.pages.apps.items[id].title,
+      href: getRelativeLocaleUrl(language, path),
+    })),
+]
+const at = sections.findIndex(({ id }) => id === section)
+/* A page inside a section doesn't stand between two others. */
+const hasPager = section !== undefined && section !== 'overview' && ownPath === undefined
+const previous = hasPager ? sections[at - 1] : undefined
+const next = hasPager ? sections[at + 1] : undefined
+const title = ownTitle ?? (section ? strings.home.docs.sectionLabels[section] : strings.site.name)
+/* The first page and the ones for errors have nothing to go back to. */
+const backUrl = path === '' ? undefined : (trail.at(-1)?.href ?? getRelativeLocaleUrl(language))
+const isReading = section === 'changelog' || section === 'about'
+
+const { tag } = getLanguageDetails(language)
+const [lab, coding, github, githubProjects] = await Promise.all([
+  getLabStatus().catch(() => undefined),
+  getCodingStats().catch(() => undefined),
+  getGithubActivity(),
+  getGithubProjects(),
+])
+const featuredIds = new Set<string>(featuredProjects.map(({ id }) => id))
+const repositories = githubProjects.filter(({ name }) => !featuredIds.has(name))
+
+const toBars = (items: readonly { label: string; value: number }[]) => {
+  const most = Math.max(1, ...items.map(({ value }) => value))
+
+  return items.map(({ label, value }) => ({ label, share: value / most }))
+}
+const codingReading = coding && {
+  total: formatHourCount(coding.ranges.month.totalSeconds, tag),
+  days: toBars(
+    coding.days.slice(-30).map(({ date, seconds }) => ({
+      label: `${formatShortDate(date, tag)}: ${formatDuration(seconds)}`,
+      value: seconds,
+    })),
+  ),
+}
+
+/* The year in pieces of two weeks, which is as many bars as fit. */
+const daysPerBar = 14
+const barCount = 26
+const githubReading = {
+  total: fillTemplate(strings.home.live.commits, {
+    count: new Intl.NumberFormat(tag).format(github.totalCommits),
+  }),
+  weeks: toBars(
+    Array.from({ length: barCount }, (_, index) => {
+      const end = github.days.length - (barCount - 1 - index) * daysPerBar
+      const days = github.days.slice(Math.max(0, end - daysPerBar), end)
+      const count = days.reduce((total, day) => total + day.count, 0)
+
+      return { label: `${formatShortDate(days[0]?.date ?? '', tag)}: ${count}`, value: count }
+    }),
+  ),
+}
+
+const appKeys = [
+  { id: 'github' as const, label: 'GitHub', href: profile.githubUrl },
+  { id: 'linkedin' as const, label: 'LinkedIn', href: profile.linkedinUrl },
+  {
+    id: 'blog' as const,
+    label: strings.pages.apps.items.blog.title,
+    href: getRelativeLocaleUrl(language, 'blog'),
+  },
+  {
+    id: 'apps' as const,
+    label: strings.pages.apps.title,
+    href: getRelativeLocaleUrl(language, 'apps'),
+  },
+]
+const contactKeys = [
+  {
+    id: 'contact' as const,
+    label: strings.apps.contact.label,
+    href: getRelativeLocaleUrl(language, 'contact'),
+  },
+  {
+    id: 'resume' as const,
+    label: strings.apps.resume.label,
+    href: getRelativeLocaleUrl(language, 'resume'),
+  },
+]
+---
+
+<BaseLayout
+  title={documentTitle ?? title}
+  description={description}
+  alternates={hasAddress ? alternates : undefined}
+>
+  <slot name="head" slot="head" />
+  <script is:inline slot="head">
+    if (!window.isDocsLookBound) {
+      window.isDocsLookBound = true
+      document.addEventListener('astro:before-swap', ({ newDocument }) => {
+        /* Astro would throw the fonts away and load the same ones again. */
+        const styles = [...newDocument.head.querySelectorAll('style')]
+        document.head.querySelectorAll('style').forEach((style, index) => {
+          const same = styles.find(({ textContent }) => textContent === style.textContent)
+
+          if (same && style.textContent.includes('@font-face')) {
+            style.setAttribute('data-astro-transition-persist', `font-${index}`)
+            same.setAttribute('data-astro-transition-persist', `font-${index}`)
+          }
+        })
+        newDocument.documentElement.setAttribute('data-turned', '')
+      })
+
+      let isFirst = false
+
+      try {
+        isFirst = !sessionStorage.getItem('petri-docs-loaded')
+        sessionStorage.setItem('petri-docs-loaded', 'yes')
+      } catch {
+        /* Without storage it would show on every page, so it doesn't show. */
+      }
+
+      if (isFirst && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.setAttribute('data-starting', '')
+      }
+    }
+  </script>
+
+  <div
+    class="docs-shell"
+    data-docs-home
+    data-lab-endpoint={getLabEndpoint()}
+    data-total-services={homelabServices.length}
+    data-down-label={strings.activity.lab.downLabel}
+    data-checks-template={strings.activity.lab.checksLabelTemplate}
+    data-services-template={strings.home.docs.checksSummary}
+    data-day-label={strings.home.docs.dayModeLabel}
+    data-night-label={strings.home.docs.nightModeLabel}
+    data-terminal-url={getRelativeLocaleUrl(language, 'terminal')}
+    data-copied-label={strings.home.docs.emailCopied}
+    data-copy-failed-label={strings.home.docs.copyFailed}
+  >
+    <Desk />
+    <div class="docs-app" data-device>
+      <Exterior />
+      <a class="skip-link" href="#main-content">
+        {strings.shell.skipToContent}
+      </a>
+
+      <header class="topbar">
+        <div class="bar-brand">
+          <button
+            type="button"
+            class="menu-btn"
+            aria-expanded="false"
+            aria-controls="docs-sidebar"
+            aria-label={strings.home.docs.openMenu}
+            data-drawer-toggle
+          >
+            <PixelIcon name="menu" size={1.125} />
+          </button>
+          <a class="brand-link" href={getRelativeLocaleUrl(language)}>
+            petri.zip
+          </a>
+        </div>
+
+        <div class="bar-mid">
+          <span class="breadcrumb">
+            <a href={getRelativeLocaleUrl(language)}>{strings.home.docs.rootLabel}</a>
+            <span aria-hidden="true">/</span>
+            {trail.map(({ label, href }) => (
+              <>
+                <a href={href}>{label}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            ))}
+            <strong aria-current="page">{title}</strong>
+          </span>
+        </div>
+
+        <div class="bar-actions">
+          <button type="button" class="bar-btn search-btn" data-palette-open>
+            <span>{strings.home.search}</span>
+            <kbd>{strings.shell.status.searchShortcut}</kbd>
+          </button>
+          <LanguageSwitch
+            current={language}
+            links={alternates}
+            label={strings.pages.languageSwitch}
+          />
+          <button type="button" class="bar-btn theme-btn" data-theme-toggle data-theme-mode="light">
+            <PixelIcon name="moon" size={1.125} />
+            <PixelIcon name="sun" size={1.125} />
+            <span class="sr-only" data-theme-label>
+              {strings.home.docs.dayModeLabel}
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <div class="docs-grid">
+        <div class="drawer-scrim" data-drawer-scrim hidden></div>
+
+        <nav
+          class="sidebar"
+          id="docs-sidebar"
+          aria-label={strings.home.docs.tocLabel}
+          data-docs-sidebar
+        >
+          <div class="sidebar-mobile-head">
+            <span>{strings.home.docs.tocLabel}</span>
+            <button type="button" data-drawer-close>
+              {strings.home.docs.closeMenu}
+            </button>
+          </div>
+
+          <NowScreen
+            services={homelabServices}
+            lab={lab}
+            coding={codingReading}
+            github={githubReading}
+            links={{
+              server: getRelativeLocaleUrl(language, 'homelab'),
+              coding: getRelativeLocaleUrl(language, 'activity'),
+              github: `${getRelativeLocaleUrl(language, 'activity')}#activity-github`,
+            }}
+            strings={strings.home.live}
+            servicesText={strings.home.docs.checksSummary}
+            now={strings.home.docs.now}
+            place={strings.home.docs.clockLabel}
+          />
+
+          <PageKeys
+            keys={sections}
+            current={section}
+            label={strings.home.docs.groupLabels.sections}
+          />
+
+          <ContactKeys
+            keys={contactKeys}
+            current={getRelativeLocaleUrl(language, path)}
+            label={strings.home.contactLabel}
+          />
+
+          <AppKeys
+            keys={appKeys}
+            current={getRelativeLocaleUrl(language, path)}
+            label={strings.home.docs.groupLabels.elsewhere}
+          />
+
+          <Knob />
+        </nav>
+
+        <Glass />
+        <Loader message={strings.home.docs.welcome} />
+
+        <main
+          class="main-col"
+          id="main-content"
+          tabindex="-1"
+          data-scroller
+          data-reading={isReading ? '' : undefined}
+          data-filled={isFilled ? '' : undefined}
+        >
+          {backUrl && !isFilled && (
+            <a class="back-link" href={backUrl} data-back>
+              ← {strings.home.docs.back}
+            </a>
+          )}
+
+          <slot />
+
+          {hasPager && (
+            <nav class="pager" aria-label={strings.home.docs.pagerLabel}>
+              {previous && (
+                <a href={previous.href} rel="prev">
+                  ← {previous.label}
+                </a>
+              )}
+              {next && (
+                <a href={next.href} rel="next">
+                  {next.label} →
+                </a>
+              )}
+            </nav>
+          )}
+        </main>
+
+        {!isFilled && (
+          <ReturnKeys
+            backUrl={backUrl}
+            backLabel={strings.home.docs.back}
+            topLabel={strings.home.docs.toTop}
+          />
+        )}
+      </div>
+
+      <button
+        class="crown"
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+        title={strings.home.theme}
+        data-theme-toggle
+      ></button>
+
+      <div class="dock">
+        <PageKeys
+          keys={dock}
+          current={dock.find(({ href }) => href === getRelativeLocaleUrl(language, path))?.id}
+          label={strings.home.docs.groupLabels.sections}
+          isDock
+        />
+      </div>
+    </div>
+
+    <ToastRegion dismissLabel={strings.shell.dismissToast} />
+    <CommandPalette language={language} strings={strings} repositories={repositories} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+  import {
+    countServicesUp,
+    labStatusEvent,
+    requestLabStatus,
+    toServiceView,
+  } from '@/utils/lab.utils'
+  import { getScroller } from '@/device/scroll'
+  import { swapPage } from '@/device/swap'
+  import { fillTemplate, normalizeSearchText } from '@/utils/text.utils'
+
+  const labRefreshMs = 30000
+
+  const getActiveTheme = (): 'light' | 'dark' => {
+    const attr = document.documentElement.dataset.theme
+
+    if (attr === 'light' || attr === 'dark') {
+      return attr
+    }
+
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+
+  const syncThemeControls = (root: HTMLElement): void => {
+    const mode = getActiveTheme()
+    const currentLabel =
+      mode === 'dark' ? (root.dataset.nightLabel ?? '') : (root.dataset.dayLabel ?? '')
+
+    root.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.dataset.themeMode = mode
+      const label = button.querySelector<HTMLElement>('[data-theme-label]')
+
+      if (label) {
+        label.textContent = currentLabel
+      }
+    })
+  }
+
+  const initDocsHome = (): void => {
+    const root = document.querySelector<HTMLElement>('[data-docs-home]')
+
+    if (!root || root.dataset.initialized === 'true') {
+      return
+    }
+
+    root.dataset.initialized = 'true'
+    const controller = new AbortController()
+    const { signal } = controller
+
+    syncThemeControls(root)
+
+    root.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = getActiveTheme() === 'dark' ? 'light' : 'dark'
+        document.documentElement.dataset.theme = next
+
+        try {
+          localStorage.setItem('theme', next)
+        } catch {
+          /* Ignore storage restrictions */
+        }
+
+        syncThemeControls(root)
+      })
+    })
+
+    root.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const email = button.dataset.copyEmail ?? ''
+        let title = root.dataset.copiedLabel ?? 'Copied'
+
+        try {
+          await navigator.clipboard.writeText(email)
+        } catch {
+          title = root.dataset.copyFailedLabel ?? 'Copy failed'
+        }
+
+        document.dispatchEvent(new CustomEvent('petri:toast', { detail: { title } }))
+      })
+    })
+
+    const wideViewport = matchMedia('(width >= 60rem)')
+    const sidebar = root.querySelector<HTMLElement>('[data-docs-sidebar]')
+    const scrim = root.querySelector<HTMLElement>('[data-drawer-scrim]')
+    const main = root.querySelector<HTMLElement>('#main-content')
+    const dock = root.querySelector<HTMLElement>('.dock')
+    const returnKeys = root.querySelector<HTMLElement>('[data-return-keys]')
+    const drawerOpenBtn = root.querySelector<HTMLButtonElement>('[data-drawer-toggle]')
+    const drawerCloseBtn = root.querySelector<HTMLButtonElement>('[data-drawer-close]')
+
+    const setDrawerOpen = (isOpen: boolean, shouldReturnFocus = false): void => {
+      if (!sidebar || !scrim || !drawerOpenBtn) {
+        return
+      }
+
+      const isWide = wideViewport.matches
+      const isDrawerOpen = !isWide && isOpen
+
+      sidebar.dataset.open = isDrawerOpen ? 'true' : 'false'
+      sidebar.inert = !isWide && !isDrawerOpen
+
+      if (main) {
+        main.inert = isDrawerOpen
+      }
+
+      if (dock) {
+        dock.inert = isDrawerOpen
+      }
+
+      if (returnKeys) {
+        returnKeys.inert = isDrawerOpen
+      }
+
+      scrim.hidden = !isDrawerOpen
+      drawerOpenBtn.setAttribute('aria-expanded', isDrawerOpen ? 'true' : 'false')
+      document.documentElement.toggleAttribute('data-drawer-open', isDrawerOpen)
+
+      if (isDrawerOpen) {
+        drawerCloseBtn?.focus()
+      } else if (shouldReturnFocus && !isWide) {
+        drawerOpenBtn.focus()
+      }
+    }
+
+    setDrawerOpen(false)
+
+    drawerOpenBtn?.addEventListener('click', () => {
+      const isOpen = sidebar?.dataset.open === 'true'
+      setDrawerOpen(!isOpen, isOpen)
+    })
+    drawerCloseBtn?.addEventListener('click', () => setDrawerOpen(false, true))
+    scrim?.addEventListener('click', () => setDrawerOpen(false, true))
+    sidebar?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setDrawerOpen(false))
+    })
+
+    wideViewport.addEventListener('change', () => setDrawerOpen(false), { signal })
+
+    const labViewBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-view-btn]'))
+    const labViews = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-view]'))
+
+    labViewBtns.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.labViewBtn
+
+        labViewBtns.forEach((candidate) => {
+          candidate.setAttribute('aria-selected', candidate === button ? 'true' : 'false')
+        })
+        labViews.forEach((view) => {
+          view.hidden = view.dataset.labView !== target
+        })
+      })
+    })
+
+    const techButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tech-btn]'))
+    const techUsageText = root.querySelector<HTMLElement>('[data-tech-usage-text]')
+
+    const selectTechnology = (label: string): void => {
+      const normalized = normalizeSearchText(label)
+      const match = techButtons.find((button) => {
+        const candidate = normalizeSearchText(button.dataset.techLabel ?? '')
+
+        return (
+          candidate === normalized || candidate.startsWith(`${normalized.split(' ')[0] ?? ''} `)
+        )
+      })
+
+      if (!match || !techUsageText) {
+        return
+      }
+
+      techButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', button === match ? 'true' : 'false')
+      })
+      techUsageText.textContent = match.dataset.techUsage ?? ''
+    }
+
+    techButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        selectTechnology(button.dataset.techLabel ?? '')
+      })
+    })
+
+    const askedTechnology = new URLSearchParams(window.location.search).get('tech')
+
+    if (askedTechnology && techButtons.length > 0) {
+      selectTechnology(askedTechnology)
+    }
+
+    const endpoint = root.dataset.labEndpoint
+    const totalServices = Number(root.dataset.totalServices ?? '14')
+    const downLabel = root.dataset.downLabel ?? 'down'
+    const checksTemplate =
+      root.dataset.checksTemplate ?? '{uptime}% of the last {count} checks passed'
+    const servicesTemplate = root.dataset.servicesTemplate ?? '{up}/{total} up'
+
+    const refreshLab = (): void => {
+      if (!endpoint || document.hidden) {
+        return
+      }
+
+      void requestLabStatus(endpoint).then((status) => {
+        if (!status || signal.aborted) {
+          return
+        }
+
+        document.dispatchEvent(new CustomEvent(labStatusEvent, { detail: status }))
+        const up = countServicesUp(status)
+        const total = status.services.length || totalServices
+        const summary = fillTemplate(servicesTemplate, { up, total })
+
+        root.querySelectorAll<HTMLElement>('[data-live-count]').forEach((el) => {
+          el.textContent = summary
+        })
+
+        root.querySelectorAll<HTMLElement>('[data-live-total]').forEach((el) => {
+          el.textContent = `${up}/${total}`
+        })
+        root.querySelectorAll<HTMLElement>('[data-live-block]').forEach((block) => {
+          const service = status.services.find(({ name }) => name === block.dataset.liveBlock)
+          block.dataset.state = service ? (service.isUp ? 'up' : 'down') : 'unknown'
+        })
+
+        root.querySelectorAll<HTMLElement>('[data-service-row]').forEach((row) => {
+          const name = row.dataset.serviceRow
+          const live = status.services.find((service) => service.name === name)
+
+          if (!live) {
+            return
+          }
+
+          const view = toServiceView(live, { downLabel, checksLabelTemplate: checksTemplate })
+          row.dataset.state = view.state
+
+          const latency = row.querySelector<HTMLElement>('[data-service-latency]')
+
+          if (latency) {
+            latency.textContent = view.latency
+          }
+
+          const ticks = Array.from(row.querySelectorAll<HTMLElement>('.tick'))
+          ticks.forEach((tick, idx) => {
+            tick.dataset.check = view.checks[idx] ?? 'unknown'
+          })
+        })
+
+        const formattedFull = JSON.stringify(
+          {
+            services: status.services.map((service) => ({
+              name: service.name,
+              isUp: service.isUp,
+              latencyMs: service.latencyMs,
+              checksPassed: `${service.checks.filter(Boolean).length}/${service.checks.length}`,
+            })),
+            total: status.services.length,
+            up,
+          },
+          null,
+          2,
+        )
+
+        root.querySelectorAll<HTMLElement>('[data-lab-json] code').forEach((node) => {
+          node.textContent = formattedFull
+        })
+      })
+    }
+
+    /* The wheel also moves the page while the pointer is on the device, outside the glass. */
+    root.addEventListener(
+      'wheel',
+      (event) => {
+        const scroller = getScroller()
+        const isOutside =
+          event.target instanceof Element &&
+          !event.target.closest('[data-scroller], [data-docs-sidebar]')
+
+        if (isOutside && scroller !== document.documentElement) {
+          scroller.scrollBy({ top: event.deltaY })
+        }
+      },
+      { signal, passive: true },
+    )
+
+    /* Escape closes the menu; the key under Escape opens the terminal, as in some games. */
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          event.key === 'Escape' &&
+          sidebar?.dataset.open === 'true' &&
+          !document.querySelector('dialog[open]')
+        ) {
+          event.preventDefault()
+          setDrawerOpen(false, true)
+          return
+        }
+
+        const isTyping =
+          event.target instanceof Element && event.target.closest('input, textarea, select, dialog')
+
+        if ((event.key === '`' || event.code === 'Backquote') && !isTyping && !event.ctrlKey) {
+          event.preventDefault()
+          void navigate(root.dataset.terminalUrl ?? '')
+        }
+      },
+      { signal },
+    )
+
+    /* So the arrow keys and the space bar scroll it without a click first. */
+    const glass = getScroller()
+
+    if (glass !== document.documentElement && document.activeElement === document.body) {
+      glass.focus({ preventScroll: true })
+    }
+
+    refreshLab()
+    const labTimer = window.setInterval(refreshLab, labRefreshMs)
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        setDrawerOpen(false)
+        controller.abort()
+        window.clearInterval(labTimer)
+      },
+      { once: true },
+    )
+  }
+
+  /* Astro brings back the scroll of the window. This does the same for the glass. */
+  const places = new Map<string, number>()
+  let returningTo: number | undefined
+
+  /* The key answers the press at once, while the page is still on its way. */
+  document.addEventListener('astro:before-preparation', ({ to }) => {
+    const keys = [...document.querySelectorAll<HTMLAnchorElement>('[data-page-key]')]
+
+    if (keys.some(({ pathname }) => pathname === to.pathname)) {
+      keys.forEach((key) => key.toggleAttribute('data-pressed', key.pathname === to.pathname))
+      document.documentElement.setAttribute('data-turning', '')
+    }
+  })
+
+  document.addEventListener('astro:before-swap', (event) => {
+    places.set(event.from.href, getScroller().scrollTop)
+    returningTo = event.direction === 'back' ? places.get(event.to.href) : undefined
+
+    if (
+      document.querySelector('[data-docs-home]') &&
+      event.newDocument.querySelector('[data-docs-home]')
+    ) {
+      event.swap = () => swapPage(event.newDocument)
+    }
+  })
+  document.addEventListener('astro:page-load', () => {
+    initDocsHome()
+
+    if (returningTo !== undefined) {
+      getScroller().scrollTop = returningTo
+      returningTo = undefined
+    }
+  })
+</script>

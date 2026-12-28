@@ -1,0 +1,307 @@
+---
+import DotText from './DotText.astro'
+import type { CodingDay } from '@/types/coding.types'
+import { dotGlyphs } from '@/data/pixel.data'
+import { formatDuration } from '@/utils/coding.utils'
+import { formatShortDate } from '@/utils/date.utils'
+import { dotRows, toDots, toShortDuration } from '@/utils/dots.utils'
+
+type Props = {
+  days: readonly CodingDay[]
+  totalSeconds: number
+  tag: string
+  /** What the whole recording is, such as "last 30 days". */
+  period: string
+  unit: string
+  label: string
+  height?: number
+}
+
+const { days, totalSeconds, tag, period, unit, label, height = 4 } = Astro.props
+const most = Math.max(1, ...days.map(({ seconds }) => seconds))
+const total = formatDuration(totalSeconds)
+const displayHeight = 2.1875
+/* As wide as the whole period, so the label stays still while the days pass on the display. */
+const displayWidth =
+  (toDots(toShortDuration(totalSeconds), dotGlyphs).columns / dotRows) * displayHeight
+/* A few empty days after today, like a recording that goes on. */
+const ahead = 8
+const columns = days.length + 1 + ahead
+const firstDay = days[0]
+---
+
+<div
+  class="wave"
+  data-wave
+  data-period={period}
+  data-total={toShortDuration(totalSeconds)}
+  data-total-text={`${period}: ${total}`}
+  style={`--columns: ${columns}; --at: ${days.length}; --height: ${height}rem; --display: ${displayWidth}rem`}
+>
+  <div class="reading">
+    <DotText text={toShortDuration(totalSeconds)} name="wave" height={displayHeight} />
+    <div class="unit">
+      <span>{unit}</span>
+      <strong data-wave-when>{period}</strong>
+    </div>
+  </div>
+  <div class="tape">
+    {days.map(({ date, seconds }, day) => (
+      <i
+        class="line"
+        style={`--size: ${seconds / most}; --day: ${day}`}
+        data-duration={toShortDuration(seconds)}
+        data-when={formatShortDate(date, tag)}
+        data-text={`${formatShortDate(date, tag)}: ${formatDuration(seconds)}`}
+      ></i>
+    ))}
+    <span class="needle"></span>
+    <input
+      class="scrubber"
+      type="range"
+      min="0"
+      max={days.length}
+      value={days.length}
+      aria-label={label}
+      aria-valuetext={`${period}: ${total}`}
+    />
+  </div>
+  <div class="ends" aria-hidden="true">
+    <span>{firstDay && formatShortDate(firstDay.date, tag)}</span>
+    <span class="today">{formatShortDate(days.at(-1)?.date ?? '', tag)}</span>
+  </div>
+</div>
+
+<script>
+  import { writeDots } from '@/device/dots'
+
+  const bindWave = (wave: HTMLElement, signal: AbortSignal): void => {
+    const scrubber = wave.querySelector('input')
+    const tape = wave.querySelector<HTMLElement>('.tape')
+    const when = wave.querySelector<HTMLElement>('[data-wave-when]')
+    const display = wave.querySelector('[data-dots]')
+    const lines = [...wave.querySelectorAll<HTMLElement>('.line')]
+    const { period = '', total = '', totalText = '' } = wave.dataset
+
+    if (!scrubber || !tape || !when) {
+      return
+    }
+
+    const isTile = wave.closest('[data-tile]') !== null
+    let isLocked = false
+
+    /* After the last day the needle rests, and the display goes back to the whole period. */
+    const read = (at: number): void => {
+      const line = lines[at]
+      scrubber.value = `${at}`
+      scrubber.setAttribute('aria-valuetext', line?.dataset.text ?? totalText)
+      wave.style.setProperty('--at', `${at}`)
+      wave.toggleAttribute('data-reading', at < lines.length)
+      when.textContent = line?.dataset.when ?? period
+      writeDots(display, line?.dataset.duration ?? total)
+    }
+
+    const rest = (): void => {
+      isLocked = false
+      read(lines.length)
+    }
+
+    const point = (clientX: number): number => {
+      const { left, width } = tape.getBoundingClientRect()
+      const columns = Number(getComputedStyle(wave).getPropertyValue('--columns'))
+      const at = Math.floor(((clientX - left) / width) * columns)
+
+      return Math.min(Math.max(at, 0), lines.length)
+    }
+
+    scrubber.addEventListener('input', () => read(Number(scrubber.value)))
+    scrubber.addEventListener('blur', rest)
+    tape.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' && !isTile) {
+        const at = point(event.clientX)
+        isLocked = at < lines.length
+        read(at)
+      }
+    })
+    tape.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'mouse' || !isTile) {
+        const at = point(event.clientX)
+
+        if (event.pointerType !== 'mouse') {
+          isLocked = at < lines.length
+        }
+
+        read(at)
+      }
+    })
+    tape.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') {
+        rest()
+      }
+    })
+
+    if (!isTile) {
+      document.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (
+            event.pointerType !== 'mouse' &&
+            isLocked &&
+            !(event.target instanceof Node && wave.contains(event.target))
+          ) {
+            rest()
+          }
+        },
+        { signal },
+      )
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const controller = new AbortController()
+
+    document.querySelectorAll<HTMLElement>('[data-wave]').forEach((wave) => {
+      bindWave(wave, controller.signal)
+    })
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+  })
+</script>
+
+<style>
+  .wave {
+    color: var(--docs-ink);
+  }
+
+  .reading {
+    display: grid;
+    grid-template-columns: var(--display) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.875rem;
+  }
+
+  .unit {
+    display: flex;
+    flex-direction: column;
+    font: 500 0.8125rem/1.35 var(--docs-font-mono);
+    color: var(--docs-muted);
+  }
+
+  .unit strong {
+    font-weight: 500;
+    color: var(--docs-ink);
+  }
+
+  @media (width < 30rem) {
+    .reading {
+      gap: 0.625rem;
+    }
+
+    .unit {
+      font-size: 0.75rem;
+    }
+  }
+
+  .tape {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    align-items: center;
+    height: var(--height);
+    margin-top: 0.875rem;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    /* The scale under the wave: one short mark for each day, also for the days ahead. */
+    background: linear-gradient(90deg, var(--docs-rule-strong) 1px, transparent 1px) center /
+      calc(100% / var(--columns)) 5px repeat-x;
+  }
+
+  .line {
+    justify-self: center;
+    width: max(3px, 30%);
+    height: max(5px, var(--size) * 100%);
+    background: currentColor;
+    animation: hum 6s calc(var(--day) * 70ms) ease-in-out infinite;
+  }
+
+  /* A swell runs through the days, slow enough to forget. It stops while someone reads them. */
+  @keyframes hum {
+    12% {
+      transform: scaleY(1.16);
+    }
+
+    26% {
+      transform: none;
+    }
+  }
+
+  .wave[data-reading] .line,
+  .tape:hover .line,
+  .tape:has(.scrubber:focus-visible) .line {
+    animation: none;
+  }
+
+  .needle {
+    position: absolute;
+    inset: -0.25rem auto -0.25rem calc((var(--at) + 0.5) * 100% / var(--columns));
+    width: 2px;
+    margin-left: -1px;
+    background: var(--docs-signal);
+    pointer-events: none;
+    transition: left 0.12s ease-out;
+  }
+
+  .needle::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--docs-radius-lamp);
+    background: var(--docs-signal);
+  }
+
+  .scrubber {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    pointer-events: none;
+  }
+
+  .tape:has(.scrubber:focus-visible) {
+    outline: 2px solid var(--docs-accent);
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+
+  .ends {
+    position: relative;
+    display: flex;
+    margin-top: 0.5rem;
+    font: 500 0.75rem/1.3 var(--docs-font-mono);
+    color: var(--docs-faint);
+  }
+
+  .today {
+    position: absolute;
+    left: calc((var(--columns) - 8 - 1) * 100% / var(--columns));
+    translate: -100% 0;
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .line {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .needle,
+    .needle::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+</style>

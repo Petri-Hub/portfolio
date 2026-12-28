@@ -1,4 +1,7 @@
 <script>
+  import { cableSound } from '@/device/cable-sounds'
+  import { renderPlugSound, type PlugSound } from '@/device/plug-sound'
+
   type Engine = {
     context: AudioContext
     master: GainNode
@@ -122,11 +125,24 @@
     tone.stop(now + duration + 0.02)
   }
 
-  const handleUserGesture = (): void => {
+  const startEngine = (): void => {
     engine ??= createEngine()
 
     if (engine?.context.state === 'suspended') {
       void engine.context.resume()
+    }
+  }
+
+  /* Starting the sound holds the page for a moment, so it waits until what was pressed has reacted. */
+  const startDelayMs = 500
+  let isStarting = false
+
+  const handleUserGesture = (): void => {
+    if (engine) {
+      startEngine()
+    } else if (!isStarting) {
+      isStarting = true
+      window.setTimeout(startEngine, startDelayMs)
     }
   }
 
@@ -182,17 +198,56 @@
     })
   }
 
+  const plugBuffers = new Map<PlugSound, AudioBuffer>()
+
+  const playPlugSound = ({ context, master }: Engine, sound: PlugSound): void => {
+    const samples = plugBuffers.get(sound)
+    const buffer =
+      samples ?? context.createBuffer(1, sound.seconds * context.sampleRate, context.sampleRate)
+
+    if (!samples) {
+      buffer.copyToChannel(renderPlugSound(sound, context.sampleRate), 0)
+      plugBuffers.set(sound, buffer)
+    }
+
+    const source = context.createBufferSource()
+    source.buffer = buffer
+    source.playbackRate.value = between(0.94, 1.06)
+    source.connect(master)
+    source.start()
+  }
+
+  /* Pulling a cable can be the first thing someone does, so it doesn't wait for the sound to start. */
+  const playAtOnce = async (sound: PlugSound): Promise<void> => {
+    startEngine()
+    await engine?.context.resume()
+    const running = getRunningEngine()
+
+    if (running) {
+      playPlugSound(running, sound)
+    }
+  }
+
   const isTypingKey = ({ key, ctrlKey, metaKey }: KeyboardEvent): boolean => {
     const isEdit = key.length === 1 || ['Backspace', 'Delete', 'Unidentified'].includes(key)
 
     return isEdit && !ctrlKey && !metaKey
   }
 
+  const playCable = (move: 'unplug' | 'plug'): void => {
+    void playAtOnce(cableSound[move])
+  }
+
+  /** The cables have a sound of their own. */
+  const isCable = ({ target }: Event): boolean => {
+    return target instanceof Element && target.closest('.cable') !== null
+  }
+
   const handlePointerDown = (event: PointerEvent): void => {
     handleUserGesture()
     lastPointerType = event.pointerType
 
-    if (event.button === 0 && event.pointerType === 'mouse') {
+    if (event.button === 0 && event.pointerType === 'mouse' && !isCable(event)) {
       playClick()
     }
   }
@@ -200,7 +255,7 @@
   const handleClick = (event: MouseEvent): void => {
     const isKeyboardClick = event.detail === 0
 
-    if (isKeyboardClick || lastPointerType !== 'mouse') {
+    if ((isKeyboardClick || lastPointerType !== 'mouse') && !isCable(event)) {
       handleUserGesture()
       playClick()
     }
@@ -220,4 +275,6 @@
   document.addEventListener('pointerdown', handlePointerDown, { capture: true, passive: true })
   document.addEventListener('keydown', handleKeyDown, { capture: true, passive: true })
   document.addEventListener('click', handleClick, { capture: true, passive: true })
+  document.addEventListener('petri:unplug', () => playCable('unplug'))
+  document.addEventListener('petri:plug', () => playCable('plug'))
 </script>

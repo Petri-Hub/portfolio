@@ -30,7 +30,7 @@ Some tasks need a rule or doc before any matching file is open. Read these while
 | Task                                                      | Read                                                                      |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Adding a page, which means adding it in both locales      | `.claude/rules/components/routing/page.md`                                |
-| Adding a component or a layout                            | `.claude/rules/components/presentation/astro-component.md` or `layout.md` |
+| Adding a component, a layout or browser device code       | `.claude/rules/components/presentation/astro-component.md` or `layout.md` |
 | Changing page titles, the `<head>` or the heading outline | `.claude/rules/concerns/seo-accessibility.md`                             |
 | Changing anything visual: colors, fonts, layout or motion | `.claude/rules/concerns/styling.md` and `docs/design.md`                  |
 | Writing or changing copy about Petri                      | `docs/research/content-sources.md`                                        |
@@ -39,7 +39,7 @@ Some tasks need a rule or doc before any matching file is open. Read these while
 
 ## Development
 
-Copy `.env.example` to `.env` for local PostHog. Without it, PostHog stays off and its script throws an error in the browser console during development. Then start the dev server in the background, so it doesn't block your session:
+Copy `.env.example` to `.env` and fill in `GITHUB_TOKEN`, which the pages need to build (ADR 0023). Without the PostHog values, PostHog stays off and its script throws an error in the browser console during development. Without the Wakapi keys, the coding hours stay empty. Then start the dev server in the background, so it doesn't block your session:
 
 ```sh
 pnpm astro dev --background

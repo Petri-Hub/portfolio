@@ -1,0 +1,113 @@
+---
+import PixelIcon from './PixelIcon.astro'
+import type { PixelIconId } from '@/types/pixel.types'
+
+type Props = {
+  keys: readonly { id: PixelIconId; label: string; href: string }[]
+  /** The address of the page that is open. */
+  current: string
+  label: string
+}
+
+const { keys, current, label } = Astro.props
+---
+
+<nav class="apps" aria-label={label}>
+  {keys.map(({ id, label, href }) => (
+    <a
+      class="app"
+      href={href}
+      aria-label={label}
+      aria-current={href === current ? 'page' : undefined}
+      target={href.startsWith('https:') ? '_blank' : undefined}
+      rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined}
+      data-page-key={href.startsWith('https:') ? undefined : ''}
+    >
+      <PixelIcon name={id} size={1.125} />
+      <span class="name" aria-hidden="true">
+        {label}
+      </span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .apps {
+    display: grid;
+    flex: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.375rem;
+  }
+
+  .app {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    border: 1px solid var(--docs-line);
+    border-radius: var(--docs-radius);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    box-shadow: inset 0 1px 0 var(--docs-shine);
+    color: var(--docs-muted);
+  }
+
+  .app:hover {
+    color: var(--docs-ink);
+  }
+
+  .app:active,
+  .app[data-pressed],
+  :global(:root:not([data-turning])) .app[aria-current] {
+    background: var(--docs-sunken);
+    box-shadow: inset 0 2px 5px var(--docs-shade);
+    color: var(--docs-accent);
+  }
+
+  /* The name comes up over the key, since there is no room for it inside. */
+  .name {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(100% + 0.375rem);
+    left: 50%;
+    padding: 0.1875rem 0.4375rem;
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+    font: 500 0.75rem/1.3 var(--docs-font-mono);
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% 0.25rem;
+    pointer-events: none;
+    transition:
+      opacity 0.12s,
+      translate 0.12s;
+  }
+
+  .app:first-child .name {
+    left: 0;
+    translate: 0 0.25rem;
+  }
+
+  .app:last-child .name {
+    right: 0;
+    left: auto;
+    translate: 0 0.25rem;
+  }
+
+  .app:is(:hover, :focus-visible) .name {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  .app:is(:first-child, :last-child):is(:hover, :focus-visible) .name {
+    translate: 0 0;
+  }
+
+  @media (forced-colors: active) {
+    :global(:root:not([data-turning])) .app[aria-current] {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+</style>

@@ -1,0 +1,188 @@
+---
+import { homelabServices } from '@/data/homelab.data'
+import type { Strings } from '@/types/i18n.types'
+import type { LabServiceHistory, LabStatus } from '@/types/lab.types'
+import { countServicesUp, getCheckRounds } from '@/utils/lab.utils'
+
+type Props = {
+  lab?: LabStatus
+  history: readonly LabServiceHistory[]
+  strings: Strings['pages']['homelab']
+  tag: string
+}
+
+const { lab, history, strings, tag } = Astro.props
+const { facts } = strings
+const percent = new Intl.NumberFormat(tag, { style: 'percent', maximumFractionDigits: 2 })
+const uptime = history.reduce((total, service) => total + service.uptime, 0) / history.length
+
+/* The columns begin at 99%, or every one of them would look the same. */
+const lowestUptime = 0.99
+const uptimes = homelabServices.map(({ name }) => {
+  const value = history.find((service) => service.name === name)?.uptime ?? 0
+  const share = Math.max(0, (value - lowestUptime) / (1 - lowestUptime))
+
+  return { title: `${name}: ${percent.format(value)}`, share }
+})
+
+/* One every 20 minutes. */
+const backupsPerDay = 72
+---
+
+<dl class="fact-strip">
+  <div>
+    <dt>{facts.up.label}</dt>
+    <dd data-live-total>{`${lab ? countServicesUp(lab) : '–'}/${homelabServices.length}`}</dd>
+    <dd class="graph">
+      <div class="marks" data-kind="services" aria-hidden="true">
+        {homelabServices.map(({ name }) => {
+          const live = lab?.services.find((service) => service.name === name)
+          const state = live ? (live.isUp ? 'up' : 'down') : 'unknown'
+
+          return <i title={name} data-live-block={name} data-state={state} />
+        })}
+      </div>
+      {facts.up.note}
+    </dd>
+  </div>
+  <div>
+    <dt>{facts.uptime.label}</dt>
+    <dd>{history.length > 0 ? percent.format(uptime) : '–'}</dd>
+    <dd class="graph">
+      <div class="marks" data-kind="uptime" aria-hidden="true">
+        {uptimes.map(({ title, share }) => (
+          <i title={title} style={`--share: ${share}`} />
+        ))}
+      </div>
+      {facts.uptime.note}
+    </dd>
+  </div>
+  <div>
+    <dt>{facts.checks.label}</dt>
+    <dd>{strings.checksEvery}</dd>
+    <dd class="graph">
+      <div class="marks" data-kind="checks" data-lab-rounds aria-hidden="true">
+        {getCheckRounds(lab).map((state) => (
+          <i data-state={state} />
+        ))}
+      </div>
+      {facts.checks.note}
+    </dd>
+  </div>
+  <div>
+    <dt>{facts.backups.label}</dt>
+    <dd>{strings.backupsEvery}</dd>
+    <dd class="graph">
+      <div class="marks" data-kind="backups" data-backups aria-hidden="true">
+        {Array.from({ length: backupsPerDay }, () => (
+          <i />
+        ))}
+      </div>
+      {facts.backups.note}
+    </dd>
+  </div>
+</dl>
+
+<script>
+  import { siteTimeZone } from '@/utils/date.utils'
+  import { getCheckRounds, isLabStatus, labStatusEvent } from '@/utils/lab.utils'
+
+  const minutesPerBackup = 20
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: siteTimeZone,
+  })
+
+  document.addEventListener('astro:page-load', () => {
+    const [hours = 0, minutes = 0] = clock.format(new Date()).split(':').map(Number)
+    const done = Math.floor((hours * 60 + minutes) / minutesPerBackup)
+
+    document.querySelectorAll('[data-backups] i').forEach((mark, index) => {
+      mark.toggleAttribute('data-past', index < done)
+    })
+  })
+
+  document.addEventListener(labStatusEvent, (event) => {
+    if (!(event instanceof CustomEvent) || !isLabStatus(event.detail)) {
+      return
+    }
+
+    const rounds = getCheckRounds(event.detail)
+    document.querySelectorAll<HTMLElement>('[data-lab-rounds] i').forEach((mark, index) => {
+      mark.dataset.state = rounds[index]
+    })
+  })
+</script>
+
+<style>
+  .fact-strip .graph {
+    margin-top: 0.625rem;
+    color: var(--docs-faint);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  .marks {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 1.75rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .marks i {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: var(--docs-ink);
+  }
+
+  .marks[data-kind='services'] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .marks i[data-state='up'] {
+    background: var(--docs-ok-bar);
+  }
+
+  .marks i[data-state='down'] {
+    background: var(--docs-signal);
+  }
+
+  .marks i[data-state='unknown'] {
+    background: var(--docs-rule-strong);
+  }
+
+  .marks[data-kind='uptime'] i {
+    height: max(3px, var(--share) * 100%);
+  }
+
+  .marks:is([data-kind='checks'], [data-kind='backups']) {
+    gap: 1px;
+  }
+
+  /* The ones still to come today are short. */
+  .marks[data-kind='backups'] i:not([data-past]) {
+    height: 30%;
+    background: var(--docs-rule-strong);
+  }
+
+  @media (forced-colors: active) {
+    .marks i {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .marks i[data-state='down'] {
+      background: Highlight;
+    }
+
+    .marks i[data-state='unknown'],
+    .marks[data-kind='backups'] i:not([data-past]) {
+      background: GrayText;
+    }
+  }
+</style>

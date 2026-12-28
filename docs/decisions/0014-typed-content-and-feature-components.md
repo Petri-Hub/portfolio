@@ -1,6 +1,6 @@
 # 0014. Typed content modules and feature-grouped components
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0020](0020-documentation-site-on-a-device.md) and [0021](0021-device-behavior-modules.md)
 - **Date:** 2026-12-09
 
 ## Context

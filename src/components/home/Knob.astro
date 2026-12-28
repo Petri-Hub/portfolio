@@ -1,0 +1,211 @@
+---
+const rows = 5
+const columns = 17
+const holes = Array.from({ length: rows * columns }, (_, index) => ({
+  x: index % columns,
+  y: Math.floor(index / columns),
+}))
+---
+
+<div class="foot" aria-hidden="true">
+  <svg class="grille" viewBox={`0 0 ${columns} ${rows}`} data-grille>
+    {holes.map(({ x, y }) => (
+      <circle cx={x + 0.5} cy={y + 0.5} r="0.27"></circle>
+    ))}
+  </svg>
+  <div class="knob" data-knob>
+    <div class="cap"></div>
+  </div>
+</div>
+
+<script>
+  import { getScroller, watchScroll } from '@/device/scroll'
+
+  /** How far the knob turns between the top and the bottom of a page, in degrees. */
+  const turn = 270
+  const start = -turn / 2
+  const centerShare = 0.4
+  const degreesPerPixel = 1.5
+  const reach = 3.2
+
+  type Drag = { mode: 'angle'; last: number } | { mode: 'linear'; x: number; y: number }
+
+  const getScrollLength = (): number => {
+    const { scrollHeight, clientHeight } = getScroller()
+
+    return scrollHeight - clientHeight
+  }
+
+  /* The knob is the scroll bar of the device: it follows the page, and the page follows it. */
+  const bindKnob = (knob: HTMLElement, signal: AbortSignal): void => {
+    let drag: Drag | null = null
+
+    const follow = (): void => {
+      const length = getScrollLength()
+      const done = length > 0 ? Math.min(Math.max(getScroller().scrollTop / length, 0), 1) : 0
+      knob.style.setProperty('--turn', `${start + done * turn}deg`)
+    }
+
+    const getAngle = ({ clientX, clientY }: PointerEvent): number => {
+      const { left, top, width, height } = knob.getBoundingClientRect()
+
+      return (Math.atan2(clientY - top - height / 2, clientX - left - width / 2) * 180) / Math.PI
+    }
+
+    knob.addEventListener('pointerdown', (event) => {
+      const { left, top, width, height } = knob.getBoundingClientRect()
+      const dx = event.clientX - left - width / 2
+      const dy = event.clientY - top - height / 2
+      const isNearCenter = Math.hypot(dx, dy) <= (Math.min(width, height) / 2) * centerShare
+
+      knob.setPointerCapture(event.pointerId)
+      drag = isNearCenter
+        ? { mode: 'linear', x: event.clientX, y: event.clientY }
+        : { mode: 'angle', last: (Math.atan2(dy, dx) * 180) / Math.PI }
+      event.preventDefault()
+    })
+    knob.addEventListener('pointermove', (event) => {
+      if (!drag) {
+        return
+      }
+
+      let change: number
+
+      if (drag.mode === 'linear') {
+        change = (event.clientX - drag.x + (event.clientY - drag.y)) * degreesPerPixel
+        drag.x = event.clientX
+        drag.y = event.clientY
+      } else {
+        const angle = getAngle(event)
+        /* The short way around, also where the angle jumps from 180 to -180. */
+        change = ((angle - drag.last + 540) % 360) - 180
+        drag.last = angle
+      }
+
+      getScroller().scrollBy({ top: (change / turn) * getScrollLength(), behavior: 'instant' })
+    })
+    ;['pointerup', 'pointercancel'].forEach((type) => {
+      knob.addEventListener(type, () => {
+        drag = null
+      })
+    })
+    watchScroll(follow, signal)
+    follow()
+  }
+
+  const bindGrille = (grille: SVGSVGElement): void => {
+    const holes = [...grille.querySelectorAll('circle')]
+
+    grille.addEventListener('pointermove', (event) => {
+      const { left, width } = grille.getBoundingClientRect()
+      const unit = width / grille.viewBox.baseVal.width
+      const { top } = grille.getBoundingClientRect()
+      const [x, y] = [(event.clientX - left) / unit, (event.clientY - top) / unit]
+
+      holes.forEach((hole) => {
+        const distance = Math.hypot(hole.cx.baseVal.value - x, hole.cy.baseVal.value - y)
+        hole.style.setProperty('--near', `${Math.max(0, 1 - distance / reach)}`)
+      })
+    })
+    grille.addEventListener('pointerleave', () => {
+      holes.forEach((hole) => hole.style.setProperty('--near', '0'))
+    })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const controller = new AbortController()
+    const knob = document.querySelector<HTMLElement>('[data-knob]')
+    const grille = document.querySelector<SVGSVGElement>('[data-grille]')
+
+    if (knob) {
+      bindKnob(knob, controller.signal)
+    }
+
+    if (grille) {
+      bindGrille(grille)
+    }
+
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+  })
+</script>
+
+<style>
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: none;
+    margin-top: auto;
+    padding: 0.25rem 0.125rem 0;
+  }
+
+  @media (width >= 60rem) {
+    .foot {
+      padding: 0.75rem 0.125rem 1.125rem;
+    }
+  }
+
+  .grille {
+    flex: 1;
+    overflow: visible;
+    fill: var(--docs-edge);
+  }
+
+  .grille circle {
+    transform: scale(calc(1 + var(--near, 0) * 0.75));
+    transform-box: fill-box;
+    transform-origin: center;
+    fill: color-mix(in oklab, var(--docs-signal) calc(var(--near, 0) * 130%), var(--docs-edge));
+    transition: transform 0.25s;
+  }
+
+  .knob {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    background: var(--docs-sunken);
+    box-shadow:
+      inset 0 2px 5px var(--docs-shade),
+      0 1px 0 var(--docs-shine);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .knob:active {
+    cursor: grabbing;
+  }
+
+  .cap {
+    position: relative;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 50%;
+    rotate: var(--turn, -135deg);
+    background:
+      radial-gradient(circle at 50% 50%, var(--docs-signal) 57%, transparent 58%),
+      repeating-conic-gradient(var(--docs-signal) 0 5deg, var(--docs-signal-deep) 5deg 10deg);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.32);
+  }
+
+  .cap::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 3px;
+    height: 0.6875rem;
+    margin-left: -1.5px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.92);
+  }
+
+  /* There is no room for it under the links. */
+  @media (width >= 60rem) and (height < 47.5rem) {
+    .foot {
+      display: none;
+    }
+  }
+</style>

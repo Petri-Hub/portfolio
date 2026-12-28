@@ -1,0 +1,74 @@
+---
+import { dotGlyphs } from '@/data/pixel.data'
+import { dotRows, toDots } from '@/utils/dots.utils'
+
+type Props = {
+  text: string
+  /** The height in rem. */
+  height?: number
+  /** A name for scripts that write something else on it. */
+  name?: string
+  /** Keeps the place of the text with no dot lit, for one that a script writes later. */
+  isOff?: boolean
+}
+
+const { text, height = 2.1875, name, isOff = false } = Astro.props
+const { columns, dots } = toDots(text, dotGlyphs)
+---
+
+<svg
+  class="dots"
+  viewBox={`0 0 ${columns} ${dotRows}`}
+  style={`--height: ${height}rem`}
+  data-dots={name}
+  role={isOff ? undefined : 'img'}
+  aria-label={isOff ? undefined : text}
+  aria-hidden={isOff ? 'true' : undefined}
+>
+  {dots.map(({ x, y, isOn }) => (
+    <circle
+      cx={x + 0.5}
+      cy={y + 0.5}
+      r="0.44"
+      data-on={isOn && !isOff ? '' : undefined}
+      style={`--x: ${x}`}
+    ></circle>
+  ))}
+</svg>
+
+<style>
+  .dots {
+    display: block;
+    width: auto;
+    height: var(--height);
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  /* Dots that are off still show, as on a real display. */
+  circle,
+  .dots :global(circle) {
+    opacity: 0.1;
+    transform: scale(0.5);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  circle[data-on],
+  .dots :global(circle[data-on]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Only for the first text. One that a script writes later has to be readable at once. */
+  .dots:not([data-text]) circle[data-on] {
+    animation: light 0.3s calc(var(--x) * 16ms) both;
+  }
+
+  @keyframes light {
+    from {
+      opacity: 0.1;
+      transform: scale(0.5);
+    }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import PixelIcon from './PixelIcon.astro'
+import type { GithubProject } from '@/types/github.types'
+import { getRepositoryEmoji } from '@/utils/project.utils'
+
+type Props = {
+  project: GithubProject
+  href: string
+}
+
+const { project, href } = Astro.props
+const emoji = getRepositoryEmoji(project.description)
+const description = project.description?.slice(emoji?.length ?? 0).trim()
+---
+
+<li class="card">
+  <a href={href}>
+    <span class="emoji" aria-hidden="true">
+      {emoji ?? <PixelIcon name="repositories" size={1.125} />}
+    </span>
+    <strong>{project.name}</strong>
+  </a>
+  {description && <p lang="en">{description}</p>}
+</li>
+
+<style>
+  .card {
+    position: relative;
+    padding: 0.8125rem 0.9375rem 0.875rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-paper);
+  }
+
+  .card:hover {
+    border-color: var(--docs-ink);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--docs-ink);
+    text-decoration: none;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .emoji {
+    font-size: 1.0625rem;
+    line-height: 1;
+  }
+
+  strong {
+    font: 700 0.8125rem/1.4 var(--docs-font-mono);
+  }
+
+  p {
+    margin: 0.375rem 0 0;
+    color: var(--docs-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+</style>

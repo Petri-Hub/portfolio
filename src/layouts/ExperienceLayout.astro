@@ -1,34 +1,127 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import ExperienceWindow from '@/components/experience/ExperienceWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import CompanyLogo from '@/components/home/CompanyLogo.astro'
+import JobFigures from '@/components/home/JobFigures.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import Scale from '@/components/home/Scale.astro'
+import { jobs } from '@/data/experience.data'
+import { jobStories } from '@/data/home.data'
+import { stackGroups } from '@/data/stack.data'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
+import { getStackLabel } from '@/utils/stack.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'experience'),
-  'en-us': getRelativeLocaleUrl('en-us', 'experience'),
-}
-
-const experienceApp = desktopApps.experience
+const now = Math.max(...jobs.map(({ endYear }) => endYear))
+const firstYear = Math.floor(Math.min(...jobs.map(({ startYear }) => startYear)))
+const blocks = jobs.map(({ organization, mark, startYear, endYear }) => ({
+  label: organization,
+  mark,
+  start: startYear,
+  end: endYear,
+}))
+const stackUrl = getRelativeLocaleUrl(language, 'stack')
 ---
 
-<DesktopLayout
-  title={strings.experience.title}
-  description={strings.experience.description}
-  alternates={alternates}
-  activeApp="experience"
-  window={{
-    title: strings.apps.experience.title,
-    icon: experienceApp.icon,
-    width: experienceApp.size[0],
-    height: experienceApp.size[1],
-  }}
->
-  <ExperienceWindow language={language} strings={strings} />
-</DesktopLayout>
+<DocsLayout section="changelog" description={strings.experience.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="changelog" size={1.4375} />
+        <h1>{strings.experience.title}</h1>
+      </div>
+      <span class="section-meta">{strings.home.docs.newestFirst}</span>
+    </div>
+
+    <div class="career">
+      <Scale
+        rows={[blocks]}
+        start={firstYear}
+        end={Math.ceil(now)}
+        now={now}
+        startLabel={`${firstYear}`}
+        endLabel={strings.experience.timeline.now}
+        marksPerUnit={12}
+        isNamed
+      />
+    </div>
+
+    <div class="jobs-stack">
+      {jobStories.map(({ id, groups }) =>
+        jobs
+          .filter((job) => job.id === id)
+          .map((job) => (
+            <article class="job-article" id={`job-${id}`}>
+              <header class="job-head">
+                <CompanyLogo mark={job.mark} size={3.25} />
+                <div>
+                  <p class="entry-when">{strings.experience.jobs[id].when}</p>
+                  <h2>{job.organization}</h2>
+                  <p class="entry-role">{strings.experience.jobs[id].title}</p>
+                </div>
+              </header>
+
+              <div class="prose-stack">
+                {strings.home.jobs[id].map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+
+              <JobFigures job={id} strings={strings.pages.experience} />
+
+              {groups.map((group) => (
+                <section class="job-group">
+                  <h3>{strings.home.jobGroups[group.id]}</h3>
+                  <div class="accordion-list">
+                    {group.parts.map((part) => (
+                      <details class="acc-item">
+                        <summary>
+                          <span>{strings.home.parts[part].title}</span>
+                        </summary>
+                        <p>{strings.home.parts[part].text}</p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              ))}
+
+              <div class="chip-row">
+                {job.stack.map((tech) => {
+                  const target = getStackLabel(tech.label, stackGroups)
+
+                  return target ? (
+                    <a href={`${stackUrl}?tech=${encodeURIComponent(target)}`} class="tech-chip">
+                      {tech.label}
+                    </a>
+                  ) : (
+                    <span class="tech-chip">{tech.label}</span>
+                  )
+                })}
+              </div>
+            </article>
+          )),
+      )}
+    </div>
+  </div>
+</DocsLayout>
+
+<style>
+  .job-group {
+    margin-top: 0.75rem;
+  }
+
+  .job-group h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .job-group p {
+    max-width: 70ch;
+    margin: 0 0 0.875rem;
+    color: var(--docs-muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+</style>

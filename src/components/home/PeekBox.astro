@@ -1,0 +1,87 @@
+---
+type Props = {
+  openLabel: string
+}
+
+const { openLabel } = Astro.props
+---
+
+<div class="peek" data-peek>
+  <div class="content" data-peek-content>
+    <slot />
+  </div>
+  <button type="button" aria-expanded="false" data-peek-open hidden>
+    {openLabel} ↓
+  </button>
+</div>
+
+<script>
+  /* Something long shows its start, and the rest when it is asked for. */
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-peek]').forEach((peek) => {
+      const content = peek.querySelector<HTMLElement>('[data-peek-content]')
+      const button = peek.querySelector<HTMLElement>('[data-peek-open]')
+
+      if (!content || !button || content.scrollHeight < window.innerHeight * 0.9) {
+        return
+      }
+
+      const open = (): void => {
+        if (!('closed' in peek.dataset)) {
+          return
+        }
+
+        delete peek.dataset.closed
+        button.setAttribute('aria-expanded', 'true')
+        button.hidden = true
+      }
+
+      peek.dataset.closed = ''
+      button.setAttribute('aria-expanded', 'false')
+      button.hidden = false
+      button.addEventListener('click', open)
+      content.addEventListener('focusin', (event) => {
+        if (!('closed' in peek.dataset) || !(event.target instanceof HTMLElement)) {
+          return
+        }
+
+        const isHidden =
+          content.scrollTop > 0 ||
+          event.target.getBoundingClientRect().bottom > content.getBoundingClientRect().bottom
+
+        if (isHidden) {
+          open()
+          content.scrollTop = 0
+          event.target.scrollIntoView({ block: 'nearest' })
+        }
+      })
+    })
+  })
+</script>
+
+<style>
+  .peek[data-closed] .content {
+    max-height: 30rem;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.625rem;
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    color: var(--docs-ink);
+    font: 700 0.8125rem/1.4 var(--docs-font-mono);
+    cursor: pointer;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  button:hover {
+    background: var(--docs-sunken);
+  }
+</style>

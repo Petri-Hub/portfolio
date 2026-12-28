@@ -1,10 +1,12 @@
 ---
-import { featuredProjects } from '@/data/project.data'
-import ProjectsLayout from '@/layouts/ProjectsLayout.astro'
+import ProjectLayout from '@/layouts/ProjectLayout.astro'
+import { getPublicRepositoryNames } from '@/services/github.service'
 
-export const getStaticPaths = () => {
-  return featuredProjects.map((project) => ({ params: { repo: project.id } }))
+export const getStaticPaths = async () => {
+  const names = await getPublicRepositoryNames()
+
+  return [...names].map((repo) => ({ params: { repo } }))
 }
 ---
 
-<ProjectsLayout view="featured" />
+<ProjectLayout repository={Astro.params.repo ?? ''} />

@@ -13,7 +13,8 @@ Every wave ships as one or more pull requests. When a wave starts, list its plan
 | 4    | Static portfolio windows           | Done        |
 | 5    | Live data and interactive apps     | Done        |
 | 6    | Portuguese copy, polish and launch | Done        |
-| 7    | Final UI polish                    | In progress |
+| 7    | Final UI polish                    | Done        |
+| 8    | The device                         | In progress |
 
 ## 0. Research and grounding
 
@@ -105,4 +106,17 @@ Refine the finished desktop from Petri's feedback, one round at a time.
 
 Planned pull requests:
 
-1. **First round:** the one-page resume, click and typing sounds, a simpler menu bar with a flag as the language switch, the empty desktop mark and theme fixes across page changes. [#28](https://github.com/Petri-Hub/portfolio/pull/28).
+1. **First round:** the one-page resume, click and typing sounds, a simpler menu bar with a flag as the language switch, the empty desktop mark and theme fixes across page changes. [#28](https://github.com/Petri-Hub/portfolio/pull/28), merged.
+2. **Second round:** make the phone home screen respond to taps, keep the homelab status and clock from flickering across page changes, and cache upstream service requests in process during development and builds. [#29](https://github.com/Petri-Hub/portfolio/pull/29), merged.
+
+## 8. The device
+
+Redesign the portfolio from the Bloom desktop shell into a documentation site inside the glass screen of a small hardware device sitting on a desk (`docs/design.md`, ADRs 0020 to 0023).
+
+- **Device shell and Field Manual theme:** replace `DesktopLayout` with `DocsLayout` and `src/styles/docs.css`, warm light and dark Field Manual tokens with a burnt orange accent, square corners everywhere, and Astro-hosted Departure Mono and IBM Plex Sans. Remove Bayer dither, the topography Web Worker wallpaper and the temporary design Settings panel.
+- **Hardware and motion in `src/device/`:** persistent desk dot-reveal canvas and device exterior with 13 pullable cables (Verlet rope physics and synthesized plug audio), corner guards, ports, stickers, rotary scroll knob, speaker grille, dotted page-turn covers, custom `swapPage` transitions, and a first-visit crow landing loader.
+- **Reorganized pages and live data:** top-level Homelab (with interactive machine map and 30-day/24-hour Gatus history), AI agents (with PR counts and weekly charts), Apps (with `/desktop` redirect), unified `/projects/[repo]/` pages (with `/projects/all/[repo]` redirect), live GitHub open source contributions, localized resume PDF downloads, mobile top bar / slide-out drawer / bottom dock, floating Back and Top keys, and Snake in the terminal.
+
+Planned pull requests:
+
+1. **The device:** the redesigned shell, pages, `src/device/` modules, Field Manual tokens and fonts, and updated project documentation. [#30](https://github.com/Petri-Hub/portfolio/pull/30), open.

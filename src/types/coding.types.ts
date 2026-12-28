@@ -1,4 +1,4 @@
-import type { ActivityRangeId } from './desktop.types'
+export type ActivityRangeId = 'week' | 'month' | 'all'
 
 export type CodingRanking = {
   name: string
@@ -21,21 +21,4 @@ export type CodingStats = {
   ranges: Record<ActivityRangeId, CodingRange>
   days: readonly CodingDay[]
   trackingSince: string
-}
-
-export type FlowPoint = {
-  start: string
-  end: string
-  seconds: number
-}
-
-export type FlowChart = {
-  paths: readonly [string, string, string]
-  peaks: readonly { index: number; position: number }[]
-}
-
-export type CodingTrend = {
-  seconds: number
-  beforeSeconds: number
-  changePercent: number
 }

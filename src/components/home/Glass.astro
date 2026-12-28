@@ -1,0 +1,46 @@
+---
+/* The page change with dots is a pile of covers, each with larger holes than the one over it. They
+   fade from the top one down, which the graphics card does alone while the page gets ready. */
+const coverCount = 6
+const smallest = 2
+const largest = 6.4
+const covers = Array.from({ length: coverCount }, (_, index) => ({
+  hole: smallest + ((largest - smallest) * index) / (coverCount - 1),
+  turn: index,
+  depth: coverCount - index,
+}))
+---
+
+<div class="glass" aria-hidden="true">
+  {covers.map(({ hole, turn, depth }) => (
+    <i class="cover" style={`--hole: ${hole.toFixed(2)}px; --turn: ${turn}; z-index: ${depth}`} />
+  ))}
+</div>
+
+<style>
+  .cover {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-turned]) .cover {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: radial-gradient(
+          circle,
+          transparent var(--hole),
+          var(--docs-bg) calc(var(--hole) + 0.6px)
+        )
+        0 0 / 10px 10px;
+      opacity: 0;
+      animation: lift 0.07s linear calc(var(--turn) * 0.04s) backwards;
+    }
+  }
+
+  @keyframes lift {
+    from {
+      opacity: 1;
+    }
+  }
+</style>

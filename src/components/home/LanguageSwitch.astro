@@ -1,0 +1,89 @@
+---
+import type { AlternateLanguageLinks, Language } from '@/types/language.types'
+import { getLanguageDetails, languages } from '@/utils/locale.utils'
+
+type Props = {
+  current: Language
+  links: AlternateLanguageLinks
+  label: string
+}
+
+const { current, links, label } = Astro.props
+---
+
+<div class="switch" role="group" aria-label={label}>
+  {languages.map((language) => {
+    const { name, tag } = getLanguageDetails(language)
+
+    return (
+      <a
+        class="side"
+        href={links[language]}
+        hreflang={tag}
+        lang={tag}
+        title={name}
+        aria-label={name}
+        aria-current={language === current ? 'true' : undefined}
+        data-astro-reload
+      >
+        {language.slice(0, 2)}
+      </a>
+    )
+  })}
+</div>
+
+<style>
+  /* Two halves of one key. The language in use is the half that is pressed. */
+  .switch {
+    display: inline-flex;
+    flex: none;
+    margin-inline: 0.375rem;
+    border: 1px solid var(--docs-line);
+    border-radius: var(--docs-radius-small);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    overflow: hidden;
+  }
+
+  .side {
+    display: grid;
+    place-items: center;
+    min-width: 2.125rem;
+    height: 1.625rem;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1 var(--docs-font-mono);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .side:hover {
+    color: var(--docs-ink);
+    background: var(--docs-sunken);
+  }
+
+  .side[aria-current] {
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+    font-weight: 700;
+  }
+
+  .side:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (width < 23rem) {
+    .switch {
+      margin-inline: 0.125rem;
+    }
+
+    .side {
+      min-width: 1.75rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .side[aria-current] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+</style>

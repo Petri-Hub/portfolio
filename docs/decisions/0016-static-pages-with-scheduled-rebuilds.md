@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-12
 - **Supersedes in part:** [0015](0015-hybrid-live-data-with-isr-and-lab-api.md)
+- **Amended by:** [0023](0023-github-graphql-projects-and-open-source.md), which stops the build when GitHub or PLOG fails
 
 ## Context
 

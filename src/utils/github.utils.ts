@@ -2,7 +2,7 @@ import type { GithubContribution } from '@/types/github.types'
 import type { HeatEntry } from '@/types/heatmap.types'
 import { formatShortDate } from '@/utils/date.utils'
 
-export type CommitSummary = {
+type CommitSummary = {
   type?: string
   scope?: string
   text: string

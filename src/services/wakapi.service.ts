@@ -1,7 +1,12 @@
 import type { AgentCoding } from '@/types/agent.types'
-import type { CodingDay, CodingRange, CodingRanking, CodingStats } from '@/types/coding.types'
+import type {
+  ActivityRangeId,
+  CodingDay,
+  CodingRange,
+  CodingRanking,
+  CodingStats,
+} from '@/types/coding.types'
 import type { AgentId } from '@/types/content.types'
-import type { ActivityRangeId } from '@/types/desktop.types'
 import { siteTimeZone } from '@/utils/date.utils'
 import { isRecord } from '@/utils/json.utils'
 import { createCachedRequest } from '@/utils/request.utils'
@@ -40,7 +45,7 @@ type WakapiSummary = {
 const baseUrl = 'https://lab-wakapi.petri.zip/api/compat/wakatime/v1/users/current'
 const requestTimeoutMs = 10000
 const heatmapDays = 371
-const agentDays = 30
+const agentDays = 98
 const millisecondsPerDay = 86_400_000
 const aiCategory = 'ai coding'
 

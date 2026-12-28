@@ -1,63 +1,59 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import TerminalWindow from '@/components/terminal/TerminalWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import Terminal from '@/components/terminal/Terminal.astro'
+import { docsApps, docsSections } from '@/data/home.data'
 import { getStrings } from '@/i18n/strings'
 import { getLabStatus } from '@/services/gatus.service'
+import { getGithubProjects } from '@/services/github.service'
 import { getCodingStats } from '@/services/wakapi.service'
-import type { AppId } from '@/types/desktop.types'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import type { TerminalApp } from '@/types/terminal.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'terminal'),
-  'en-us': getRelativeLocaleUrl('en-us', 'terminal'),
-}
+/* What someone types is the last part of the address, so it is the same in both languages. */
+const apps: readonly TerminalApp[] = [
+  ...docsSections.map(({ id, path }) => ({
+    id: path || 'home',
+    label: strings.home.docs.sectionLabels[id],
+    href: getRelativeLocaleUrl(language, path),
+  })),
+  ...docsApps.map(({ id, path }) => ({
+    id,
+    label: strings.pages.apps.items[id].title,
+    href: getRelativeLocaleUrl(language, path),
+  })),
+  {
+    id: 'apps',
+    label: strings.pages.apps.title,
+    href: getRelativeLocaleUrl(language, 'apps'),
+  },
+]
 
-const getAppUrl = (id: AppId): string => {
-  const { slug, aliasOf } = desktopApps[id]
-  const url = slug ? getRelativeLocaleUrl(language, slug) : getRelativeLocaleUrl(language)
-
-  return aliasOf ? `${url}#${aliasOf.tab}` : url
-}
-
-const apps: readonly TerminalApp[] = Object.values(desktopApps).map((app) => ({
-  id: app.id,
-  label: strings.apps[app.id].label,
-  href: getAppUrl(app.id),
-}))
-
-const terminalApp = desktopApps.terminal
-const [coding, status] = await Promise.all([
+const [coding, status, repositories] = await Promise.all([
   getCodingStats().catch(() => undefined),
   getLabStatus().catch(() => undefined),
+  getGithubProjects(),
 ])
 ---
 
-<DesktopLayout
+<DocsLayout
   title={strings.terminal.title}
+  path="terminal"
+  trail={[{ label: strings.pages.apps.title, href: getRelativeLocaleUrl(language, 'apps') }]}
   description={strings.terminal.description}
-  alternates={alternates}
-  activeApp="terminal"
-  window={{
-    title: strings.apps.terminal.title,
-    icon: terminalApp.icon,
-    width: terminalApp.size[0],
-    height: terminalApp.size[1],
-  }}
+  isFilled
 >
-  <TerminalWindow
+  <Terminal
     language={language}
     strings={strings}
     apps={apps}
     coding={coding}
     status={status}
-    exitHref={getRelativeLocaleUrl(language, 'desktop')}
-    contactHref={getAppUrl('contact')}
+    repositories={repositories}
+    exitHref={getRelativeLocaleUrl(language)}
+    contactHref={getRelativeLocaleUrl(language, 'contact')}
   />
-</DesktopLayout>
+</DocsLayout>

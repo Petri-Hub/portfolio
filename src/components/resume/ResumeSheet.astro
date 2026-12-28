@@ -1,0 +1,348 @@
+---
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { profile } from '@/data/profile.data'
+import type { Strings } from '@/types/i18n.types'
+import type { Language } from '@/types/language.types'
+
+type Props = {
+  strings: Pick<Strings, 'resume'>
+  language: Language
+}
+
+const { strings, language } = Astro.props
+
+const contacts = strings.resume.contactLine.split(' | ').map((text) => ({
+  text,
+  href: text.includes('@') ? `mailto:${text}` : `https://${text}`,
+}))
+---
+
+<div>
+  <div class="paper-bar">
+    <div class="title-row">
+      <PixelIcon name="resume" size={1.4375} />
+      <h1>{strings.resume.title}</h1>
+    </div>
+    <div class="paper-actions">
+      <button class="paper-button" type="button" data-print>
+        {strings.resume.printAction}
+      </button>
+      <a
+        class="paper-button"
+        data-main
+        href={`/resume/fernando-petri-${language}.pdf`}
+        download
+        data-astro-prefetch="false"
+      >
+        {strings.resume.downloadAction} ↓
+      </a>
+    </div>
+  </div>
+
+  <article class="paper">
+    <header>
+      <h2 class="name">{profile.name}</h2>
+      <p class="role">{strings.resume.role}</p>
+      <p class="contact">{strings.resume.locationLine}</p>
+      <p class="contact">
+        {contacts.map(({ text, href }, index) => (
+          <>
+            {index > 0 && ' | '}
+            <a href={href}>{text}</a>
+          </>
+        ))}
+      </p>
+    </header>
+
+    <h2>{strings.resume.headings.summary}</h2>
+    <p>{strings.resume.summary}</p>
+
+    <h2>{strings.resume.headings.skills}</h2>
+    {strings.resume.skills.map((skill) => (
+      <p class="skill">
+        <b>{skill.label}:</b> {skill.items}
+      </p>
+    ))}
+
+    <h2>{strings.resume.headings.experience}</h2>
+    {strings.resume.jobs.map((job) => (
+      <section class="job">
+        <p class="row">
+          <span>
+            <b>
+              {job.organization} | {job.role}
+            </b>{' '}
+            | {job.location}
+          </span>
+          <span>{job.when}</span>
+        </p>
+        <p class="scope">{job.scope}</p>
+        <ul>
+          {job.points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+        {job.stack && (
+          <p class="stack">
+            <b>{strings.resume.stackLabel}:</b> {job.stack}
+          </p>
+        )}
+      </section>
+    ))}
+
+    <h2>{strings.resume.headings.projects}</h2>
+    {strings.resume.projects.map((project) => (
+      <p class="project">
+        <b>{project.name}</b> ({project.stack}): {project.description}
+      </p>
+    ))}
+
+    <h2>{strings.resume.headings.education}</h2>
+    {strings.resume.education.map((entry) => (
+      <p class="row">
+        <span>{entry.detail}</span>
+        <span>{entry.when}</span>
+      </p>
+    ))}
+
+    <h2>{strings.resume.headings.languages}</h2>
+    <p>{strings.resume.languagesText}</p>
+  </article>
+</div>
+
+<script>
+  const bindPrintButton = (): void => {
+    const button = document.querySelector<HTMLButtonElement>('[data-print]')
+
+    if (!button || button.dataset.initialized === 'true') {
+      return
+    }
+
+    button.dataset.initialized = 'true'
+    button.addEventListener('click', () => window.print())
+  }
+
+  document.addEventListener('astro:page-load', bindPrintButton)
+</script>
+
+<style>
+  .paper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .paper-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .paper-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.125rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--docs-ink);
+    color: var(--docs-ink);
+    font: 500 0.75rem/1 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .paper-button:hover {
+    background: var(--docs-sunken);
+  }
+
+  .paper-button[data-main] {
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  .paper-button[data-main]:hover {
+    background: var(--docs-accent);
+    color: var(--docs-on-accent);
+  }
+
+  .paper {
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-paper);
+    box-shadow: 0 0.75rem 1.5rem -0.75rem var(--docs-shade);
+    color: var(--docs-ink);
+    font-family: var(--docs-font-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-ligatures: none;
+  }
+
+  .paper h2.name {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 700 2rem/1.15 var(--docs-font-display);
+    text-transform: none;
+  }
+
+  .role {
+    margin: 0.25rem 0 0.5rem;
+    color: var(--docs-ink);
+    font-weight: 700;
+  }
+
+  .contact {
+    margin: 0;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.6 var(--docs-font-mono);
+  }
+
+  .paper a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .paper a:hover {
+    text-decoration: underline;
+  }
+
+  .paper h2 {
+    margin: 1.625rem 0 0.625rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1.5px solid var(--docs-ink);
+    font: 700 0.9375rem/1.3 var(--docs-font-display);
+  }
+
+  .paper p {
+    margin: 0 0 0.25rem;
+  }
+
+  .job + .job {
+    margin-top: 1.125rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 0.75rem;
+  }
+
+  .row span:last-child {
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.6 var(--docs-font-mono);
+    white-space: nowrap;
+  }
+
+  .scope,
+  .stack {
+    color: var(--docs-muted);
+  }
+
+  ul {
+    margin: 0.375rem 0 0.5rem;
+    padding-left: 1.125rem;
+    list-style: square;
+  }
+
+  li {
+    margin: 0 0 0.25rem;
+  }
+
+  li::marker {
+    color: var(--docs-accent);
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 9mm 12mm 8mm 12mm;
+    }
+
+    .paper-bar {
+      display: none;
+    }
+
+    .paper {
+      padding: 0;
+      border: 0;
+      background: #ffffff;
+      box-shadow: none;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.26;
+    }
+
+    .paper h2.name {
+      margin: 0;
+      border: 0;
+      font:
+        700 19pt/1.15 Arial,
+        Helvetica,
+        sans-serif;
+    }
+
+    .paper :is(.role, .contact, .scope, .stack, .row span:last-child) {
+      color: #000000;
+      font-family: inherit;
+    }
+
+    .paper .row span:last-child {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .scope {
+      font-style: italic;
+    }
+
+    .role {
+      margin: 1px 0 2px;
+      font-size: 10.6pt;
+    }
+
+    .contact,
+    .stack {
+      font-size: 9pt;
+    }
+
+    .paper h2 {
+      margin: 7px 0 3px;
+      padding-bottom: 1px;
+      border-bottom: 1px solid #000000;
+      font:
+        700 9.8pt/1.2 Arial,
+        Helvetica,
+        sans-serif;
+      text-transform: uppercase;
+    }
+
+    .paper p,
+    .project {
+      margin: 0 0 2px;
+    }
+
+    .skill,
+    .row,
+    .scope {
+      margin: 0 0 1px;
+    }
+
+    .job,
+    .job + .job {
+      margin-top: 4px;
+    }
+
+    ul {
+      margin: 1px 0;
+      padding-left: 13px;
+    }
+
+    li {
+      margin: 0 0 1.5px;
+    }
+  }
+</style>

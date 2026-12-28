@@ -1,6 +1,6 @@
 # 0019. Dither decoration drawn on the main thread
 
-- **Status:** Accepted
+- **Status:** Superseded by [0020](0020-documentation-site-on-a-device.md)
 - **Date:** 2026-12-14
 
 ## Context

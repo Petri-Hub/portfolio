@@ -1,0 +1,263 @@
+---
+import Bars from './Bars.astro'
+import DotText from './DotText.astro'
+import PixelIcon from './PixelIcon.astro'
+import type { AgentCoding, AgentCommit } from '@/types/agent.types'
+import type { AgentRecord } from '@/types/content.types'
+import type { PullRequestCount } from '@/types/github.types'
+import type { Strings } from '@/types/i18n.types'
+import { toBars, toWeeks } from '@/utils/chart.utils'
+import { formatHours } from '@/utils/coding.utils'
+import { formatShortDate } from '@/utils/date.utils'
+import { toShortDuration } from '@/utils/dots.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  agent: AgentRecord
+  coding?: AgentCoding
+  pullRequests: PullRequestCount
+  commits: readonly AgentCommit[]
+  strings: Strings['pages']['agents']
+  now: string
+  tag: string
+  /** The most seconds in one week by any of the agents. */
+  scale: number
+  /** With `{value}`. */
+  peakText: string
+}
+
+const { agent, coding, pullRequests, commits, strings, now, tag, scale, peakText } = Astro.props
+const { role, asked, works, more } = strings.items[agent.id]
+const weeks = toBars(
+  toWeeks((coding?.days ?? []).map(({ date, seconds }) => ({ date, value: seconds }))),
+  tag,
+  (seconds) => (seconds === 0 ? '0 h' : formatHours(seconds, tag)),
+)
+---
+
+<article
+  class="agent"
+  id={`agent-${agent.id}`}
+  style={`--tint: ${agent.tint}; --tint-ink: ${agent.tintInk}`}
+>
+  <header>
+    <span class="face">
+      <PixelIcon name={agent.id} size={1.6875} />
+    </span>
+    <div>
+      <h2>{agent.name}</h2>
+      <p>{role}</p>
+    </div>
+  </header>
+
+  <div class="wiring">
+    <div>
+      <h3>{strings.askedLabel}</h3>
+      <ul>
+        {asked.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <span class="wire" aria-hidden="true"></span>
+    <div>
+      <h3>{strings.worksLabel}</h3>
+      <ul>
+        {works.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {coding && (
+    <>
+      <div class="reading">
+        <DotText text={toShortDuration(coding.allSeconds)} height={1.75} />
+        <span>{strings.codingUnit}</span>
+      </div>
+      <Bars
+        label={strings.chart}
+        items={weeks}
+        total=""
+        startLabel={weeks[0]?.when ?? ''}
+        endLabel={now}
+        height={4}
+        scale={scale}
+        peak={fillTemplate(peakText, {
+          value: formatHours(Math.max(0, ...weeks.map(({ value }) => value)), tag),
+        })}
+      />
+    </>
+  )}
+
+  <p class="pulls">{fillTemplate(strings.pullRequests, pullRequests)}</p>
+
+  {commits.length > 0 && (
+    <ul class="commits" aria-label={strings.latest}>
+      {commits.slice(0, 3).map(({ url, message, date }) => (
+        <li>
+          <a href={url} lang="en" target="_blank" rel="noopener noreferrer">
+            {message}
+          </a>
+          <span>{formatShortDate(date.slice(0, 10), tag)}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <a class="more" href={agent.repositoryUrl} target="_blank" rel="noopener noreferrer">
+    {more} ↗
+  </a>
+</article>
+
+<style>
+  .agent {
+    /* The red of Pepper is too dark for the thin bars at night. */
+    --docs-chart: light-dark(var(--tint), oklch(from var(--tint) max(l, 0.6) c h));
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    min-width: 0;
+    padding: 1rem 1.125rem 1.125rem;
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-paper);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .face {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: var(--tint);
+    color: var(--tint-ink);
+  }
+
+  .agent h2 {
+    font-size: 1.25rem;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--docs-muted);
+  }
+
+  /* Who asks on one side, and what the agent can reach on the other. */
+  .wiring {
+    display: grid;
+    grid-template-columns: auto minmax(1.5rem, 1fr) auto;
+    gap: 0.75rem;
+    min-height: 8.25rem;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .wiring h3 {
+    margin: 0 0 0.375rem;
+    color: var(--docs-faint);
+    font: inherit;
+  }
+
+  .wiring ul {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wiring li {
+    padding: 0 0.4375rem;
+    border: 1px solid var(--docs-rule-strong);
+    color: var(--docs-ink);
+  }
+
+  .wire {
+    position: relative;
+    align-self: start;
+    height: 1px;
+    margin-top: 2.0625rem;
+    background: var(--docs-rule-strong);
+  }
+
+  .wire::after {
+    content: '';
+    position: absolute;
+    top: -0.1875rem;
+    right: 0;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--docs-signal);
+  }
+
+  .reading {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--docs-rule);
+    color: var(--docs-ink);
+  }
+
+  .reading span,
+  .pulls {
+    margin: 0;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.2 var(--docs-font-mono);
+  }
+
+  .commits {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--docs-rule);
+    list-style: none;
+  }
+
+  .commits li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4375rem 0;
+    border-bottom: 1px solid var(--docs-rule);
+    font-size: 0.8125rem;
+  }
+
+  .commits a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--docs-ink);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .commits a:hover {
+    text-decoration: underline;
+  }
+
+  .commits span {
+    flex: none;
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.6 var(--docs-font-mono);
+    white-space: nowrap;
+  }
+
+  .more {
+    margin-top: auto;
+    color: var(--docs-accent);
+    font: 500 0.75rem/1.5 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
+</style>

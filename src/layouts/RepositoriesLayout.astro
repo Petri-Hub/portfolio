@@ -1,0 +1,358 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { projectOrder } from '@/data/home.data'
+import { getStrings } from '@/i18n/strings'
+import { getGithubProjects } from '@/services/github.service'
+import { toLanguage } from '@/utils/locale.utils'
+import { getProjectPath, getRepositoryEmoji } from '@/utils/project.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const text = strings.pages.repositories
+const projects = await getGithubProjects()
+
+const featured = new Set<string>(projectOrder)
+const years = projects.map(({ createdAt }) => new Date(createdAt).getFullYear())
+const firstYear = Math.min(...years)
+const start = Date.UTC(firstYear, 0, 1)
+const end = Date.now()
+const toShare = (date: number): number => (date - start) / (end - start)
+const marks = Array.from({ length: new Date(end).getFullYear() - firstYear + 1 }, (_, index) => ({
+  year: firstYear + index,
+  at: toShare(Date.UTC(firstYear + index, 0, 1)),
+}))
+
+const rows = projects
+  .toSorted((a, b) => b.pushedAt.localeCompare(a.pushedAt))
+  .map((project) => {
+    const emoji = getRepositoryEmoji(project.description)
+
+    return {
+      ...project,
+      emoji,
+      text: project.description?.slice(emoji?.length ?? 0).trim(),
+      isFeatured: featured.has(project.name),
+      from: toShare(Date.parse(project.createdAt)),
+      to: toShare(Date.parse(project.pushedAt)),
+    }
+  })
+
+const languageCounts = new Map<string, number>()
+
+for (const { language } of rows) {
+  if (language) {
+    languageCounts.set(language, (languageCounts.get(language) ?? 0) + 1)
+  }
+}
+
+const filters = [...languageCounts].toSorted(([, a], [, b]) => b - a)
+---
+
+<DocsLayout
+  section="projects"
+  title={text.title}
+  path="projects/all"
+  trail={[
+    {
+      label: strings.home.docs.sectionLabels.projects,
+      href: getRelativeLocaleUrl(language, 'projects'),
+    },
+  ]}
+  description={text.description}
+>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="repositories" size={1.4375} />
+        <h1>{text.title}</h1>
+      </div>
+    </div>
+
+    <p class="page-lead">{fillTemplate(text.lead, { count: rows.length })}</p>
+
+    <div class="filters" role="group" aria-label={text.filterLabel}>
+      <button type="button" aria-pressed="true" data-language="">
+        {text.all} <span>{rows.length}</span>
+      </button>
+      {filters.map(([name, count]) => (
+        <button type="button" aria-pressed="false" data-language={name}>
+          {name} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="legend">
+      <span>
+        <i class="mark" />
+        {text.shownFirst}
+      </span>
+      <span>
+        <i class="bar" />
+        {text.timeColumn}
+      </span>
+    </p>
+
+    <div class="head" aria-hidden="true">
+      <span>{text.nameColumn}</span>
+      <div class="years">
+        {marks.map(({ year, at }) => (
+          <span style={`--at: ${at}`}>{year}</span>
+        ))}
+      </div>
+    </div>
+    <ul class="repositories">
+      {rows.map(({ name, emoji, text: about, language: code, isFeatured, from, to }) => (
+        <li data-repository={code ?? ''}>
+          <span class="emoji" aria-hidden="true">
+            {emoji ?? <PixelIcon name="repositories" size={1.125} />}
+          </span>
+          <div class="about">
+            <a href={getRelativeLocaleUrl(language, getProjectPath(name))}>{name}</a>
+            {isFeatured && <i class="mark" title={text.shownFirst} />}
+            <p lang="en">{about}</p>
+          </div>
+          <div class="life" title={text.timeColumn}>
+            <i style={`--from: ${from}; --to: ${to}`}></i>
+            <span>{code}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</DocsLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('[data-language]')]
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-repository]')]
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const { language } = button.dataset
+
+        buttons.forEach((other) => other.setAttribute('aria-pressed', `${other === button}`))
+        rows.forEach((row) => {
+          row.hidden = Boolean(language) && row.dataset.repository !== language
+        })
+      })
+    })
+  })
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filters button {
+    padding: 0.1875rem 0.5625rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-paper);
+    color: var(--docs-ink);
+    font: 500 0.75rem/1.5 var(--docs-font-mono);
+  }
+
+  .filters button:hover {
+    border-color: var(--docs-ink);
+  }
+
+  .filters span {
+    color: var(--docs-faint);
+  }
+
+  .filters [aria-pressed='true'],
+  .filters [aria-pressed='true'] span {
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  .head,
+  .repositories li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .head {
+    padding-bottom: 0.375rem;
+    border-bottom: 1.5px solid var(--docs-ink);
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .head > span {
+    grid-column: 1 / 3;
+  }
+
+  .years {
+    position: relative;
+  }
+
+  .years span {
+    position: absolute;
+    left: min(calc(var(--at) * 100%), calc(100% - 4ch));
+    white-space: nowrap;
+  }
+
+  .repositories {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .repositories li {
+    position: relative;
+    align-items: start;
+    padding: 0.6875rem 0;
+    border-bottom: 1px solid var(--docs-rule);
+  }
+
+  .repositories li[hidden] {
+    display: none;
+  }
+
+  .emoji {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .about a {
+    color: var(--docs-ink);
+    font: 700 0.8125rem/1.5 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  /* The whole row leads to the project. */
+  .about a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .repositories li:hover a {
+    color: var(--docs-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .mark {
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-left: 0.5rem;
+    background: var(--docs-signal);
+  }
+
+  .about p {
+    margin: 0;
+    color: var(--docs-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  /* From its first day to its last change, on the same scale for all of them. */
+  .life {
+    padding-top: 0.375rem;
+  }
+
+  .life i {
+    display: block;
+    height: 0.5625rem;
+    background:
+      linear-gradient(var(--docs-ink), var(--docs-ink)) calc(var(--from) * 100%) 0 / 0 100%
+        no-repeat,
+      linear-gradient(90deg, var(--docs-rule-strong) 1px, transparent 1px) 0 100% / 5% 45%;
+    position: relative;
+  }
+
+  .life i::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--from) * 100%);
+    width: max(3px, (var(--to) - var(--from)) * 100%);
+    background: var(--docs-ink);
+  }
+
+  .repositories li:hover .life i::after {
+    background: var(--docs-accent);
+  }
+
+  .life span {
+    display: block;
+    margin-top: 0.3125rem;
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.3 var(--docs-font-mono);
+  }
+
+  @media (width <= 47.99rem) {
+    .head,
+    .repositories li {
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+    }
+
+    .head > span {
+      display: none;
+    }
+
+    .years {
+      grid-column: 2;
+      height: 1.4em;
+    }
+
+    .repositories li {
+      row-gap: 0.25rem;
+    }
+
+    .life {
+      grid-column: 2;
+    }
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 1.25rem;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .legend .mark {
+    margin: 0;
+  }
+
+  .legend .bar {
+    width: 1.5rem;
+    height: 0.5625rem;
+    background: var(--docs-ink);
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (forced-colors: active) {
+    .filters [aria-pressed='true'] {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    .life i::after,
+    .legend .bar,
+    .mark {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

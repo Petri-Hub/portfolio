@@ -1,6 +1,6 @@
 # 0013. Self-hosted fonts for Geologica, Golos Text and JetBrains Mono
 
-- **Status:** Accepted
+- **Status:** Superseded by [0022](0022-field-manual-tokens-and-fonts.md)
 - **Date:** 2026-12-09
 
 ## Context

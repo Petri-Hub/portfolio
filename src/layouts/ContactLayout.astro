@@ -1,34 +1,355 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import ContactWindow from '@/components/contact/ContactWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { profile, profileLinks } from '@/data/profile.data'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
+import { fillTemplate } from '@/utils/text.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'contact'),
-  'en-us': getRelativeLocaleUrl('en-us', 'contact'),
-}
-
-const contactApp = desktopApps.contact
+const { contact } = strings
+const text = strings.pages.contact
+const hoursPerDay = 24
+const clocks = [
+  { id: 'mine', label: text.mine },
+  { id: 'yours', label: text.yours },
+]
 ---
 
-<DesktopLayout
-  title={strings.contact.title}
-  description={strings.contact.description}
-  alternates={alternates}
-  activeApp="contact"
-  window={{
-    title: strings.apps.contact.title,
-    icon: contactApp.icon,
-    width: contactApp.size[0],
-    height: contactApp.size[1],
-  }}
->
-  <ContactWindow strings={strings} />
-</DesktopLayout>
+<DocsLayout title={contact.title} path="contact" description={contact.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="contact" size={1.4375} />
+        <h1>{contact.title}</h1>
+      </div>
+    </div>
+    <p class="page-lead">{text.lead}</p>
+
+    <div class="contact">
+      <form
+        class="letter"
+        data-letter={profile.email}
+        data-opening={contact.toasts.openingMailTitle}
+      >
+        <p class="line">
+          <span>{contact.toLabel}</span>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </p>
+        <label class="line">
+          <span>{contact.subjectLabel}</span>
+          <input name="subject" value={contact.defaultSubject} autocomplete="off" />
+        </label>
+        <textarea
+          name="body"
+          aria-label={contact.messageLabel}
+          rows="10"
+        >{contact.defaultBody}</textarea>
+        <div class="actions">
+          <button type="submit" class="send">
+            {contact.sendAction}
+          </button>
+          <button type="button" class="copy" data-copy-email={profile.email}>
+            {contact.copyAction}
+          </button>
+        </div>
+      </form>
+
+      <div class="beside">
+        <section
+          class="clocks"
+          data-clocks={profile.timezone}
+          data-same={text.same}
+          data-ahead={text.ahead}
+          data-behind={text.behind}
+        >
+          <h2>{text.timeHeading}</h2>
+          {clocks.map(({ id, label }) => (
+            <div class="clock" data-clock={id}>
+              <span>{label}</span>
+              <span class="day" aria-hidden="true">
+                {Array.from({ length: hoursPerDay }, (_, hour) => (
+                  <i data-night={hour < 7 || hour > 21 ? '' : undefined}></i>
+                ))}
+              </span>
+              <strong>--:--</strong>
+            </div>
+          ))}
+          <p data-clocks-note>&nbsp;</p>
+        </section>
+
+        <ul class="places">
+          {profileLinks.map(({ id, name, href }) => (
+            <li>
+              <a href={fillTemplate(href, { language })} target="_blank" rel="noopener noreferrer">
+                {name} ↗
+              </a>
+              <span>{contact.links[id]}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</DocsLayout>
+
+<script>
+  import { fillTemplate } from '@/utils/text.utils'
+
+  const minutesPerDay = 1440
+  const millisecondsPerHalfHour = 1_800_000
+
+  const readClock = (now: Date, timeZone?: string): { text: string; minutes: number } => {
+    const text = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone,
+    }).format(now)
+    const [hours = 0, minutes = 0] = text.split(':').map(Number)
+
+    return { text, minutes: hours * 60 + minutes }
+  }
+
+  /** Has the date too, because the other side of the world can be on another day. */
+  const readLocalTime = (now: Date, timeZone?: string): number => {
+    return Date.parse(now.toLocaleString('en-US', { timeZone }))
+  }
+
+  const showClocks = (clocks: HTMLElement): void => {
+    const now = new Date()
+    const mine = readClock(now, clocks.dataset.clocks)
+    const yours = readClock(now)
+
+    Object.entries({ mine, yours }).forEach(([id, { text, minutes }]) => {
+      const clock = clocks.querySelector<HTMLElement>(`[data-clock="${id}"]`)
+      clock?.style.setProperty('--now', `${minutes / minutesPerDay}`)
+
+      if (clock?.lastElementChild) {
+        clock.lastElementChild.textContent = text
+      }
+    })
+
+    const apart = readLocalTime(now) - readLocalTime(now, clocks.dataset.clocks)
+    const hours = Math.abs(Math.round(apart / millisecondsPerHalfHour) / 2)
+    const template = apart > 0 ? clocks.dataset.ahead : clocks.dataset.behind
+    const note = clocks.querySelector('[data-clocks-note]')
+
+    if (note) {
+      note.textContent =
+        hours === 0 ? (clocks.dataset.same ?? '') : fillTemplate(template ?? '', { hours })
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const clocks = document.querySelector<HTMLElement>('[data-clocks]')
+    const letter = document.querySelector<HTMLFormElement>('[data-letter]')
+
+    if (!clocks || !letter) {
+      return
+    }
+
+    showClocks(clocks)
+    const timer = window.setInterval(() => showClocks(clocks), 10000)
+    document.addEventListener('astro:before-swap', () => window.clearInterval(timer), {
+      once: true,
+    })
+
+    letter.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const data = new FormData(letter)
+      const subject = encodeURIComponent(`${data.get('subject') ?? ''}`)
+      const body = encodeURIComponent(`${data.get('body') ?? ''}`)
+
+      location.href = `mailto:${letter.dataset.letter}?subject=${subject}&body=${body}`
+      document.dispatchEvent(
+        new CustomEvent('petri:toast', { detail: { title: letter.dataset.opening } }),
+      )
+    })
+  })
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .letter {
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-paper);
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--docs-rule);
+    font: 500 0.8125rem/2.75rem var(--docs-font-mono);
+  }
+
+  .line span {
+    color: var(--docs-faint);
+  }
+
+  .line a {
+    padding-block: 0.5rem;
+    color: var(--docs-ink);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .line input {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: var(--docs-ink);
+    font: inherit;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    border: 0;
+    background: none;
+    color: var(--docs-ink);
+    font: 400 0.9375rem/1.6 var(--docs-font-text);
+    resize: vertical;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .actions button {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--docs-ink);
+    font: 500 0.75rem/1 var(--docs-font-mono);
+  }
+
+  .send {
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  .send:hover {
+    background: var(--docs-accent);
+    color: var(--docs-on-accent);
+  }
+
+  .copy {
+    color: var(--docs-ink);
+  }
+
+  .copy:hover {
+    background: var(--docs-sunken);
+  }
+
+  .clocks h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .clock {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.625rem;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .clock strong {
+    color: var(--docs-ink);
+  }
+
+  /* The day in hours, with a needle on the time it is there. */
+  .day {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 1.25rem;
+  }
+
+  .day i {
+    flex: 1;
+    background: var(--docs-heat-2);
+  }
+
+  .day i[data-night] {
+    background: var(--docs-ink);
+  }
+
+  .day::after {
+    content: '';
+    position: absolute;
+    inset-block: -0.25rem;
+    left: calc(var(--now, 0) * 100%);
+    width: 2px;
+    background: var(--docs-signal);
+  }
+
+  .clocks p {
+    margin: 0;
+    color: var(--docs-muted);
+    font-size: 0.8125rem;
+  }
+
+  .places {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.75rem 0 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--docs-rule);
+    list-style: none;
+  }
+
+  .places a {
+    display: block;
+    color: var(--docs-accent);
+    font: 700 0.8125rem/1.5 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .places a:hover {
+    text-decoration: underline;
+  }
+
+  .places span {
+    color: var(--docs-muted);
+    font-size: 0.8125rem;
+  }
+
+  @media (width <= 55rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .day i {
+      border: 1px solid CanvasText;
+    }
+
+    .day i[data-night] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .day::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+</style>
