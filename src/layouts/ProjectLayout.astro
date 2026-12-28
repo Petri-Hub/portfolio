@@ -9,7 +9,6 @@ import { featuredProjects, projectEmojis } from '@/data/project.data'
 import { getStrings } from '@/i18n/strings'
 import { getCommitHistory, getGithubProjects, getReadmeMarkdown } from '@/services/github.service'
 import type { ProjectLink } from '@/types/content.types'
-import type { ReadmeResult } from '@/types/project.types'
 import { toBars } from '@/utils/chart.utils'
 import { formatMonthYear, formatShortDate } from '@/utils/date.utils'
 import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
@@ -30,23 +29,12 @@ const text = strings.pages.project
 const number = new Intl.NumberFormat(tag)
 const percent = new Intl.NumberFormat(tag, { style: 'percent' })
 
-const loadReadme = async (): Promise<ReadmeResult> => {
-  try {
-    const markdown = await getReadmeMarkdown(repository)
-
-    return markdown === undefined
-      ? { status: 'missing' }
-      : { status: 'ready', html: await renderReadme(markdown, repository) }
-  } catch {
-    return { status: 'failed' }
-  }
-}
-
-const [projects, readme] = await Promise.all([getGithubProjects().catch(() => []), loadReadme()])
+const [projects, markdown] = await Promise.all([getGithubProjects(), getReadmeMarkdown(repository)])
+const readmeHtml = markdown && (await renderReadme(markdown, repository))
 
 const project = projects.find(({ name }) => name === repository)
 const commits = project
-  ? await getCommitHistory(repository, project.createdAt, project.pushedAt).catch(() => [])
+  ? await getCommitHistory(repository, project.createdAt, project.pushedAt)
   : []
 const featured = featuredProjects.find(({ id }) => id === repository)
 const story = featured && strings.home.projects[featured.id]
@@ -179,7 +167,7 @@ const projectsUrl = getRelativeLocaleUrl(language, 'projects')
     <h2 class="part-title">{text.readme}</h2>
     <div class="readme" lang="en">
       <PeekBox openLabel={text.readMore}>
-        <ProjectReadme repository={repository} readme={readme} strings={strings} />
+        <ProjectReadme repository={repository} html={readmeHtml} strings={strings} />
       </PeekBox>
     </div>
   </div>

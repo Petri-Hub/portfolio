@@ -18,15 +18,14 @@ type Props = {
   language: Language
   strings: Pick<
     Strings,
-    'home' | 'pages' | 'desktop' | 'projects' | 'experience' | 'stack' | 'contact' | 'trash'
+    'home' | 'pages' | 'shell' | 'projects' | 'experience' | 'stack' | 'contact' | 'trash'
   >
   repositories?: readonly GithubProject[]
-  closeHref?: string
 }
 
-const { language, strings, repositories = [], closeHref } = Astro.props
+const { language, strings, repositories = [] } = Astro.props
 
-const palette = strings.desktop.palette
+const palette = strings.shell.palette
 
 const getPageUrl = (path: string, place = ''): string => {
   return `${getRelativeLocaleUrl(language, path)}${place}`
@@ -39,7 +38,7 @@ const link = (href: string, isExternal = false): PaletteItem['target'] => {
 const items: readonly PaletteItem[] = [
   ...docsSections.map(({ id, path }): PaletteItem => ({
     id: `page-${id}`,
-    group: 'windows',
+    group: 'pages',
     label: strings.home.docs.sectionLabels[id],
     icon: id,
     keywords: `${id} ${path} ${id === 'overview' ? 'readme home' : strings.home.docs.routes[id]}`,
@@ -47,7 +46,7 @@ const items: readonly PaletteItem[] = [
   })),
   ...docsApps.map(({ id, path }): PaletteItem => ({
     id: `app-${id}`,
-    group: 'windows',
+    group: 'pages',
     label: strings.pages.apps.items[id].title,
     icon: id,
     keywords: `${id} ${strings.pages.apps.items[id].text} ${id === 'resume' ? 'cv pdf curriculum curriculo' : ''}`,
@@ -165,18 +164,6 @@ const items: readonly PaletteItem[] = [
     keywords: palette.keywords.switchToNight,
     target: { kind: 'action', action: 'theme', when: 'light' },
   },
-  ...(closeHref
-    ? [
-        {
-          id: 'action-close-window',
-          group: 'actions',
-          label: palette.actions.closeWindow,
-          icon: 'overview',
-          keywords: palette.keywords.closeWindow,
-          target: { kind: 'action', action: 'close-window' },
-        } satisfies PaletteItem,
-      ]
-    : []),
   ...profileLinks.map((profileLink): PaletteItem => {
     return {
       id: `link-${profileLink.id}`,
@@ -190,7 +177,7 @@ const items: readonly PaletteItem[] = [
 ]
 
 const groupIds: readonly PaletteGroupId[] = [
-  'windows',
+  'pages',
   'projects',
   'experience',
   'stack',
@@ -224,7 +211,6 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
   aria-label={palette.dialogLabel}
   data-palette
   data-email={profile.email}
-  data-close-href={closeHref}
   data-copied-title={strings.contact.toasts.copiedTitle}
   data-copy-failed-title={strings.contact.toasts.copyFailedTitle}
 >
@@ -432,8 +418,6 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
         void copyEmail()
       } else if (paletteAction === 'theme') {
         document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click()
-      } else if (paletteAction === 'close-window' && dialog.dataset.closeHref) {
-        void navigate(dialog.dataset.closeHref)
       }
     }
 

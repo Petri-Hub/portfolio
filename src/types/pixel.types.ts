@@ -15,6 +15,7 @@ export type PixelIconId =
   | 'moon'
   | 'search'
   | 'menu'
+  | 'close'
   | 'github'
   | 'linkedin'
 

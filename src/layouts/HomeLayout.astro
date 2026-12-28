@@ -10,7 +10,7 @@ import PixelIcon from '@/components/home/PixelIcon.astro'
 import Scale from '@/components/home/Scale.astro'
 import Tile from '@/components/home/Tile.astro'
 import Wave from '@/components/home/Wave.astro'
-import StructuredData from '@/components/StructuredData.astro'
+import StructuredData from '@/components/head/StructuredData.astro'
 import { agents } from '@/data/agent.data'
 import { docsSections, projectOrder } from '@/data/home.data'
 import { homelabServices } from '@/data/homelab.data'
@@ -36,7 +36,7 @@ const { tag } = getLanguageDetails(language)
 const [coding, lab, projects, agentSeconds] = await Promise.all([
   getCodingStats().catch(() => undefined),
   getLabStatus().catch(() => undefined),
-  getGithubProjects().catch(() => []),
+  getGithubProjects(),
   Promise.all(
     agents.map(({ id }) =>
       getAgentCoding(id).then(
@@ -75,7 +75,7 @@ const reasonLinks: readonly { id: ReadmeTraitId; href: string }[] = [
   { id: 'ownership', href: experienceUrl },
 ]
 const greetings = Object.fromEntries(
-  Object.entries(strings.desktop.greetings).map(([time, text]) => [`data-${time}`, text]),
+  Object.entries(strings.shell.greetings).map(([time, text]) => [`data-${time}`, text]),
 )
 
 const now = Math.max(...jobs.map(({ endYear }) => endYear))
@@ -146,7 +146,7 @@ const structuredData = {
       <div>
         <p class="hello">
           <span data-greeting {...greetings}>
-            {strings.desktop.greetings.afternoon}
+            {strings.shell.greetings.afternoon}
           </span>{' '}
           {strings.readme.greetingSuffix}
         </p>
@@ -271,12 +271,10 @@ const structuredData = {
     </Tile>
 
     <Tile {...getRoute('projects')}>
-      {projects.length > 0 && (
-        <div class="face-row">
-          <DotText text={`${projects.length}`} />
-          <span class="face-unit">{strings.home.docs.faces.projects}</span>
-        </div>
-      )}
+      <div class="face-row">
+        <DotText text={`${projects.length}`} />
+        <span class="face-unit">{strings.home.docs.faces.projects}</span>
+      </div>
       <div class="face-row face-icons">
         <span class="emojis" aria-hidden="true">
           {projectOrder.map((id) => (

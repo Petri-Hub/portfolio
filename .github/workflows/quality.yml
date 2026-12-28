@@ -30,6 +30,8 @@ jobs:
         run: pnpm lint
 
       - name: Type-check and build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm build
 
       - name: Stand in for the Vercel analytics script, which only Vercel serves

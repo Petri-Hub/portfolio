@@ -1,12 +1,11 @@
 ---
-import { projectOrder } from '@/data/home.data'
 import ProjectLayout from '@/layouts/ProjectLayout.astro'
 import { getPublicRepositoryNames } from '@/services/github.service'
 
 export const getStaticPaths = async () => {
-  const names = await getPublicRepositoryNames().catch(() => [])
+  const names = await getPublicRepositoryNames()
 
-  return [...new Set([...projectOrder, ...names])].map((repo) => ({ params: { repo } }))
+  return [...names].map((repo) => ({ params: { repo } }))
 }
 ---
 

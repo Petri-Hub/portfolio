@@ -1,9 +1,9 @@
 import type { Strings } from './i18n.types'
 import type { PixelIconId } from './pixel.types'
 
-export type PaletteGroupId = keyof Strings['desktop']['palette']['groups']
+export type PaletteGroupId = keyof Strings['shell']['palette']['groups']
 
-type PaletteAction = 'copy-email' | 'theme' | 'close-window'
+type PaletteAction = 'copy-email' | 'theme'
 
 type PaletteTarget =
   | { kind: 'link'; href: string; isExternal: boolean }

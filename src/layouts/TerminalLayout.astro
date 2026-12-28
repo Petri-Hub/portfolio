@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import DocsLayout from './DocsLayout.astro'
-import TerminalWindow from '@/components/terminal/TerminalWindow.astro'
+import Terminal from '@/components/terminal/Terminal.astro'
 import { docsApps, docsSections } from '@/data/home.data'
 import { getStrings } from '@/i18n/strings'
 import { getLabStatus } from '@/services/gatus.service'
@@ -35,7 +35,7 @@ const apps: readonly TerminalApp[] = [
 const [coding, status, repositories] = await Promise.all([
   getCodingStats().catch(() => undefined),
   getLabStatus().catch(() => undefined),
-  getGithubProjects().catch(() => []),
+  getGithubProjects(),
 ])
 ---
 
@@ -46,7 +46,7 @@ const [coding, status, repositories] = await Promise.all([
   description={strings.terminal.description}
   isFilled
 >
-  <TerminalWindow
+  <Terminal
     language={language}
     strings={strings}
     apps={apps}

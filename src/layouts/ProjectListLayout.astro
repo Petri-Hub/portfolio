@@ -7,7 +7,6 @@ import PostSheet from '@/components/home/PostSheet.astro'
 import ProjectScene from '@/components/home/ProjectScene.astro'
 import RepositoryCard from '@/components/home/RepositoryCard.astro'
 import { agents } from '@/data/agent.data'
-import { desktopApps } from '@/data/desktop.data'
 import {
   demiurgeAgents,
   moreProjects,
@@ -37,15 +36,15 @@ const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 const { tag } = getLanguageDetails(language)
 const formatDate = (date: string): string => formatShortDate(date.slice(0, 10), tag)
-const stackUrl = getRelativeLocaleUrl(language, desktopApps.stack.slug)
+const stackUrl = getRelativeLocaleUrl(language, 'stack')
 
 const [lab, posts, agentWork] = await Promise.all([
   getLabStatus().catch(() => undefined),
-  getBlogPosts(language).catch(() => []),
+  getBlogPosts(language),
   Promise.all(
     agents.map(async ({ id, name, botLogin }) => {
       const [commits, hours] = await Promise.all([
-        getAgentCommits(botLogin).catch(() => []),
+        getAgentCommits(botLogin),
         getAgentCoding(id).catch(() => undefined),
       ])
 
@@ -54,10 +53,7 @@ const [lab, posts, agentWork] = await Promise.all([
   ),
 ])
 
-const [repositories, openSource] = await Promise.all([
-  getGithubProjects().catch(() => []),
-  getOpenSourceItems().catch(() => []),
-])
+const [repositories, openSource] = await Promise.all([getGithubProjects(), getOpenSourceItems()])
 const more = moreProjects.flatMap((name) =>
   repositories.filter((repository) => repository.name === name),
 )
@@ -226,10 +222,8 @@ const [latestPost, ...olderPosts] = posts
                     <div class="aside-head">
                       <strong>{strings.home.docs.latestPostLabel}</strong>
                     </div>
-                    {latestPost ? (
+                    {latestPost && (
                       <PostSheet post={latestPost} date={formatDate(latestPost.date)} />
-                    ) : (
-                      <p class="empty-note">{strings.home.docs.noPostsLabel}</p>
                     )}
                     {olderPosts.length > 0 && (
                       <ul class="post-list">
@@ -311,13 +305,9 @@ const [latestPost, ...olderPosts] = posts
       </>
     )}
 
-    {openSource.length > 0 && (
-      <>
-        <h2 class="part-title">{strings.pages.repositories.openSource.heading}</h2>
-        <p class="page-lead">{strings.pages.repositories.openSource.lead}</p>
-        <OpenSource items={openSource} strings={strings.pages.repositories.openSource} tag={tag} />
-      </>
-    )}
+    <h2 class="part-title">{strings.pages.repositories.openSource.heading}</h2>
+    <p class="page-lead">{strings.pages.repositories.openSource.lead}</p>
+    <OpenSource items={openSource} strings={strings.pages.repositories.openSource} tag={tag} />
   </div>
 </DocsLayout>
 

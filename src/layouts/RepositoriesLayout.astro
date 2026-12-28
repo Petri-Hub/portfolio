@@ -12,7 +12,7 @@ import { fillTemplate } from '@/utils/text.utils'
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 const text = strings.pages.repositories
-const projects = await getGithubProjects().catch(() => [])
+const projects = await getGithubProjects()
 
 const featured = new Set<string>(projectOrder)
 const years = projects.map(({ createdAt }) => new Date(createdAt).getFullYear())
@@ -71,62 +71,56 @@ const filters = [...languageCounts].toSorted(([, a], [, b]) => b - a)
       </div>
     </div>
 
-    {rows.length === 0 ? (
-      <p class="empty-note">{strings.home.docs.unavailable}</p>
-    ) : (
-      <>
-        <p class="page-lead">{fillTemplate(text.lead, { count: rows.length })}</p>
+    <p class="page-lead">{fillTemplate(text.lead, { count: rows.length })}</p>
 
-        <div class="filters" role="group" aria-label={text.filterLabel}>
-          <button type="button" aria-pressed="true" data-language="">
-            {text.all} <span>{rows.length}</span>
-          </button>
-          {filters.map(([name, count]) => (
-            <button type="button" aria-pressed="false" data-language={name}>
-              {name} <span>{count}</span>
-            </button>
-          ))}
-        </div>
+    <div class="filters" role="group" aria-label={text.filterLabel}>
+      <button type="button" aria-pressed="true" data-language="">
+        {text.all} <span>{rows.length}</span>
+      </button>
+      {filters.map(([name, count]) => (
+        <button type="button" aria-pressed="false" data-language={name}>
+          {name} <span>{count}</span>
+        </button>
+      ))}
+    </div>
 
-        <p class="legend">
-          <span>
-            <i class="mark" />
-            {text.shownFirst}
+    <p class="legend">
+      <span>
+        <i class="mark" />
+        {text.shownFirst}
+      </span>
+      <span>
+        <i class="bar" />
+        {text.timeColumn}
+      </span>
+    </p>
+
+    <div class="head" aria-hidden="true">
+      <span>{text.nameColumn}</span>
+      <div class="years">
+        {marks.map(({ year, at }) => (
+          <span style={`--at: ${at}`}>{year}</span>
+        ))}
+      </div>
+    </div>
+    <ul class="repositories">
+      {rows.map(({ name, emoji, text: about, language: code, isFeatured, from, to }) => (
+        <li data-repository={code ?? ''}>
+          <span class="emoji" aria-hidden="true">
+            {emoji ?? <PixelIcon name="repositories" size={1.125} />}
           </span>
-          <span>
-            <i class="bar" />
-            {text.timeColumn}
-          </span>
-        </p>
-
-        <div class="head" aria-hidden="true">
-          <span>{text.nameColumn}</span>
-          <div class="years">
-            {marks.map(({ year, at }) => (
-              <span style={`--at: ${at}`}>{year}</span>
-            ))}
+          <div class="about">
+            <a href={getRelativeLocaleUrl(language, getProjectPath(name))}>{name}</a>
+            {isFeatured && <i class="mark" title={text.shownFirst} />}
+            <p lang="en">{about}</p>
           </div>
-        </div>
-        <ul class="repositories">
-          {rows.map(({ name, emoji, text: about, language: code, isFeatured, from, to }) => (
-            <li data-repository={code ?? ''}>
-              <span class="emoji" aria-hidden="true">
-                {emoji ?? <PixelIcon name="repositories" size={1.125} />}
-              </span>
-              <div class="about">
-                <a href={getRelativeLocaleUrl(language, getProjectPath(name))}>{name}</a>
-                {isFeatured && <i class="mark" title={text.shownFirst} />}
-                <p lang="en">{about}</p>
-              </div>
-              <div class="life" title={text.timeColumn}>
-                <i style={`--from: ${from}; --to: ${to}`}></i>
-                <span>{code}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
+          <div class="life" title={text.timeColumn}>
+            <i style={`--from: ${from}; --to: ${to}`}></i>
+            <span>{code}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 </DocsLayout>
 

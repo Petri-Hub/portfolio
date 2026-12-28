@@ -2,8 +2,8 @@
 import '@/styles/docs.css'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
-import CommandPalette from '@/components/desktop/CommandPalette.astro'
-import ToastRegion from '@/components/desktop/ToastRegion.astro'
+import CommandPalette from '@/components/shared/CommandPalette.astro'
+import ToastRegion from '@/components/shared/ToastRegion.astro'
 import ContactKeys from '@/components/home/ContactKeys.astro'
 import NowScreen from '@/components/home/NowScreen.astro'
 import Knob from '@/components/home/Knob.astro'
@@ -16,7 +16,6 @@ import AppKeys from '@/components/home/AppKeys.astro'
 import LanguageSwitch from '@/components/home/LanguageSwitch.astro'
 import PixelIcon from '@/components/home/PixelIcon.astro'
 import ReturnKeys from '@/components/home/ReturnKeys.astro'
-import { desktopApps } from '@/data/desktop.data'
 import { dockApps, dockSections, docsApps, docsSections } from '@/data/home.data'
 import { homelabServices } from '@/data/homelab.data'
 import { profile } from '@/data/profile.data'
@@ -26,7 +25,6 @@ import { getLabStatus } from '@/services/gatus.service'
 import { getGithubActivity, getGithubProjects } from '@/services/github.service'
 import { getCodingStats } from '@/services/wakapi.service'
 import type { DocsSectionId } from '@/types/content.types'
-import type { AppId } from '@/types/desktop.types'
 import type { AlternateLanguageLinks } from '@/types/language.types'
 import { formatDuration, formatHourCount } from '@/utils/coding.utils'
 import { formatShortDate } from '@/utils/date.utils'
@@ -101,8 +99,8 @@ const { tag } = getLanguageDetails(language)
 const [lab, coding, github, githubProjects] = await Promise.all([
   getLabStatus().catch(() => undefined),
   getCodingStats().catch(() => undefined),
-  getGithubActivity().catch(() => undefined),
-  getGithubProjects().catch(() => []),
+  getGithubActivity(),
+  getGithubProjects(),
 ])
 const featuredIds = new Set<string>(featuredProjects.map(({ id }) => id))
 const repositories = githubProjects.filter(({ name }) => !featuredIds.has(name))
@@ -125,7 +123,7 @@ const codingReading = coding && {
 /* The year in pieces of two weeks, which is as many bars as fit. */
 const daysPerBar = 14
 const barCount = 26
-const githubReading = github && {
+const githubReading = {
   total: fillTemplate(strings.home.live.commits, {
     count: new Intl.NumberFormat(tag).format(github.totalCommits),
   }),
@@ -139,12 +137,15 @@ const githubReading = github && {
     }),
   ),
 }
-const getPageUrl = (id: AppId): string => getRelativeLocaleUrl(language, desktopApps[id].slug)
 
 const appKeys = [
   { id: 'github' as const, label: 'GitHub', href: profile.githubUrl },
   { id: 'linkedin' as const, label: 'LinkedIn', href: profile.linkedinUrl },
-  { id: 'blog' as const, label: strings.pages.apps.items.blog.title, href: getPageUrl('blog') },
+  {
+    id: 'blog' as const,
+    label: strings.pages.apps.items.blog.title,
+    href: getRelativeLocaleUrl(language, 'blog'),
+  },
   {
     id: 'apps' as const,
     label: strings.pages.apps.title,
@@ -152,8 +153,16 @@ const appKeys = [
   },
 ]
 const contactKeys = [
-  { id: 'contact' as const, label: strings.apps.contact.label, href: getPageUrl('contact') },
-  { id: 'resume' as const, label: strings.apps.resume.label, href: getPageUrl('resume') },
+  {
+    id: 'contact' as const,
+    label: strings.apps.contact.label,
+    href: getRelativeLocaleUrl(language, 'contact'),
+  },
+  {
+    id: 'resume' as const,
+    label: strings.apps.resume.label,
+    href: getRelativeLocaleUrl(language, 'resume'),
+  },
 ]
 ---
 
@@ -205,7 +214,7 @@ const contactKeys = [
     data-services-template={strings.home.docs.checksSummary}
     data-day-label={strings.home.docs.dayModeLabel}
     data-night-label={strings.home.docs.nightModeLabel}
-    data-terminal-url={getPageUrl('terminal')}
+    data-terminal-url={getRelativeLocaleUrl(language, 'terminal')}
     data-copied-label={strings.home.docs.emailCopied}
     data-copy-failed-label={strings.home.docs.copyFailed}
   >
@@ -213,7 +222,7 @@ const contactKeys = [
     <div class="docs-app" data-device>
       <Exterior />
       <a class="skip-link" href="#main-content">
-        {strings.desktop.skipToContent}
+        {strings.shell.skipToContent}
       </a>
 
       <header class="topbar">
@@ -250,7 +259,7 @@ const contactKeys = [
         <div class="bar-actions">
           <button type="button" class="bar-btn search-btn" data-palette-open>
             <span>{strings.home.search}</span>
-            <kbd>{strings.desktop.status.searchShortcut}</kbd>
+            <kbd>{strings.shell.status.searchShortcut}</kbd>
           </button>
           <LanguageSwitch
             current={language}
@@ -290,8 +299,8 @@ const contactKeys = [
             github={githubReading}
             links={{
               server: getRelativeLocaleUrl(language, 'homelab'),
-              coding: getPageUrl('activity'),
-              github: `${getPageUrl('activity')}#activity-github`,
+              coding: getRelativeLocaleUrl(language, 'activity'),
+              github: `${getRelativeLocaleUrl(language, 'activity')}#activity-github`,
             }}
             strings={strings.home.live}
             servicesText={strings.home.docs.checksSummary}
@@ -383,7 +392,7 @@ const contactKeys = [
       </div>
     </div>
 
-    <ToastRegion dismissLabel={strings.desktop.dismissToast} />
+    <ToastRegion dismissLabel={strings.shell.dismissToast} />
     <CommandPalette language={language} strings={strings} repositories={repositories} />
   </div>
 </BaseLayout>

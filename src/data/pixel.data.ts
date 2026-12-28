@@ -244,6 +244,7 @@ export const pixelIcons: Readonly<Record<PixelIconId, readonly string[]>> = {
     '#########',
     '.........',
   ],
+  close: ['.......', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '.......'],
   github: [
     '.#.....#.',
     '.##...##.',

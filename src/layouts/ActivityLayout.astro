@@ -32,7 +32,7 @@ const formatDate = (date: string): string => formatShortDate(date.slice(0, 10), 
 const numberFormat = new Intl.NumberFormat(tag)
 
 const [github, coding] = await Promise.all([
-  getGithubActivity().catch(() => undefined),
+  getGithubActivity(),
   getCodingStats().catch(() => undefined),
 ])
 
@@ -56,9 +56,9 @@ const weekdays = [1, 2, 3, 4, 5, 6, 0].map((weekday) => {
 })
 const mostWeekdaySeconds = Math.max(1, ...weekdays.map(({ seconds }) => seconds))
 
-const activeGithubDays = github ? getActiveContributionDays(github.days).length : 0
-const longestStreak = github ? getLongestStreak(github.days) : 0
-const busiestDay = github ? getBusiestDay(github.days) : undefined
+const activeGithubDays = getActiveContributionDays(github.days).length
+const longestStreak = getLongestStreak(github.days)
+const busiestDay = getBusiestDay(github.days)
 ---
 
 <DocsLayout section="activity" description={strings.activity.description}>
@@ -156,91 +156,83 @@ const busiestDay = github ? getBusiestDay(github.days) : undefined
       <div class="sub-head">
         <h2>{strings.home.activity.github}</h2>
         <span class="section-meta">
-          {github
-            ? `${numberFormat.format(github.totalContributions)} ${strings.home.docs.contributionsUnit}`
-            : '–'}
+          {numberFormat.format(github.totalContributions)} {strings.home.docs.contributionsUnit}
         </span>
       </div>
 
-      {github ? (
-        <>
-          <p class="muted-copy">
-            {fillTemplate(strings.home.activity.githubText, {
-              count: numberFormat.format(github.totalContributions),
-              days: activeGithubDays,
-              date: busiestDay ? formatDate(busiestDay.date) : '–',
-              most: busiestDay ? String(busiestDay.count) : '0',
-            })}
-          </p>
+      <p class="muted-copy">
+        {fillTemplate(strings.home.activity.githubText, {
+          count: numberFormat.format(github.totalContributions),
+          days: activeGithubDays,
+          date: busiestDay ? formatDate(busiestDay.date) : '–',
+          most: busiestDay ? String(busiestDay.count) : '0',
+        })}
+      </p>
 
-          <div class="github-stats">
-            <div>
-              <span>{strings.home.docs.activeDaysLabel}</span>
-              <strong>
-                {activeGithubDays} {strings.home.docs.daysUnit}
-              </strong>
-            </div>
-            <div>
-              <span>{strings.home.docs.longestStreakLabel}</span>
-              <strong>
-                {longestStreak} {strings.home.docs.daysUnit}
-              </strong>
-            </div>
-            <div>
-              <span>{strings.home.docs.busiestDayLabel}</span>
-              <strong>
-                {busiestDay ? `${formatDate(busiestDay.date)} (${busiestDay.count})` : '–'}
-              </strong>
-            </div>
-          </div>
+      <div class="github-stats">
+        <div>
+          <span>{strings.home.docs.activeDaysLabel}</span>
+          <strong>
+            {activeGithubDays} {strings.home.docs.daysUnit}
+          </strong>
+        </div>
+        <div>
+          <span>{strings.home.docs.longestStreakLabel}</span>
+          <strong>
+            {longestStreak} {strings.home.docs.daysUnit}
+          </strong>
+        </div>
+        <div>
+          <span>{strings.home.docs.busiestDayLabel}</span>
+          <strong>
+            {busiestDay ? `${formatDate(busiestDay.date)} (${busiestDay.count})` : '–'}
+          </strong>
+        </div>
+      </div>
 
-          <div class="heatmap-frame">
-            <DocsHeatmap days={github.days} tag={tag} caption={strings.home.live.github} />
-          </div>
+      <div class="heatmap-frame">
+        <DocsHeatmap days={github.days} tag={tag} caption={strings.home.live.github} />
+      </div>
 
-          <p class="heat-legend">{strings.pages.activity.legend}</p>
+      <p class="heat-legend">{strings.pages.activity.legend}</p>
 
-          <p class="aside-kicker">{strings.home.activity.changes}</p>
-          <ul class="commits-table">
-            {github.commits.slice(0, 5).map((commit) => {
-              const summary = toCommitSummary(commit.message)
+      <p class="aside-kicker">{strings.home.activity.changes}</p>
+      <ul class="commits-table">
+        {github.commits.slice(0, 5).map((commit) => {
+          const summary = toCommitSummary(commit.message)
 
-              return (
-                <li>
-                  <a
-                    class="sha"
-                    href={`${profile.githubUrl}/portfolio/commit/${commit.sha}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {commit.sha}
-                    <span class="sr-only" lang="en">
-                      {' '}
-                      — {commit.message}
-                    </span>
-                  </a>
-                  <span class="c-body" lang="en">
-                    {summary.type ? (
-                      <>
-                        <span class="c-type">
-                          {summary.type}
-                          {summary.scope ?? ''}
-                        </span>{' '}
-                        {summary.text}
-                      </>
-                    ) : (
-                      summary.text
-                    )}
-                  </span>
-                  <span class="item-date">{formatDate(commit.date)}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </>
-      ) : (
-        <p class="empty-note">{strings.home.docs.unavailable}</p>
-      )}
+          return (
+            <li>
+              <a
+                class="sha"
+                href={`${profile.githubUrl}/portfolio/commit/${commit.sha}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {commit.sha}
+                <span class="sr-only" lang="en">
+                  {' '}
+                  — {commit.message}
+                </span>
+              </a>
+              <span class="c-body" lang="en">
+                {summary.type ? (
+                  <>
+                    <span class="c-type">
+                      {summary.type}
+                      {summary.scope ?? ''}
+                    </span>{' '}
+                    {summary.text}
+                  </>
+                ) : (
+                  summary.text
+                )}
+              </span>
+              <span class="item-date">{formatDate(commit.date)}</span>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   </div>
 </DocsLayout>

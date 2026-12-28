@@ -239,7 +239,6 @@ export const ptBr: Strings = {
       contributionsUnit: 'contribuições',
       portalLabel: 'Portal da faculdade',
       latestPostLabel: 'Último post',
-      noPostsLabel: 'Nenhum post disponível agora.',
       noCommitsLabel: 'Nenhum commit público ainda.',
       dayModeLabel: 'Alternar entre dia e noite: dia',
       nightModeLabel: 'Alternar entre dia e noite: noite',
@@ -476,7 +475,7 @@ export const ptBr: Strings = {
       back: 'Voltar para o início',
     },
   },
-  desktop: {
+  shell: {
     skipToContent: 'Ir para o conteúdo',
     dismissToast: 'Dispensar',
     status: {
@@ -490,7 +489,7 @@ export const ptBr: Strings = {
       openHint: 'abrir',
       shortcutHint: 'Ctrl K ou / em qualquer lugar',
       groups: {
-        windows: 'Páginas',
+        pages: 'Páginas',
         projects: 'Projetos',
         experience: 'Experiência',
         stack: 'Stack',
@@ -502,14 +501,12 @@ export const ptBr: Strings = {
         copyEmail: 'Copiar endereço de e-mail',
         switchToDay: 'Mudar para o dia',
         switchToNight: 'Mudar para a noite',
-        closeWindow: 'Fechar janela',
         openPrefix: 'Abrir',
       },
       keywords: {
         copyEmail: 'email e-mail contato mail contact',
         switchToDay: 'tema claro modo claro theme light mode',
         switchToNight: 'tema escuro modo escuro theme dark mode',
-        closeWindow: 'voltar área de trabalho back desktop',
       },
     },
     greetings: {
@@ -754,7 +751,6 @@ export const ptBr: Strings = {
       'Projetos paralelos feitos fora do trabalho: homelab, agentes de IA, blog e ferramentas open source.',
     allRepositoriesLabel: 'Todos os projetos',
     noReadme: 'Este ainda não tem README.',
-    readmeFallback: 'Não foi possível carregar o README.',
     readOnGithub: 'leia no GitHub',
     linkLabels: {
       repository: 'repositório',
@@ -876,8 +872,6 @@ export const ptBr: Strings = {
   blog: {
     title: 'Blog',
     description: 'PLOG: textos técnicos e experimentos em português e inglês.',
-    noPostsText:
-      'O blog é novo. Os posts novos aparecem aqui algumas horas depois de publicados no PLOG.',
   },
   terminal: {
     title: 'Terminal',

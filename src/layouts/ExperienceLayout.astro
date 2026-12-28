@@ -5,7 +5,6 @@ import CompanyLogo from '@/components/home/CompanyLogo.astro'
 import JobFigures from '@/components/home/JobFigures.astro'
 import PixelIcon from '@/components/home/PixelIcon.astro'
 import Scale from '@/components/home/Scale.astro'
-import { desktopApps } from '@/data/desktop.data'
 import { jobs } from '@/data/experience.data'
 import { jobStories } from '@/data/home.data'
 import { stackGroups } from '@/data/stack.data'
@@ -23,7 +22,7 @@ const blocks = jobs.map(({ organization, mark, startYear, endYear }) => ({
   start: startYear,
   end: endYear,
 }))
-const stackUrl = getRelativeLocaleUrl(language, desktopApps.stack.slug)
+const stackUrl = getRelativeLocaleUrl(language, 'stack')
 ---
 
 <DocsLayout section="changelog" description={strings.experience.description}>

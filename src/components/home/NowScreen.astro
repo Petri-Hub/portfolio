@@ -13,7 +13,7 @@ type Props = {
   services: readonly HomelabService[]
   lab?: LabStatus
   coding?: { total: string; days: readonly Bar[] }
-  github?: { total: string; weeks: readonly Bar[] }
+  github: { total: string; weeks: readonly Bar[] }
   /** Where each reading comes from. */
   links: { server: string; coding: string; github: string }
   strings: Pick<Strings['home']['live'], 'server' | 'coding' | 'github'>
@@ -60,17 +60,15 @@ const marks = 60
     </a>
   )}
 
-  {github && (
-    <a class="reading" href={links.github}>
-      <span class="name">{strings.github}</span>
-      <strong>{github.total}</strong>
-      <span class="bars" data-kind="github" aria-hidden="true">
-        {github.weeks.map(({ label, share }) => (
-          <i title={label} style={`--share: ${share}`}></i>
-        ))}
-      </span>
-    </a>
-  )}
+  <a class="reading" href={links.github}>
+    <span class="name">{strings.github}</span>
+    <strong>{github.total}</strong>
+    <span class="bars" data-kind="github" aria-hidden="true">
+      {github.weeks.map(({ label, share }) => (
+        <i title={label} style={`--share: ${share}`}></i>
+      ))}
+    </span>
+  </a>
 
   <a class="reading" href={links.server}>
     <span class="name">

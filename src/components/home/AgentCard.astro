@@ -15,7 +15,7 @@ import { fillTemplate } from '@/utils/text.utils'
 type Props = {
   agent: AgentRecord
   coding?: AgentCoding
-  pullRequests?: PullRequestCount
+  pullRequests: PullRequestCount
   commits: readonly AgentCommit[]
   strings: Strings['pages']['agents']
   now: string
@@ -91,7 +91,7 @@ const weeks = toBars(
     </>
   )}
 
-  {pullRequests && <p class="pulls">{fillTemplate(strings.pullRequests, pullRequests)}</p>}
+  <p class="pulls">{fillTemplate(strings.pullRequests, pullRequests)}</p>
 
   {commits.length > 0 && (
     <ul class="commits" aria-label={strings.latest}>

@@ -239,7 +239,6 @@ export const enUs: Strings = {
       contributionsUnit: 'contributions',
       portalLabel: 'My university portal',
       latestPostLabel: 'Latest post',
-      noPostsLabel: 'No posts available right now.',
       noCommitsLabel: 'No public commits yet.',
       dayModeLabel: 'Toggle day and night: day',
       nightModeLabel: 'Toggle day and night: night',
@@ -469,11 +468,11 @@ export const enUs: Strings = {
     500: {
       title: 'Server error',
       heading: 'Something went wrong',
-      description: 'The page failed to load. Try again in a moment, or return to the desktop.',
+      description: 'The page failed to load. Try again in a moment, or go back to the start.',
       back: 'Go back home',
     },
   },
-  desktop: {
+  shell: {
     skipToContent: 'Skip to content',
     dismissToast: 'Dismiss',
     status: {
@@ -487,7 +486,7 @@ export const enUs: Strings = {
       openHint: 'open',
       shortcutHint: 'Ctrl K or / anywhere',
       groups: {
-        windows: 'Pages',
+        pages: 'Pages',
         projects: 'Projects',
         experience: 'Experience',
         stack: 'Stack',
@@ -499,14 +498,12 @@ export const enUs: Strings = {
         copyEmail: 'Copy email address',
         switchToDay: 'Switch to day',
         switchToNight: 'Switch to night',
-        closeWindow: 'Close window',
         openPrefix: 'Open',
       },
       keywords: {
         copyEmail: 'mail contact',
         switchToDay: 'theme light mode',
         switchToNight: 'theme dark mode',
-        closeWindow: 'back desktop',
       },
     },
     greetings: {
@@ -750,7 +747,6 @@ export const enUs: Strings = {
       'Side projects built outside work: homelab, AI agents, blog and open-source tools.',
     allRepositoriesLabel: 'All projects',
     noReadme: 'No README in this one yet.',
-    readmeFallback: "Couldn't load the README.",
     readOnGithub: 'read it on GitHub',
     linkLabels: {
       repository: 'repository',
@@ -870,8 +866,6 @@ export const enUs: Strings = {
   blog: {
     title: 'Blog',
     description: 'PLOG: technical posts and experiments in Portuguese and English.',
-    noPostsText:
-      'The blog is new. New posts show up here a few hours after they are published on PLOG.',
   },
   terminal: {
     title: 'Terminal',

@@ -19,7 +19,7 @@ import type {
   TrashGroupId,
   TrashItemId,
 } from './content.types'
-import type { ActivityRangeId } from './desktop.types'
+import type { ActivityRangeId } from './coding.types'
 import type { TerminalCommandId } from './terminal.types'
 
 type ErrorStrings = {
@@ -170,7 +170,6 @@ type HomeStrings = {
     contributionsUnit: string
     portalLabel: string
     latestPostLabel: string
-    noPostsLabel: string
     noCommitsLabel: string
     dayModeLabel: string
     nightModeLabel: string
@@ -315,7 +314,7 @@ export type Strings = {
     ogImageAlt: string
   }
   errors: Record<404 | 500, ErrorStrings>
-  desktop: {
+  shell: {
     skipToContent: string
     dismissToast: string
     status: {
@@ -329,7 +328,7 @@ export type Strings = {
       openHint: string
       shortcutHint: string
       groups: {
-        windows: string
+        pages: string
         projects: string
         experience: string
         stack: string
@@ -341,14 +340,12 @@ export type Strings = {
         copyEmail: string
         switchToDay: string
         switchToNight: string
-        closeWindow: string
         openPrefix: string
       }
       keywords: {
         copyEmail: string
         switchToDay: string
         switchToNight: string
-        closeWindow: string
       }
     }
     greetings: {
@@ -423,7 +420,6 @@ export type Strings = {
     description: string
     allRepositoriesLabel: string
     noReadme: string
-    readmeFallback: string
     readOnGithub: string
     linkLabels: Record<ProjectLinkKind, string>
     items: Record<ProjectId, ProjectStrings>
@@ -468,7 +464,6 @@ export type Strings = {
   blog: {
     title: string
     description: string
-    noPostsText: string
   }
   terminal: {
     title: string

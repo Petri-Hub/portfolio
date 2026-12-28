@@ -13,7 +13,7 @@ const strings = getStrings(language)
 const { tag } = getLanguageDetails(language)
 const text = strings.pages.blog
 
-const posts = await getBlogPosts(language).catch(() => [])
+const posts = await getBlogPosts(language)
 ---
 
 <DocsLayout
@@ -41,31 +41,27 @@ const posts = await getBlogPosts(language).catch(() => [])
     </div>
     <p class="page-lead">{text.lead}</p>
 
-    {posts.length === 0 ? (
-      <p class="empty-note">{strings.blog.noPostsText}</p>
-    ) : (
-      <ul class="posts">
-        {posts.map(({ title, url, date, excerpt, tags }) => (
-          <li>
-            <time datetime={date}>{formatShortDate(date, tag)}</time>
-            <div>
-              <h2>
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  {title}
-                </a>
-              </h2>
-              <p>{excerpt}</p>
-              <p class="tags">
-                {tags.map((topic) => (
-                  <span>#{topic}</span>
-                ))}
-                <b>{text.read} ↗</b>
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    )}
+    <ul class="posts">
+      {posts.map(({ title, url, date, excerpt, tags }) => (
+        <li>
+          <time datetime={date}>{formatShortDate(date, tag)}</time>
+          <div>
+            <h2>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {title}
+              </a>
+            </h2>
+            <p>{excerpt}</p>
+            <p class="tags">
+              {tags.map((topic) => (
+                <span>#{topic}</span>
+              ))}
+              <b>{text.read} ↗</b>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 </DocsLayout>
 

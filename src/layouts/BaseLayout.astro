@@ -2,7 +2,7 @@
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import SpeedInsights from '@vercel/speed-insights/astro'
-import PostHog from '@/components/PostHog.astro'
+import PostHog from '@/components/head/PostHog.astro'
 import Sounds from '@/components/shared/Sounds.astro'
 import { getStrings } from '@/i18n/strings'
 import '@/styles/tokens.css'
@@ -105,10 +105,14 @@ const isVercelBuild = process.env.VERCEL === '1'
         }
       }
 
+      function applyBeforeSwapListener() {
+        document.addEventListener('astro:before-swap', (event) => {
+          applyThemeToDocument(event.newDocument)
+        })
+      }
+
       applyThemeToDocument(document)
-      document.addEventListener('astro:before-swap', (event) => {
-        applyThemeToDocument(event.newDocument)
-      })
+      applyBeforeSwapListener()
     </script>
 
     <ClientRouter />

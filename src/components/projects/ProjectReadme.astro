@@ -2,25 +2,25 @@
 import '@/styles/prose.css'
 import Trail from '@/components/shared/Trail.astro'
 import type { Strings } from '@/types/i18n.types'
-import type { ReadmeResult } from '@/types/project.types'
 
 type Props = {
   repository: string
-  readme: ReadmeResult
+  /** Nothing when the repository has no README. */
+  html?: string
   strings: Pick<Strings, 'projects'>
 }
 
-const { repository, readme, strings } = Astro.props
+const { repository, html, strings } = Astro.props
 
 const projects = strings.projects
 const githubUrl = `https://github.com/Petri-Hub/${repository}#readme`
 ---
 
-{readme.status === 'ready' ? (
-  <div data-prose data-readme set:html={readme.html} />
+{html ? (
+  <div data-prose data-readme set:html={html} />
 ) : (
   <div class="message">
-    <p>{readme.status === 'missing' ? projects.noReadme : projects.readmeFallback}</p>
+    <p>{projects.noReadme}</p>
     <Trail links={[{ label: projects.readOnGithub, href: githubUrl }]} />
   </div>
 )}

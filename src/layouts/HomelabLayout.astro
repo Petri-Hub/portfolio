@@ -18,14 +18,12 @@ const { tag } = getLanguageDetails(language)
 const [lab, history, projects] = await Promise.all([
   getLabStatus().catch(() => undefined),
   getLabHistory().catch(() => []),
-  getGithubProjects().catch(() => []),
+  getGithubProjects(),
 ])
 
 const text = strings.pages.homelab
 const project = projects.find(({ name }) => name === 'lab')
-const commits = project
-  ? await getCommitHistory('lab', project.createdAt, project.pushedAt).catch(() => [])
-  : []
+const commits = project ? await getCommitHistory('lab', project.createdAt, project.pushedAt) : []
 const weeks = toBars(commits, tag, (count) => `${count}`)
 ---
 

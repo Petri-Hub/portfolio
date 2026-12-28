@@ -1,6 +1,6 @@
 ---
 import DocsLayout from './DocsLayout.astro'
-import ResumeWindow from '@/components/resume/ResumeWindow.astro'
+import ResumeSheet from '@/components/resume/ResumeSheet.astro'
 import { getStrings } from '@/i18n/strings'
 import { toLanguage } from '@/utils/locale.utils'
 
@@ -10,6 +10,6 @@ const strings = getStrings(language)
 
 <DocsLayout title={strings.resume.title} path="resume" description={strings.resume.description}>
   <div class="docs-page">
-    <ResumeWindow strings={strings} language={language} />
+    <ResumeSheet strings={strings} language={language} />
   </div>
 </DocsLayout>

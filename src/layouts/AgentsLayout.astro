@@ -19,13 +19,13 @@ const { tag } = getLanguageDetails(language)
 const text = strings.pages.agents
 
 const [projects, work] = await Promise.all([
-  getGithubProjects().catch(() => []),
+  getGithubProjects(),
   Promise.all(
     agents.map(async (agent) => {
       const [coding, pullRequests, commits] = await Promise.all([
         getAgentCoding(agent.id).catch(() => undefined),
-        getAgentPullRequests(agent.botLogin).catch(() => undefined),
-        getAgentCommits(agent.botLogin).catch(() => []),
+        getAgentPullRequests(agent.botLogin),
+        getAgentCommits(agent.botLogin),
       ])
 
       return { agent, coding, pullRequests, commits }

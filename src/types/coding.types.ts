@@ -1,4 +1,4 @@
-import type { ActivityRangeId } from './desktop.types'
+export type ActivityRangeId = 'week' | 'month' | 'all'
 
 export type CodingRanking = {
   name: string
