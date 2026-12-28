@@ -1,6 +1,6 @@
 # 0017. Project READMEs rendered at build time, one page per repository
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0020](0020-documentation-site-on-a-device.md)
 - **Date:** 2026-12-13
 
 ## Context

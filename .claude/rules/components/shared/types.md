@@ -53,7 +53,7 @@ export type Strings = {
     name: string
     language: string
   }
-  errors: Record<404, ErrorStrings>
+  errors: Record<404 | 500, ErrorStrings>
 }
 ```
 

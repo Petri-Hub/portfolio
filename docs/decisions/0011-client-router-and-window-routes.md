@@ -1,6 +1,6 @@
 # 0011. ClientRouter with one route per window
 
-- **Status:** Accepted
+- **Status:** Superseded by [0020](0020-documentation-site-on-a-device.md) and [0021](0021-device-behavior-modules.md)
 - **Date:** 2026-12-09
 
 ## Context

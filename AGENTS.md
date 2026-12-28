@@ -30,7 +30,7 @@ Some tasks need a rule or doc before any matching file is open. Read these while
 | Task                                                      | Read                                                                      |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Adding a page, which means adding it in both locales      | `.claude/rules/components/routing/page.md`                                |
-| Adding a component or a layout                            | `.claude/rules/components/presentation/astro-component.md` or `layout.md` |
+| Adding a component, a layout or browser device code       | `.claude/rules/components/presentation/astro-component.md` or `layout.md` |
 | Changing page titles, the `<head>` or the heading outline | `.claude/rules/concerns/seo-accessibility.md`                             |
 | Changing anything visual: colors, fonts, layout or motion | `.claude/rules/concerns/styling.md` and `docs/design.md`                  |
 | Writing or changing copy about Petri                      | `docs/research/content-sources.md`                                        |

@@ -1,6 +1,6 @@
 # 0018. Command palette and terminal as scripts over rendered markup
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0020](0020-documentation-site-on-a-device.md) and [0021](0021-device-behavior-modules.md)
 - **Date:** 2026-12-13
 
 ## Context
