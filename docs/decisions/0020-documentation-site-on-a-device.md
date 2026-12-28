@@ -23,7 +23,7 @@ The new direction keeps the tactile computer character on the outside while maki
   - Provide a top back link, previous/next section pagers and floating `ReturnKeys` (`Back` and `Top`) while scrolling.
   - Keep `404` inside `DocsLayout` and `500` standalone inside `BaseLayout`.
 - Remove Bayer hero dither, agent dither blobs (`Dither` and `dither.utils.ts`) and the Topography Web Worker wallpaper so nothing sits behind reading text.
-- Host `CommandPalette` and `ToastRegion` inside `DocsLayout`, link Stack selections through `?tech=`, open Terminal with `` ` `` from any page, and style `TerminalWindow` with `--docs-glass*` tokens.
+- Host `CommandPalette` and `ToastRegion` inside `DocsLayout`, link Stack selections through `?tech=`, open Terminal with `` ` `` from any page, and style `Terminal` with `--docs-glass*` tokens.
 
 ## Alternatives considered
 
@@ -35,4 +35,4 @@ The new direction keeps the tactile computer character on the outside while maki
 - Reading stays calm and linear on both desktop and mobile while preserving Lighthouse 100 across all 30 audited routes in `lighthouserc.json`.
 - `src/styles/docs.css` joins `base.css` and `prose.css` as a scoped shared stylesheet, imported only by `DocsLayout`.
 - Existing bookmarks to `/desktop` and `/projects/all/[repo]` keep working through Astro redirects.
-- Component folders now center on `src/components/home/` alongside `desktop/` (`CommandPalette`, `ToastRegion`), `projects/`, `resume/`, `terminal/` and `shared/`.
+- Component folders now center on `src/components/home/` alongside `head/` (`PostHog`, `StructuredData`), `projects/`, `resume/`, `terminal/` and `shared/` (`CommandPalette`, `ToastRegion`). No component stays at the root of `src/components/`, which amends ADR 0014.
