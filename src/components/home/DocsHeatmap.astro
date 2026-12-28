@@ -1,0 +1,148 @@
+---
+import type { GithubContribution } from '@/types/github.types'
+import { toContributionHeatEntries } from '@/utils/github.utils'
+import { toHeatmap } from '@/utils/heatmap.utils'
+
+type Props = {
+  days: readonly GithubContribution[]
+  tag: string
+  caption: string
+  compact?: boolean
+}
+
+const { days, tag, caption, compact = false } = Astro.props
+const sourceDays = compact ? days.slice(-182) : days
+const heatmap = toHeatmap(toContributionHeatEntries(sourceDays, tag), tag)
+---
+
+<figure class="heatmap-wrap" data-compact={compact ? 'true' : undefined}>
+  <figcaption class="sr-only">{caption}</figcaption>
+  <div class="months" style={`--cols: ${heatmap.columns}`} aria-hidden="true">
+    {heatmap.months.map((label) => (
+      <span>{label}</span>
+    ))}
+  </div>
+  <div class="grid" style={`--cols: ${heatmap.columns}; --offset: ${heatmap.offset}`}>
+    {heatmap.cells.map((cell, index) => (
+      <span
+        class="cell"
+        data-level={cell.level}
+        data-future={cell.isFuture ? 'true' : undefined}
+        title={cell.title || undefined}
+        style={index === 0 && heatmap.offset > 0 ? `--start-row: ${heatmap.offset + 1}` : undefined}
+      />
+    ))}
+  </div>
+</figure>
+
+<script>
+  /* On a narrow screen it opens on the latest weeks, not on last year. */
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.heatmap-wrap').forEach((wrap) => {
+      wrap.scrollLeft = wrap.scrollWidth
+    })
+  })
+</script>
+
+<style>
+  .heatmap-wrap {
+    margin: 0;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 2px;
+    min-width: 26rem;
+    margin-bottom: 0.25rem;
+    font-family: var(--docs-font-mono);
+    font-size: 0.75rem;
+    color: var(--docs-faint);
+  }
+
+  .heatmap-wrap[data-compact='true'] .months {
+    min-width: 16rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-width: 26rem;
+  }
+
+  .heatmap-wrap[data-compact='true'] .grid {
+    min-width: 16rem;
+  }
+
+  .cell {
+    display: block;
+    aspect-ratio: 1;
+    grid-row-start: var(--start-row, auto);
+    border-radius: var(--docs-radius-lamp);
+    background: var(--docs-heat-0);
+    scale: 0.5;
+  }
+
+  .cell[data-level='1'] {
+    background: var(--docs-heat-4);
+    scale: 1;
+    scale: 0.9;
+    scale: 0.62;
+  }
+
+  .cell[data-level='2'] {
+    background: var(--docs-heat-4);
+    scale: 1;
+    scale: 0.9;
+    scale: 0.78;
+  }
+
+  .cell[data-level='3'] {
+    background: var(--docs-heat-4);
+    scale: 1;
+    scale: 0.9;
+  }
+
+  .cell[data-level='4'] {
+    background: var(--docs-heat-4);
+    scale: 1;
+  }
+
+  .cell[data-future='true'] {
+    background: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .cell {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    .cell[data-level='1'],
+    .cell[data-level='2'],
+    .cell[data-level='3'],
+    .cell[data-level='4'] {
+      background: CanvasText;
+    }
+
+    .cell[data-future='true'] {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+</style>

@@ -1,0 +1,142 @@
+---
+import type { OpenSourceItem } from '@/types/github.types'
+import type { Strings } from '@/types/i18n.types'
+import { formatShortDate } from '@/utils/date.utils'
+
+type Props = {
+  items: readonly OpenSourceItem[]
+  strings: Strings['pages']['repositories']['openSource']
+  tag: string
+}
+
+const { items, strings, tag } = Astro.props
+---
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">{strings.project}</th>
+      <th scope="col">{strings.opened}</th>
+      <th scope="col">{strings.state}</th>
+      <th scope="col" class="date">
+        {strings.date}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {items.map((item) => (
+      <tr>
+        <td class="project">
+          <a href={item.repository.url} target="_blank" rel="noopener noreferrer">
+            {item.repository.name}
+          </a>
+        </td>
+        <td class="title">
+          <a lang="en" href={item.url} target="_blank" rel="noopener noreferrer">
+            {item.title.replaceAll('`', '')}{' '}
+            <span>
+              {item.kind === 'pull' ? 'PR' : 'Issue'} #{item.number}
+            </span>
+          </a>
+        </td>
+        <td>
+          <span class="state" data-state={item.state}>
+            {strings.states[item.state]}
+          </span>
+        </td>
+        <td class="date">{formatShortDate(item.date.slice(0, 10), tag)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--docs-rule-strong);
+    border-bottom: 1px solid var(--docs-rule-strong);
+    font: 500 0.75rem/1.5 var(--docs-font-mono);
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 1.25rem 0.5rem 0;
+    font-weight: 500;
+    vertical-align: baseline;
+  }
+
+  thead th {
+    padding-block: 0.4375rem;
+    color: var(--docs-muted);
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--docs-rule);
+  }
+
+  .project {
+    white-space: nowrap;
+  }
+
+  a {
+    color: var(--docs-ink);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--docs-accent);
+  }
+
+  .title {
+    overflow-wrap: anywhere;
+  }
+
+  .title a {
+    font: 400 0.8125rem/1.45 var(--docs-font-text);
+  }
+
+  .title span {
+    margin-left: 0.5rem;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.5 var(--docs-font-mono);
+    white-space: nowrap;
+  }
+
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    white-space: nowrap;
+  }
+
+  .state::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--docs-rule-strong);
+  }
+
+  .state[data-state='open']::before {
+    background: var(--docs-ok-bar);
+  }
+
+  .state[data-state='merged']::before {
+    background: #a371f7;
+  }
+
+  .date {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @media (width < 48rem) {
+    .project,
+    th:first-child,
+    .date {
+      display: none;
+    }
+  }
+</style>

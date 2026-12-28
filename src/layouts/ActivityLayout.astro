@@ -1,68 +1,287 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import ActivityWindow from '@/components/activity/ActivityWindow.astro'
-import { agents } from '@/data/agent.data'
-import { desktopApps } from '@/data/desktop.data'
-import { homelabServices } from '@/data/homelab.data'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import Bars from '@/components/home/Bars.astro'
+import Wave from '@/components/home/Wave.astro'
+import DocsHeatmap from '@/components/home/DocsHeatmap.astro'
+import { profile } from '@/data/profile.data'
 import { getStrings } from '@/i18n/strings'
-import { getLabStatus } from '@/services/gatus.service'
+import { getGithubActivity } from '@/services/github.service'
+import { getCodingStats } from '@/services/wakapi.service'
 import {
-  getAgentCommits,
-  getGithubActivity,
-  getPublicRepositoryNames,
-} from '@/services/github.service'
-import { getAgentCoding, getCodingStats } from '@/services/wakapi.service'
-import type { AlternateLanguageLinks } from '@/types/language.types'
-import { toLanguage } from '@/utils/locale.utils'
+  formatDuration,
+  formatHours,
+  getCodingLanguages,
+  getDisplayName,
+} from '@/utils/coding.utils'
+import { toBars, toWeeks } from '@/utils/chart.utils'
+import { formatShortDate, parseDate } from '@/utils/date.utils'
+import {
+  getActiveContributionDays,
+  getBusiestDay,
+  getLongestStreak,
+  toCommitSummary,
+} from '@/utils/github.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+import { fillTemplate } from '@/utils/text.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
+const { tag } = getLanguageDetails(language)
+const formatDate = (date: string): string => formatShortDate(date.slice(0, 10), tag)
+const numberFormat = new Intl.NumberFormat(tag)
 
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'activity'),
-  'en-us': getRelativeLocaleUrl('en-us', 'activity'),
-}
-
-const activityApp = desktopApps.activity
-const [status, coding, github, publicProjects, agentActivities] = await Promise.all([
-  getLabStatus().catch(() => undefined),
-  getCodingStats().catch(() => undefined),
+const [github, coding] = await Promise.all([
   getGithubActivity().catch(() => undefined),
-  getPublicRepositoryNames().catch(() => new Set<string>()),
-  Promise.all(
-    agents.map(async (agent) => {
-      const [agentCoding, commits] = await Promise.all([
-        getAgentCoding(agent.id).catch(() => undefined),
-        getAgentCommits(agent.botLogin).catch(() => undefined),
-      ])
-
-      return { agent, coding: agentCoding, commits }
-    }),
-  ),
+  getCodingStats().catch(() => undefined),
 ])
+
+const codingLanguages = getCodingLanguages(coding?.ranges.month.languages ?? [])
+const maxLanguageSeconds = Math.max(...codingLanguages.map((item) => item.seconds), 1)
+
+/* From the first week with any time in it. */
+const countedDays = coding?.days.slice(coding.days.findIndex(({ seconds }) => seconds > 0)) ?? []
+const codingWeeks = toBars(
+  toWeeks(countedDays.map(({ date, seconds }) => ({ date, value: seconds }))),
+  tag,
+  formatDuration,
+)
+const weekdayName = new Intl.DateTimeFormat(tag, { weekday: 'long' })
+/* Monday first. */
+const weekdays = [1, 2, 3, 4, 5, 6, 0].map((weekday) => {
+  const days = countedDays.filter(({ date }) => parseDate(date).getDay() === weekday)
+  const seconds = days.reduce((total, day) => total + day.seconds, 0) / Math.max(1, days.length)
+
+  return { name: weekdayName.format(parseDate(days[0]?.date ?? '2026-01-01')), seconds }
+})
+const mostWeekdaySeconds = Math.max(1, ...weekdays.map(({ seconds }) => seconds))
+
+const activeGithubDays = github ? getActiveContributionDays(github.days).length : 0
+const longestStreak = github ? getLongestStreak(github.days) : 0
+const busiestDay = github ? getBusiestDay(github.days) : undefined
 ---
 
-<DesktopLayout
-  title={strings.activity.title}
-  description={strings.activity.description}
-  alternates={alternates}
-  activeApp="activity"
-  window={{
-    title: strings.apps.activity.title,
-    icon: activityApp.icon,
-    width: activityApp.size[0],
-    height: activityApp.size[1],
-  }}
->
-  <ActivityWindow
-    language={language}
-    strings={strings}
-    services={homelabServices}
-    status={status}
-    coding={coding}
-    github={github}
-    publicProjects={publicProjects}
-    agents={agentActivities}
-  />
-</DesktopLayout>
+<DocsLayout section="activity" description={strings.activity.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="activity" size={1.4375} />
+        <h1>{strings.home.activity.title}</h1>
+      </div>
+    </div>
+
+    <div class="activity-row pair-row" id="activity-coding">
+      <div class="pair-text">
+        <h2>{strings.home.activity.coding}</h2>
+        {coding ? (
+          <>
+            <p class="muted-copy">
+              {fillTemplate(strings.home.activity.codingText, {
+                time: formatDuration(coding.ranges.month.totalSeconds),
+              })}
+            </p>
+            <Wave
+              days={coding.days.slice(-30)}
+              totalSeconds={coding.ranges.month.totalSeconds}
+              tag={tag}
+              period={strings.home.docs.faces.period}
+              unit={strings.home.docs.faces.hours}
+              label={strings.home.activity.codingChart}
+              height={5.5}
+            />
+          </>
+        ) : (
+          <p class="empty-note">{strings.home.docs.unavailable}</p>
+        )}
+      </div>
+
+      {coding && (
+        <aside class="quiet-card evidence-aside">
+          <p class="aside-kicker">{strings.home.activity.languages}</p>
+          <ul class="bar-table">
+            {codingLanguages.slice(0, 6).map((item) => (
+              <li>
+                <span class="bt-name">{getDisplayName(item.name)}</span>
+                <span class="bt-track">
+                  <span
+                    class="bt-fill"
+                    style={`--w: ${Math.max(4, Math.round((item.seconds / maxLanguageSeconds) * 100))}%`}
+                  />
+                </span>
+                <span class="bt-val">{formatHours(item.seconds, tag)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    {codingWeeks.length > 0 && (
+      <div class="coding-more">
+        <div class="chart-card">
+          <Bars
+            label={strings.pages.activity.weeks}
+            items={codingWeeks}
+            total={formatDuration(coding?.ranges.all.totalSeconds ?? 0)}
+            startLabel={codingWeeks[0]?.when ?? ''}
+            endLabel={strings.home.docs.now}
+            height={8.75}
+            peak={fillTemplate(strings.pages.activity.most, {
+              value: formatHours(Math.max(0, ...codingWeeks.map(({ value }) => value)), tag),
+            })}
+          />
+        </div>
+        <div class="chart-card weekdays-card">
+          <p class="aside-kicker">{strings.pages.activity.weekdays}</p>
+          <ul class="bar-table">
+            {weekdays.map(({ name, seconds }) => (
+              <li>
+                <span class="bt-name">{name}</span>
+                <span class="bt-track">
+                  <span
+                    class="bt-fill"
+                    style={`--w: ${Math.round((seconds / mostWeekdaySeconds) * 100)}%`}
+                  />
+                </span>
+                <span class="bt-val">{formatHours(seconds, tag)}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="card-note">{strings.pages.activity.weekdaysText}</p>
+        </div>
+      </div>
+    )}
+
+    <div class="activity-row" id="activity-github">
+      <div class="sub-head">
+        <h2>{strings.home.activity.github}</h2>
+        <span class="section-meta">
+          {github
+            ? `${numberFormat.format(github.totalContributions)} ${strings.home.docs.contributionsUnit}`
+            : '–'}
+        </span>
+      </div>
+
+      {github ? (
+        <>
+          <p class="muted-copy">
+            {fillTemplate(strings.home.activity.githubText, {
+              count: numberFormat.format(github.totalContributions),
+              days: activeGithubDays,
+              date: busiestDay ? formatDate(busiestDay.date) : '–',
+              most: busiestDay ? String(busiestDay.count) : '0',
+            })}
+          </p>
+
+          <div class="github-stats">
+            <div>
+              <span>{strings.home.docs.activeDaysLabel}</span>
+              <strong>
+                {activeGithubDays} {strings.home.docs.daysUnit}
+              </strong>
+            </div>
+            <div>
+              <span>{strings.home.docs.longestStreakLabel}</span>
+              <strong>
+                {longestStreak} {strings.home.docs.daysUnit}
+              </strong>
+            </div>
+            <div>
+              <span>{strings.home.docs.busiestDayLabel}</span>
+              <strong>
+                {busiestDay ? `${formatDate(busiestDay.date)} (${busiestDay.count})` : '–'}
+              </strong>
+            </div>
+          </div>
+
+          <div class="heatmap-frame">
+            <DocsHeatmap days={github.days} tag={tag} caption={strings.home.live.github} />
+          </div>
+
+          <p class="heat-legend">{strings.pages.activity.legend}</p>
+
+          <p class="aside-kicker">{strings.home.activity.changes}</p>
+          <ul class="commits-table">
+            {github.commits.slice(0, 5).map((commit) => {
+              const summary = toCommitSummary(commit.message)
+
+              return (
+                <li>
+                  <a
+                    class="sha"
+                    href={`${profile.githubUrl}/portfolio/commit/${commit.sha}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {commit.sha}
+                    <span class="sr-only" lang="en">
+                      {' '}
+                      — {commit.message}
+                    </span>
+                  </a>
+                  <span class="c-body" lang="en">
+                    {summary.type ? (
+                      <>
+                        <span class="c-type">
+                          {summary.type}
+                          {summary.scope ?? ''}
+                        </span>{' '}
+                        {summary.text}
+                      </>
+                    ) : (
+                      summary.text
+                    )}
+                  </span>
+                  <span class="item-date">{formatDate(commit.date)}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      ) : (
+        <p class="empty-note">{strings.home.docs.unavailable}</p>
+      )}
+    </div>
+  </div>
+</DocsLayout>
+
+<style>
+  .coding-more {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0.5rem 0 2rem;
+  }
+
+  .coding-more .chart-card {
+    margin: 0;
+  }
+
+  .weekdays-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-note {
+    margin: auto 0 0;
+    padding-top: 0.5rem;
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .bt-name::first-letter {
+    text-transform: uppercase;
+  }
+
+  @media (width <= 47.99rem) {
+    .coding-more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .heat-legend {
+    margin: -0.25rem 0 1.5rem;
+    color: var(--docs-faint);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+</style>

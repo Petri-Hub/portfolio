@@ -1,0 +1,306 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DocsLayout from './DocsLayout.astro'
+import Bars from '@/components/home/Bars.astro'
+import PeekBox from '@/components/home/PeekBox.astro'
+import ProjectReadme from '@/components/projects/ProjectReadme.astro'
+import { projectPages } from '@/data/home.data'
+import { featuredProjects, projectEmojis } from '@/data/project.data'
+import { getStrings } from '@/i18n/strings'
+import { getCommitHistory, getGithubProjects, getReadmeMarkdown } from '@/services/github.service'
+import type { ProjectLink } from '@/types/content.types'
+import type { ReadmeResult } from '@/types/project.types'
+import { toBars } from '@/utils/chart.utils'
+import { formatMonthYear, formatShortDate } from '@/utils/date.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+import { getProjectPath, getRepositoryEmoji } from '@/utils/project.utils'
+import { renderReadme } from '@/utils/readme.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  repository: string
+}
+
+const { repository } = Astro.props
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const { tag } = getLanguageDetails(language)
+const text = strings.pages.project
+const number = new Intl.NumberFormat(tag)
+const percent = new Intl.NumberFormat(tag, { style: 'percent' })
+
+const loadReadme = async (): Promise<ReadmeResult> => {
+  try {
+    const markdown = await getReadmeMarkdown(repository)
+
+    return markdown === undefined
+      ? { status: 'missing' }
+      : { status: 'ready', html: await renderReadme(markdown, repository) }
+  } catch {
+    return { status: 'failed' }
+  }
+}
+
+const [projects, readme] = await Promise.all([getGithubProjects().catch(() => []), loadReadme()])
+
+const project = projects.find(({ name }) => name === repository)
+const commits = project
+  ? await getCommitHistory(repository, project.createdAt, project.pushedAt).catch(() => [])
+  : []
+const featured = featuredProjects.find(({ id }) => id === repository)
+const story = featured && strings.home.projects[featured.id]
+const ownEmoji = getRepositoryEmoji(project?.description)
+const emoji = featured ? projectEmojis[featured.id] : ownEmoji
+/* Two projects have a page with their name already, so this one is about the repository. */
+const ownPage = featured && projectPages[featured.id]
+const name = featured && !ownPage ? strings.projects.items[featured.id].name : repository
+const lead = story?.text ?? project?.description?.slice(ownEmoji?.length ?? 0).trim() ?? repository
+const weeks = toBars(commits, tag, (count) => `${count}`)
+
+const links: readonly ProjectLink[] = featured?.links ?? [
+  { kind: 'repository', href: `https://github.com/Petri-Hub/${repository}` },
+]
+const isLinked = links.some(({ href }) => href === project?.homepage)
+const live = ownPage && {
+  label: ownPage === 'homelab' ? text.liveHomelab : text.liveAgents,
+  path: ownPage,
+}
+
+const facts = project
+  ? [
+      { label: text.started, value: formatMonthYear(project.createdAt.slice(0, 10), tag) },
+      { label: text.lastChange, value: formatShortDate(project.pushedAt.slice(0, 10), tag) },
+      { label: text.commits, value: number.format(project.commitCount) },
+      ...(project.stars > 0 ? [{ label: text.stars, value: number.format(project.stars) }] : []),
+    ]
+  : []
+const languages = project?.languages.filter(({ share }) => Math.round(share * 100) > 0) ?? []
+const projectsUrl = getRelativeLocaleUrl(language, 'projects')
+---
+
+<DocsLayout
+  section="projects"
+  title={name}
+  path={getProjectPath(repository)}
+  trail={[
+    { label: strings.home.docs.sectionLabels.projects, href: projectsUrl },
+    ...(featured
+      ? []
+      : [
+          {
+            label: strings.pages.repositories.title,
+            href: getRelativeLocaleUrl(language, 'projects/all'),
+          },
+        ]),
+  ]}
+  description={lead}
+>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        {emoji && (
+          <span class="emoji" aria-hidden="true">
+            {emoji}
+          </span>
+        )}
+        <h1>{name}</h1>
+      </div>
+      <div class="head-links">
+        {links.map(({ kind, href }) => (
+          <a href={fillTemplate(href, { language })} target="_blank" rel="noopener noreferrer">
+            {kind === 'pypi' ? 'PyPI' : strings.projects.linkLabels[kind]} ↗
+          </a>
+        ))}
+        {project?.homepage && !isLinked && !featured && (
+          <a href={project.homepage} target="_blank" rel="noopener noreferrer">
+            {text.website} ↗
+          </a>
+        )}
+        {live && <a href={getRelativeLocaleUrl(language, live.path)}>{live.label} →</a>}
+      </div>
+    </div>
+
+    <p class="page-lead" lang={featured ? undefined : 'en'}>
+      {lead}
+    </p>
+
+    {story && story.more.length > 0 && (
+      <div class="prose-stack story">
+        {story.more.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    )}
+
+    {facts.length > 0 && (
+      <dl class="fact-strip">
+        {facts.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    {project && (
+      <div class="charts">
+        <div class="chart-card">
+          <Bars
+            label={text.commitsChart}
+            items={weeks}
+            total={number.format(project.commitCount)}
+            startLabel={weeks[0]?.when ?? ''}
+            endLabel={formatShortDate(project.pushedAt.slice(0, 10), tag)}
+          />
+        </div>
+        {languages.length > 0 && (
+          <div class="chart-card languages">
+            <p>{text.languages}</p>
+            <div class="share" aria-hidden="true">
+              {languages.map(({ share }, index) => (
+                <i data-tone={index} style={`--share: ${share}`}></i>
+              ))}
+            </div>
+            <ul>
+              {languages.slice(0, 4).map(({ name, share }, index) => (
+                <li>
+                  <i data-tone={index}></i>
+                  {name} <span>{percent.format(share)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    )}
+
+    <h2 class="part-title">{text.readme}</h2>
+    <div class="readme" lang="en">
+      <PeekBox openLabel={text.readMore}>
+        <ProjectReadme repository={repository} readme={readme} strings={strings} />
+      </PeekBox>
+    </div>
+  </div>
+</DocsLayout>
+
+<style>
+  .emoji {
+    font-size: 1.625rem;
+    line-height: 1;
+  }
+
+  .story {
+    margin: -0.5rem 0 1.75rem;
+    color: var(--docs-muted);
+  }
+
+  .charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .charts .chart-card {
+    margin: 0;
+  }
+
+  .languages {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.625rem;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .languages p {
+    margin: 0;
+    color: var(--docs-muted);
+  }
+
+  .share {
+    display: flex;
+    gap: 2px;
+    height: 1.125rem;
+  }
+
+  .share i {
+    flex: var(--share) 1 0;
+    min-width: 2px;
+  }
+
+  i[data-tone] {
+    background: var(--docs-heat-1);
+  }
+
+  i[data-tone='0'] {
+    background: var(--docs-ink);
+  }
+
+  i[data-tone='1'] {
+    background: var(--docs-heat-4);
+  }
+
+  i[data-tone='2'] {
+    background: var(--docs-heat-2);
+  }
+
+  .languages ul {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    color: var(--docs-ink);
+    list-style: none;
+  }
+
+  .languages li {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    white-space: nowrap;
+  }
+
+  .languages li i {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  .languages li span {
+    color: var(--docs-faint);
+  }
+
+  .readme {
+    padding: 1.5rem clamp(1rem, 3vw, 2.25rem);
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-paper);
+  }
+
+  @media (width <= 47.99rem) {
+    .charts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .share i,
+    .languages li i {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: CanvasText;
+    }
+
+    i[data-tone='1'],
+    i[data-tone='2'] {
+      background: GrayText;
+    }
+
+    i[data-tone]:not([data-tone='0'], [data-tone='1'], [data-tone='2']) {
+      background: Canvas;
+    }
+  }
+</style>

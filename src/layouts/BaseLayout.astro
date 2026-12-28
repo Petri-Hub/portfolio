@@ -43,8 +43,8 @@ const isVercelBuild = process.env.VERCEL === '1'
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ebe8e1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
@@ -82,9 +82,8 @@ const isVercelBuild = process.env.VERCEL === '1'
       </>
     )}
 
-    <Font cssVariable="--font-display" preload={[{ weight: 700 }]} />
-    <Font cssVariable="--font-text" preload={[{ weight: 400 }, { weight: 600 }]} />
-    <Font cssVariable="--font-mono" preload={[{ weight: 500 }]} />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-mono" preload />
 
     <script is:inline>
       function getSavedTheme() {

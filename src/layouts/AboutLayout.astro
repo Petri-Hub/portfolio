@@ -1,34 +1,47 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import AboutWindow from '@/components/about/AboutWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { education } from '@/data/experience.data'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'about'),
-  'en-us': getRelativeLocaleUrl('en-us', 'about'),
-}
-
-const aboutApp = desktopApps.about
 ---
 
-<DesktopLayout
-  title={strings.about.title}
-  description={strings.about.description}
-  alternates={alternates}
-  activeApp="about"
-  window={{
-    title: strings.apps.about.title,
-    icon: aboutApp.icon,
-    width: aboutApp.size[0],
-    height: aboutApp.size[1],
-  }}
->
-  <AboutWindow language={language} strings={strings} />
-</DesktopLayout>
+<DocsLayout section="about" description={strings.about.description}>
+  <div class="docs-page">
+    <div class="title-row">
+      <PixelIcon name="about" size={1.4375} />
+      <h1>{strings.apps.about.label}</h1>
+    </div>
+
+    <div class="prose-stack">
+      {strings.home.about.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+
+    <h2 class="edu-heading">{strings.home.about.life.title}</h2>
+    <div class="prose-stack">
+      <p>{strings.home.about.life.text}</p>
+    </div>
+
+    <h2 class="edu-heading" id="education">
+      {strings.home.about.education}
+    </h2>
+    <table class="edu-table">
+      <tbody>
+        {education.map(({ id }) => (
+          <tr>
+            <td class="edu-when">{strings.experience.education[id].when}</td>
+            <td class="edu-what">
+              <strong>{strings.experience.education[id].what}</strong>
+              <span>{strings.experience.education[id].where}</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</DocsLayout>

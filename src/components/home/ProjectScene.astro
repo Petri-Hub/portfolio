@@ -1,0 +1,79 @@
+---
+import PixelDrawing from './PixelDrawing.astro'
+import { sceneDrawings, sceneTools, toolDrawings } from '@/data/scene.data'
+import type { SceneId } from '@/types/content.types'
+import type { Strings } from '@/types/i18n.types'
+
+type Props = {
+  scene: SceneId
+  labels: Strings['home']['docs']['sceneTools']
+}
+
+const { scene, labels } = Astro.props
+const tools = sceneTools[scene]
+---
+
+<div class="scene">
+  {[tools.slice(0, 3), tools.slice(3)].map((side) => (
+    <ul>
+      {side.map((tool) => (
+        <li>
+          <span class="tool">
+            <PixelDrawing {...toolDrawings[tool]} square={2} />
+          </span>
+          {labels[tool]}
+        </li>
+      ))}
+    </ul>
+  ))}
+  <div class="subject">
+    <PixelDrawing {...sceneDrawings[scene]} />
+  </div>
+</div>
+
+<style>
+  /* The drawing stands on the line that the list below begins with. */
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-bottom: 1px solid var(--docs-rule);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0 0 0.75rem;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  ul + ul li {
+    flex-direction: row-reverse;
+  }
+
+  .tool {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.375rem;
+  }
+
+  .subject {
+    grid-area: 1 / 2;
+  }
+
+  .subject :global(svg) {
+    display: block;
+  }
+</style>

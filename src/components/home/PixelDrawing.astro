@@ -1,0 +1,24 @@
+---
+import type { PixelDrawing } from '@/types/pixel.types'
+import { toSquares } from '@/utils/pixel.utils'
+
+type Props = PixelDrawing & {
+  /** How many pixels wide each square is. */
+  square?: number
+}
+
+const { rows, colors, square = 4 } = Astro.props
+const width = Math.max(...rows.map((row) => row.length))
+const height = rows.length
+---
+
+<svg
+  width={width * square}
+  height={height * square}
+  viewBox={`0 0 ${width} ${height}`}
+  aria-hidden="true"
+>
+  {Object.entries(colors).map(([mark, color]) => (
+    <path d={toSquares(rows, (drawn) => drawn === mark)} fill={color} />
+  ))}
+</svg>

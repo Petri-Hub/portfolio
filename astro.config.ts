@@ -9,29 +9,20 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Geologica',
-      cssVariable: '--font-display',
-      weights: [600, 700, 800],
-      styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
-      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Golos Text',
+      name: 'IBM Plex Sans',
       cssVariable: '--font-text',
-      weights: [400, 500, 600, 700],
+      weights: [400, 600, 700],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     {
-      provider: fontProviders.google(),
-      name: 'JetBrains Mono',
+      provider: fontProviders.fontsource(),
+      name: 'Departure Mono',
       cssVariable: '--font-mono',
-      weights: [400, 500, 600],
+      weights: [400],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
   ],
@@ -49,6 +40,13 @@ export default defineConfig({
   ],
   redirects: {
     '/': { status: 302, destination: `/${defaultLanguage}/` },
+    /* The site was a desktop with windows before. */
+    ...Object.fromEntries(
+      languages.flatMap((language) => [
+        [`/${language}/desktop`, `/${language}/apps`],
+        [`/${language}/projects/all/[repo]`, `/${language}/projects/[repo]`],
+      ]),
+    ),
   },
   i18n: {
     locales: languages,

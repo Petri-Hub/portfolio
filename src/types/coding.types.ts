@@ -22,20 +22,3 @@ export type CodingStats = {
   days: readonly CodingDay[]
   trackingSince: string
 }
-
-export type FlowPoint = {
-  start: string
-  end: string
-  seconds: number
-}
-
-export type FlowChart = {
-  paths: readonly [string, string, string]
-  peaks: readonly { index: number; position: number }[]
-}
-
-export type CodingTrend = {
-  seconds: number
-  beforeSeconds: number
-  changePercent: number
-}

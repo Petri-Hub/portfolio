@@ -40,7 +40,7 @@ type WakapiSummary = {
 const baseUrl = 'https://lab-wakapi.petri.zip/api/compat/wakatime/v1/users/current'
 const requestTimeoutMs = 10000
 const heatmapDays = 371
-const agentDays = 30
+const agentDays = 98
 const millisecondsPerDay = 86_400_000
 const aiCategory = 'ai coding'
 

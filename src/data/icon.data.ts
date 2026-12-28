@@ -1,8 +1,5 @@
 import type { IconId } from '@/types/desktop.types'
 
-export const logoMarkPath =
-  'M5 11C5 8.2 7.2 6 10 6H95.5C98 6 100 8 100 10.5V15.5C100 18 98 20 95.5 20H29C23.5 20 19 24.5 19 30V34H38C40.8 34 43 36.2 43 39V43C43 45.8 40.8 48 38 48H29C23.5 48 19 52.5 19 58V77C19 79.2 17.2 81 15 81H9C6.8 81 5 79.2 5 77Z M61 34H95C97.8 34 100 36.2 100 39V77C100 79.2 98.2 81 96 81H38C35.8 81 34 79.2 34 77V71C34 68.8 35.8 67 38 67H43C50.2 67 56 61.2 56 54V39C56 36.2 58.2 34 61 34Z M70 67V55C70 50.9 73.4 47 77.5 47C81.6 47 85 50.9 85 55V67Z'
-
 type SvgElement =
   | { tag: 'path'; d: string }
   | { tag: 'rect'; x: number; y: number; width: number; height: number; rx?: number; ry?: number }

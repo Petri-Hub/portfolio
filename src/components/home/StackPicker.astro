@@ -1,0 +1,338 @@
+---
+import CompanyLogo from './CompanyLogo.astro'
+import PixelIcon from './PixelIcon.astro'
+import Mark from '@/components/shared/Mark.astro'
+import { jobs } from '@/data/experience.data'
+import {
+  otherProjectTechnologies,
+  projectOrder,
+  projectPages,
+  projectTechnologies,
+} from '@/data/home.data'
+import { featuredProjects, projectEmojis } from '@/data/project.data'
+import { stackGroups } from '@/data/stack.data'
+import type { Strings } from '@/types/i18n.types'
+import { countTechnologyUses } from '@/utils/stack.utils'
+
+type Props = {
+  strings: Pick<Strings, 'stack' | 'projects' | 'pages' | 'experience'>
+  /** The start of every address in this language, with a slash at the end. */
+  root: string
+}
+
+const { strings, root } = Astro.props
+const text = strings.pages.stack
+const projects = projectOrder.flatMap((id) => featuredProjects.filter((one) => one.id === id))
+
+const technologies = stackGroups
+  .flatMap(({ items }) => items)
+  .map(({ label, mark }) => ({
+    label,
+    mark,
+    jobs: jobs.filter((job) => countTechnologyUses(label, [job], []) > 0),
+    projects: projects.filter(
+      (project) =>
+        countTechnologyUses(label, [], [project]) > 0 ||
+        projectTechnologies[project.id]?.includes(label),
+    ),
+    hasOthers: otherProjectTechnologies.includes(label),
+  }))
+const initial = technologies[0]?.label
+---
+
+<div class="picker" data-stack>
+  <div class="groups">
+    {stackGroups.map(({ id, items }) => (
+      <div>
+        <h2>{strings.stack.groups[id]}</h2>
+        <div class="technologies">
+          {items.map(({ label, mark }) => (
+            <button
+              type="button"
+              class="technology"
+              aria-pressed={label === initial ? 'true' : 'false'}
+              data-stack-pick={label}
+            >
+              {mark ? (
+                <Mark name={mark} size={18} />
+              ) : (
+                <i class="letter" aria-hidden="true">
+                  {label[0]}
+                </i>
+              )}
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="screen" aria-live="polite">
+    {technologies.map(({ label, mark, jobs, projects, hasOthers }) => (
+      <div data-stack-view={label} hidden={label !== initial}>
+        <p class="name">
+          {mark && <Mark name={mark} size={24} />}
+          <strong>{label}</strong>
+        </p>
+        {jobs.length > 0 && (
+          <>
+            <h3>{text.atWork}</h3>
+            <ul>
+              {jobs.map((job) => (
+                <li>
+                  <a href={`${root}experience/#job-${job.id}`}>
+                    <i class="icon">
+                      <CompanyLogo mark={job.mark} size={1.5} />
+                    </i>
+                    <span>
+                      {job.organization}
+                      <small>{strings.experience.jobs[job.id].when}</small>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {(projects.length > 0 || hasOthers) && (
+          <>
+            <h3>{text.inProjects}</h3>
+            <ul>
+              {projects.map(({ id }) => (
+                <li>
+                  <a href={`${root}${projectPages[id] ?? `projects/${id}`}/`}>
+                    <i class="icon emoji" aria-hidden="true">
+                      {projectEmojis[id]}
+                    </i>
+                    <span>{strings.projects.items[id].name}</span>
+                  </a>
+                </li>
+              ))}
+              {hasOthers && (
+                <li>
+                  <a href={`${root}projects/all/`}>
+                    <i class="icon">
+                      <PixelIcon name="repositories" size={1.125} />
+                    </i>
+                    <span>{text.otherProjects}</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const picker = document.querySelector<HTMLElement>('[data-stack]')
+    const picks = [...(picker?.querySelectorAll<HTMLElement>('[data-stack-pick]') ?? [])]
+    const views = [...(picker?.querySelectorAll<HTMLElement>('[data-stack-view]') ?? [])]
+
+    const pick = (picked: HTMLElement): void => {
+      picks.forEach((other) => other.setAttribute('aria-pressed', `${other === picked}`))
+      views.forEach((view) => {
+        view.hidden = view.dataset.stackView !== picked.dataset.stackPick
+      })
+    }
+
+    picks.forEach((button) => button.addEventListener('click', () => pick(button)))
+
+    const asked = new URLSearchParams(location.search).get('tech')
+    const match = picks.find(({ dataset }) => asked !== null && dataset.stackPick === asked)
+
+    if (match) {
+      pick(match)
+      match.scrollIntoView({ block: 'nearest' })
+    }
+  })
+</script>
+
+<style>
+  .picker {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(12rem, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .groups {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  h2,
+  h3 {
+    margin: 0 0 0.4375rem;
+    color: var(--docs-muted);
+    font: inherit;
+  }
+
+  .technologies {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
+    gap: 0.375rem;
+  }
+
+  .technology {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    color: var(--docs-ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+
+  .technology:hover {
+    border-color: var(--docs-ink);
+  }
+
+  .technology[aria-pressed='true'] {
+    border-color: var(--docs-ink);
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  /* For the ones without a logo. */
+  .letter {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .screen {
+    position: sticky;
+    top: 1.25rem;
+    min-height: 15.5rem;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--docs-glass);
+    box-shadow:
+      inset 0 0 0 1.5px var(--docs-edge),
+      inset 0 3px 9px rgb(0 0 0 / 0.5);
+    color: var(--docs-glass-dim);
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.125rem;
+    color: var(--docs-glass-ink);
+  }
+
+  .name strong {
+    font: 700 1.125rem/1.3 var(--docs-font-display);
+  }
+
+  .screen h3 {
+    margin-bottom: 0.25rem;
+    color: var(--docs-glass-dim);
+  }
+
+  .screen ul {
+    display: grid;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .screen a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.3125rem 0;
+    color: var(--docs-glass-ink);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+
+  .screen a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .emoji {
+    font-size: 1.125rem;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+  }
+
+  .screen a :global(.logo) {
+    background: var(--docs-glass-ink);
+    color: var(--docs-glass);
+  }
+
+  .screen small {
+    display: block;
+    color: var(--docs-glass-dim);
+    font-size: 0.75rem;
+  }
+
+  /* On a phone the screen stays at the bottom, over the keys, so a pick is always answered. */
+  @media (width < 60rem) {
+    .picker {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .technologies {
+      grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    }
+
+    .screen {
+      top: auto;
+      bottom: 4.875rem;
+      min-height: 0;
+      margin-top: 0;
+      padding: 0.75rem 0.875rem;
+    }
+
+    .name {
+      margin-bottom: 0.5rem;
+    }
+
+    .screen ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      margin-bottom: 0.375rem;
+    }
+  }
+
+  @media (width < 60rem) and (height < 34rem) {
+    .screen {
+      position: static;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .technology[aria-pressed='true'] {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+</style>

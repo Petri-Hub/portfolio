@@ -1,0 +1,31 @@
+---
+import Mark from '@/components/shared/Mark.astro'
+import type { MarkId } from '@/types/content.types'
+
+type Props = {
+  mark: MarkId
+  /** The side of the square in rem. */
+  size?: number
+}
+
+const { mark, size = 1.75 } = Astro.props
+const pixelsPerRem = 16
+const share = 0.68
+---
+
+<span class="logo" style={`--size: ${size}rem`}>
+  <Mark name={mark} size={Math.round(size * pixelsPerRem * share)} />
+</span>
+
+<style>
+  .logo {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: var(--docs-radius);
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+</style>

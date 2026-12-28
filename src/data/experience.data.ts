@@ -1,8 +1,5 @@
 import type { EducationRecord, JobRecord } from '@/types/content.types'
 
-export const timelineStartYear = 2019
-export const timelineEndYear = 2028
-
 export const jobs: readonly JobRecord[] = [
   {
     id: 'globals',
@@ -23,6 +20,8 @@ export const jobs: readonly JobRecord[] = [
       { label: 'React Native', mark: 'react' },
       { label: 'Expo', mark: 'expo' },
       { label: 'Next.js', mark: 'nextdotjs' },
+      { label: 'NestJS', mark: 'nestjs' },
+      { label: 'Node.js', mark: 'nodedotjs' },
       { label: 'PostgreSQL', mark: 'postgresql' },
       { label: 'MongoDB', mark: 'mongodb' },
       { label: 'Redis', mark: 'redis' },
@@ -33,6 +32,7 @@ export const jobs: readonly JobRecord[] = [
       { label: 'Loki' },
       { label: 'Tempo' },
       { label: 'Prometheus', mark: 'prometheus' },
+      { label: 'Alloy' },
     ],
   },
   {
@@ -60,25 +60,21 @@ export const education: readonly EducationRecord[] = [
   {
     id: 'fam',
     startYear: 2024.1,
-    endYear: 2027.9,
-    showOnTimeline: true,
+    endYear: 2028.5,
   },
   {
     id: 'etec',
     startYear: 2019.1,
     endYear: 2021.95,
-    showOnTimeline: true,
   },
   {
     id: 'alura',
     startYear: 2021.3,
     endYear: 2026.95,
-    showOnTimeline: false,
   },
   {
     id: 'olympiads',
     startYear: 2015.4,
     endYear: 2018.9,
-    showOnTimeline: false,
   },
 ]

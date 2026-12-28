@@ -1,0 +1,145 @@
+---
+import PixelIcon from './PixelIcon.astro'
+import type { DocsAppId, DocsSectionId } from '@/types/content.types'
+
+type Props = {
+  keys: readonly { id: DocsSectionId | DocsAppId; label: string; href: string }[]
+  current?: DocsSectionId | DocsAppId
+  label: string
+  /** One row, for the bottom of a phone. */
+  isDock?: boolean
+}
+
+const { keys, current, label, isDock = false } = Astro.props
+---
+
+<nav aria-label={label} class="keys" data-dock={isDock ? '' : undefined}>
+  {keys.map(({ id, label, href }) => (
+    <a
+      class="key"
+      href={href}
+      aria-current={id === current ? 'page' : undefined}
+      data-page-key
+      data-astro-prefetch="load"
+    >
+      <span class="lamp"></span>
+      <PixelIcon name={id} size={1.1875} />
+      <span class="label">{label}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  /* Keys set in a dark frame, as on a recorder. */
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    flex: none;
+    overflow: hidden;
+    border: 1.5px solid var(--docs-line);
+    border-radius: var(--docs-radius-large);
+    background: var(--docs-line);
+  }
+
+  .key {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 3.625rem;
+    padding: 0.5rem 0.6875rem 0.375rem;
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    box-shadow:
+      inset 0 1px 0 var(--docs-shine),
+      inset 0 -2px 0 var(--docs-shade);
+    color: var(--docs-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .key:hover {
+    background: var(--docs-accent-soft);
+  }
+
+  .key:active,
+  .key[data-pressed],
+  :global(:root:not([data-turning])) .key[aria-current] {
+    background: var(--docs-accent);
+    box-shadow: inset 0 2px 5px var(--docs-shade);
+    color: var(--docs-on-accent);
+    font-weight: 700;
+  }
+
+  .key:focus-visible {
+    z-index: 1;
+    outline-offset: -4px;
+  }
+
+  .lamp {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--docs-radius-lamp);
+    background: var(--docs-shade);
+    transition: background 0.2s;
+  }
+
+  .key[data-pressed] .lamp,
+  :global(:root:not([data-turning])) .key[aria-current] .lamp {
+    background: currentColor;
+  }
+
+  @media (height < 50rem) {
+    .key {
+      min-height: 3.25rem;
+    }
+  }
+
+  @media (width >= 60rem) and (height < 42rem) {
+    .key {
+      min-height: 2.75rem;
+      padding: 0.375rem 0.6875rem 0.25rem;
+    }
+  }
+
+  .keys[data-dock] {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .keys[data-dock] .key {
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0 0.25rem;
+    font-size: 0.6875rem;
+  }
+
+  .keys[data-dock] .lamp {
+    top: 0.375rem;
+    right: 0.375rem;
+  }
+
+  @media (width < 22rem) {
+    .keys[data-dock] .key {
+      font-size: 0.625rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :global(:root:not([data-turning])) .key[aria-current] {
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    :global(:root:not([data-turning])) .key[aria-current] .lamp {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+</style>

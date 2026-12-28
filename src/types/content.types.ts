@@ -1,5 +1,3 @@
-import type { AppId } from './desktop.types'
-
 export type MarkId =
   | 'allinsys'
   | 'argo'
@@ -9,6 +7,7 @@ export type MarkId =
   | 'cloudflare'
   | 'docker'
   | 'expo'
+  | 'fam'
   | 'flyway'
   | 'github'
   | 'githubactions'
@@ -61,7 +60,7 @@ export type MarkShape =
       boxed?: boolean
     }
 
-export type Technology = {
+type Technology = {
   label: string
   mark?: MarkId
 }
@@ -71,13 +70,33 @@ export type ProfileLinkId = 'github' | 'linkedin' | 'blog'
 export type ProfileLink = {
   id: ProfileLinkId
   name: string
+  /** With `{language}` where the address has one version per language. */
   href: string
   mark: MarkId
 }
 
-export type ReadmeTraitId = 'ai' | 'fintech' | 'ownership'
-
 export type JobId = 'globals' | 'allinsys'
+
+export type JobPartGroupId = 'built' | 'running' | 'beyond'
+
+export type JobPartId =
+  | 'services'
+  | 'providers'
+  | 'anticipation'
+  | 'whitelabel'
+  | 'incidents'
+  | 'infrastructure'
+  | 'tests'
+  | 'refinement'
+  | 'meetings'
+  | 'talks'
+  | 'agents'
+  | 'erp'
+  | 'components'
+  | 'email'
+  | 'configurator'
+  | 'documentation'
+  | 'github'
 
 export type JobRecord = {
   id: JobId
@@ -95,7 +114,6 @@ export type EducationRecord = {
   id: EducationId
   startYear: number
   endYear: number
-  showOnTimeline: boolean
 }
 
 export type StackGroupId = 'languages' | 'frameworks' | 'infrastructure' | 'data' | 'observability'
@@ -107,7 +125,10 @@ export type StackGroup = {
 
 export type ProjectId = 'lab' | 'pepper' | 'plog' | 'demiurge' | 'fam-mcp' | 'roblox-with-swe'
 
-export type ProjectLiveBadge = 'lab' | 'plog' | 'fam-mcp'
+/** What someone asks an assistant that is connected to the university's portal. */
+export type PortalQuestionId = 'week' | 'absences' | 'degree'
+
+type ProjectLiveBadge = 'lab' | 'plog' | 'fam-mcp'
 
 export type ProjectLinkKind = 'repository' | 'status' | 'blog' | 'pypi' | 'play'
 
@@ -126,18 +147,48 @@ export type ProjectRecord = {
 
 export type AgentId = 'pepper' | 'lemon'
 
+/** The projects whose card shows a drawing with what it works with around it. */
+export type SceneId = AgentId | 'demiurge' | 'fam-mcp'
+
+/** What the agents that Demiurge writes are for. */
+export type WrittenAgentId = 'architect' | 'executor' | 'executor-test-reviewer'
+
+export type SceneToolId =
+  | 'mail'
+  | 'calendar'
+  | 'drive'
+  | 'reminders'
+  | 'research'
+  | 'pulls'
+  | 'discord'
+  | 'roblox'
+  | 'luau'
+  | 'models'
+  | 'tests'
+  | 'grades'
+  | 'absences'
+  | 'exams'
+  | 'tasks'
+  | 'classes'
+  | 'invoices'
+  | 'agents'
+  | 'prompts'
+  | 'skills'
+  | 'plans'
+  | 'handoffs'
+  | 'reviews'
+
 export type AgentRecord = {
   id: AgentId
   name: string
   tint: string
+  /** The color that can be read on the tint. */
+  tintInk: string
   botLogin: string
-  wakapiUser: string
   repositoryUrl: string
 }
 
 export type TrashGroupId = 'designs' | 'projects' | 'tools'
-
-export type TrashFileKind = 'folder' | 'zip' | 'pdf' | 'js' | 'php' | 'slides' | 'app' | 'core'
 
 export type TrashItemId =
   | 'nextjs'
@@ -145,7 +196,6 @@ export type TrashItemId =
   | 'terrariaform'
   | 'search'
   | 'jarvis'
-  | 'javacert'
   | 'glsl'
   | 'jquery'
   | 'grunt'
@@ -156,7 +206,6 @@ export type TrashItemId =
 export type TrashRecord = {
   id: TrashItemId
   name: string
-  kind: TrashFileKind
   group: TrashGroupId
 }
 
@@ -178,15 +227,27 @@ export type HomelabServiceName =
 
 export type HomelabGroupId = 'applications' | 'infrastructure' | 'sandboxes'
 
+/** What a service is there for. The groups above follow the folders of the lab repository. */
+export type HomelabRoleId = 'agents' | 'tools' | 'network' | 'monitoring'
+
 export type HomelabService = {
   name: HomelabServiceName
   group: HomelabGroupId
+  role: HomelabRoleId
 }
 
-export type TextSegment =
-  | string
-  | {
-      label: string
-      app: AppId
-      select?: ProjectId | JobId
-    }
+/** The pages of the docs, in the order of the menu. */
+export type DocsSectionId =
+  | 'overview'
+  | 'changelog'
+  | 'technologies'
+  | 'projects'
+  | 'about'
+  | 'agents'
+  | 'homelab'
+  | 'activity'
+
+/** The pages outside the menu, which open as small apps. */
+export type DocsAppId = 'resume' | 'contact' | 'blog' | 'terminal' | 'repositories' | 'trash'
+
+export type ReadmeTraitId = 'fintech' | 'ai' | 'ownership'

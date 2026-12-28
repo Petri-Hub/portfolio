@@ -1,4 +1,14 @@
-import type { ProjectRecord } from '@/types/content.types'
+import type { ProjectId, ProjectRecord } from '@/types/content.types'
+
+/** The same one each repository has on GitHub. */
+export const projectEmojis: Readonly<Record<ProjectId, string>> = {
+  lab: '🧰',
+  pepper: '🐦',
+  plog: '🖋️',
+  demiurge: '🏺',
+  'fam-mcp': '🎓',
+  'roblox-with-swe': '🧪',
+}
 
 export const featuredProjects: readonly ProjectRecord[] = [
   {
@@ -39,7 +49,7 @@ export const featuredProjects: readonly ProjectRecord[] = [
       { label: 'Vercel', mark: 'vercel' },
     ],
     links: [
-      { kind: 'blog', href: 'https://blog.petri.zip/' },
+      { kind: 'blog', href: 'https://blog.petri.zip/{language}/' },
       { kind: 'repository', href: 'https://github.com/Petri-Hub/plog' },
     ],
   },
@@ -80,13 +90,3 @@ export const featuredProjects: readonly ProjectRecord[] = [
     ],
   },
 ]
-
-export const emojiTints: Readonly<Record<string, string>> = {
-  '🧰': '#d23f3a',
-  '🐦': '#3a8fd6',
-  '🖋': '#56657a',
-  '🏺': '#c4683a',
-  '🎓': '#4b4f66',
-  '🧪': '#25a99a',
-  '🍋': '#e2bb17',
-}

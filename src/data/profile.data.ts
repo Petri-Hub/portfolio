@@ -1,4 +1,4 @@
-import type { ProfileLink, StackGroupId, Technology } from '@/types/content.types'
+import type { ProfileLink } from '@/types/content.types'
 
 export const profile = {
   name: 'Fernando Petri',
@@ -10,7 +10,6 @@ export const profile = {
   githubUrl: 'https://github.com/Petri-Hub',
   linkedinUrl: 'https://www.linkedin.com/in/fernando-petri/',
   blogUrl: 'https://blog.petri.zip',
-  notebookUrl: 'https://github.com/Petri-Hub/notebook',
   skillsUrl: 'https://github.com/Petri-Hub/my-skills',
   globalsUrl: 'https://weareglobals.com',
   portfolioCommitsUrl: 'https://github.com/Petri-Hub/portfolio/commits',
@@ -34,47 +33,7 @@ export const profileLinks: readonly ProfileLink[] = [
   {
     id: 'blog',
     name: 'Blog',
-    href: `${profile.blogUrl}/`,
+    href: `${profile.blogUrl}/{language}/`,
     mark: 'rss',
-  },
-]
-
-export const readmeTechnologies: readonly {
-  groupId: Exclude<StackGroupId, 'observability'>
-  items: readonly Technology[]
-}[] = [
-  {
-    groupId: 'languages',
-    items: [
-      { label: 'Java', mark: 'openjdk' },
-      { label: 'TypeScript', mark: 'typescript' },
-      { label: 'Python', mark: 'python' },
-    ],
-  },
-  {
-    groupId: 'frameworks',
-    items: [
-      { label: 'Quarkus', mark: 'quarkus' },
-      { label: 'NestJS', mark: 'nestjs' },
-      { label: 'Next.js', mark: 'nextdotjs' },
-      { label: 'React Native', mark: 'react' },
-    ],
-  },
-  {
-    groupId: 'infrastructure',
-    items: [
-      { label: 'AWS', mark: 'aws' },
-      { label: 'Kubernetes', mark: 'kubernetes' },
-      { label: 'Terraform', mark: 'terraform' },
-      { label: 'Docker', mark: 'docker' },
-    ],
-  },
-  {
-    groupId: 'data',
-    items: [
-      { label: 'PostgreSQL', mark: 'postgresql' },
-      { label: 'MongoDB', mark: 'mongodb' },
-      { label: 'Redis', mark: 'redis' },
-    ],
   },
 ]

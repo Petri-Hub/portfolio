@@ -1,7 +1,8 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import BaseLayout from './BaseLayout.astro'
-import DesktopLayout from './DesktopLayout.astro'
+import DocsLayout from './DocsLayout.astro'
+import DotText from '@/components/home/DotText.astro'
 import { getStrings } from '@/i18n/strings'
 import { toLanguage } from '@/utils/locale.utils'
 
@@ -14,94 +15,70 @@ const { status } = Astro.props
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
 const homeUrl = getRelativeLocaleUrl(language)
-const errorCopy = strings.errors[status]
+const text = strings.errors[status]
 ---
 
 {status === 404 ? (
-  <DesktopLayout
-    title={errorCopy.title}
-    description={errorCopy.description}
-    window={{
-      title: `${status} · ${errorCopy.title}`,
-      icon: 'info',
-      width: 480,
-      height: 280,
-    }}
-  >
-    <div class="dialog">
-      <h1>{errorCopy.heading}</h1>
-      <p>{errorCopy.description}</p>
+  <DocsLayout title={text.title} description={text.description}>
+    <div class="missing">
+      <DotText text={`${status}`} height={5} />
+      <h1>{text.heading}</h1>
+      <p>{text.description}</p>
       <a class="action" href={homeUrl}>
-        {errorCopy.back}
+        {text.back}
       </a>
     </div>
-  </DesktopLayout>
+  </DocsLayout>
 ) : (
-  <BaseLayout title={errorCopy.title} description={errorCopy.description}>
+  <BaseLayout title={text.title} description={text.description}>
     <main class="standalone">
-      <p class="code">{status}</p>
-      <h1>{errorCopy.heading}</h1>
-      <p>{errorCopy.description}</p>
+      <p>{status}</p>
+      <h1>{text.heading}</h1>
+      <p>{text.description}</p>
       <a class="action" href={homeUrl}>
-        {errorCopy.back}
+        {text.back}
       </a>
     </main>
   </BaseLayout>
 )}
 
 <style>
-  .dialog {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: 1.75rem;
-  }
-
+  .missing,
   .standalone {
     display: grid;
     gap: 0.75rem;
     align-content: center;
     justify-items: start;
+    min-height: 26rem;
+  }
+
+  .missing h1 {
+    margin-top: 1.25rem;
+    font-size: 1.75rem;
+  }
+
+  .standalone {
     width: min(100% - 2rem, 32rem);
     min-height: 100vh;
     margin-inline: auto;
-    padding-block: 2rem;
-  }
-
-  .code {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    color: var(--color-faint);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 1.5rem;
   }
 
   p {
     margin: 0;
-    color: var(--color-muted);
+    color: var(--docs-muted);
   }
 
   .action {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    min-height: 2.25rem;
     margin-top: 0.5rem;
-    padding-inline: 0.875rem;
-    border: 1px solid var(--color-hair-strong);
-    border-radius: var(--radius-control);
-    background: var(--color-text);
-    color: var(--color-plate-base);
-    font-size: 0.875rem;
-    font-weight: 600;
+    padding: 0.5rem 0.875rem;
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+    font: 500 0.8125rem/1.4 var(--docs-font-mono, var(--font-mono));
     text-decoration: none;
   }
 
   .action:hover {
-    opacity: 0.9;
+    background: var(--docs-accent);
+    color: var(--docs-on-accent);
   }
 </style>

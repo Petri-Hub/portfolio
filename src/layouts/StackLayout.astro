@@ -1,34 +1,24 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import DesktopLayout from './DesktopLayout.astro'
-import StackWindow from '@/components/stack/StackWindow.astro'
-import { desktopApps } from '@/data/desktop.data'
+import DocsLayout from './DocsLayout.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import StackPicker from '@/components/home/StackPicker.astro'
 import { getStrings } from '@/i18n/strings'
-import type { AlternateLanguageLinks } from '@/types/language.types'
 import { toLanguage } from '@/utils/locale.utils'
 
 const language = toLanguage(Astro.currentLocale)
 const strings = getStrings(language)
-
-const alternates: AlternateLanguageLinks = {
-  'pt-br': getRelativeLocaleUrl('pt-br', 'stack'),
-  'en-us': getRelativeLocaleUrl('en-us', 'stack'),
-}
-
-const stackApp = desktopApps.stack
 ---
 
-<DesktopLayout
-  title={strings.stack.title}
-  description={strings.stack.description}
-  alternates={alternates}
-  activeApp="stack"
-  window={{
-    title: strings.apps.stack.title,
-    icon: stackApp.icon,
-    width: stackApp.size[0],
-    height: stackApp.size[1],
-  }}
->
-  <StackWindow strings={strings} />
-</DesktopLayout>
+<DocsLayout section="technologies" description={strings.stack.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="technologies" size={1.4375} />
+        <h1>{strings.home.docs.sectionLabels.technologies}</h1>
+      </div>
+    </div>
+    <p class="page-lead">{strings.pages.stack.lead}</p>
+    <StackPicker strings={strings} root={getRelativeLocaleUrl(language)} />
+  </div>
+</DocsLayout>

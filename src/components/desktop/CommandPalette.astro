@@ -1,36 +1,35 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import Icon from '@/components/shared/Icon.astro'
-import { desktopApps } from '@/data/desktop.data'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import { docsApps, docsSections, projectPages } from '@/data/home.data'
 import { jobs, education } from '@/data/experience.data'
 import { profile, profileLinks } from '@/data/profile.data'
-import { featuredProjects } from '@/data/project.data'
+import { featuredProjects, projectEmojis } from '@/data/project.data'
 import { stackGroups } from '@/data/stack.data'
 import { trashItems } from '@/data/trash.data'
-import type { AppId } from '@/types/desktop.types'
+import type { GithubProject } from '@/types/github.types'
 import type { Strings } from '@/types/i18n.types'
 import type { Language } from '@/types/language.types'
 import type { PaletteGroupId, PaletteItem } from '@/types/palette.types'
-import { normalizeSearchText } from '@/utils/text.utils'
+import { getProjectPath, getRepositoryEmoji } from '@/utils/project.utils'
+import { fillTemplate, normalizeSearchText } from '@/utils/text.utils'
 
 type Props = {
   language: Language
   strings: Pick<
     Strings,
-    'desktop' | 'apps' | 'projects' | 'experience' | 'stack' | 'contact' | 'trash'
+    'home' | 'pages' | 'desktop' | 'projects' | 'experience' | 'stack' | 'contact' | 'trash'
   >
+  repositories?: readonly GithubProject[]
   closeHref?: string
 }
 
-const { language, strings, closeHref } = Astro.props
+const { language, strings, repositories = [], closeHref } = Astro.props
 
 const palette = strings.desktop.palette
-const appIds = Object.keys(desktopApps).filter((id): id is AppId => id in desktopApps)
 
-const getAppUrl = (slug: string, hash?: string): string => {
-  const url = slug ? getRelativeLocaleUrl(language, slug) : getRelativeLocaleUrl(language)
-
-  return hash ? `${url}#${hash}` : url
+const getPageUrl = (path: string, place = ''): string => {
+  return `${getRelativeLocaleUrl(language, path)}${place}`
 }
 
 const link = (href: string, isExternal = false): PaletteItem['target'] => {
@@ -38,19 +37,22 @@ const link = (href: string, isExternal = false): PaletteItem['target'] => {
 }
 
 const items: readonly PaletteItem[] = [
-  ...appIds.map((id): PaletteItem => {
-    const app = desktopApps[id]
-    const hash = app.aliasOf?.tab
-
-    return {
-      id: `app-${id}`,
-      group: 'windows',
-      label: strings.apps[id].label,
-      icon: app.icon,
-      keywords: [strings.apps[id].blurb, ...(app.searchKeywords ?? [])].join(' '),
-      target: link(getAppUrl(app.slug, hash)),
-    }
-  }),
+  ...docsSections.map(({ id, path }): PaletteItem => ({
+    id: `page-${id}`,
+    group: 'windows',
+    label: strings.home.docs.sectionLabels[id],
+    icon: id,
+    keywords: `${id} ${path} ${id === 'overview' ? 'readme home' : strings.home.docs.routes[id]}`,
+    target: link(getPageUrl(path)),
+  })),
+  ...docsApps.map(({ id, path }): PaletteItem => ({
+    id: `app-${id}`,
+    group: 'windows',
+    label: strings.pages.apps.items[id].title,
+    icon: id,
+    keywords: `${id} ${strings.pages.apps.items[id].text} ${id === 'resume' ? 'cv pdf curriculum curriculo' : ''}`,
+    target: link(getPageUrl(path)),
+  })),
   ...featuredProjects.map((project): PaletteItem => {
     const text = strings.projects.items[project.id]
 
@@ -58,9 +60,38 @@ const items: readonly PaletteItem[] = [
       id: `project-${project.id}`,
       group: 'projects',
       label: text.name,
-      icon: 'folder',
+      emoji: projectEmojis[project.id],
       keywords: [project.id, text.summary, ...project.stack.map((item) => item.label)].join(' '),
-      target: link(getAppUrl(`${desktopApps.projects.slug}/${project.id}`)),
+      target: link(getPageUrl(projectPages[project.id] ?? `projects/${project.id}`)),
+    }
+  }),
+  ...repositories.map((repo): PaletteItem => {
+    const emoji = getRepositoryEmoji(repo.description)
+    const keywords = [repo.name.replaceAll('-', ' '), repo.description, repo.language]
+      .filter((part): part is string => Boolean(part))
+      .join(' ')
+    const target = link(getPageUrl(getProjectPath(repo.name)))
+
+    if (emoji) {
+      return {
+        id: `repo-${repo.name}`,
+        group: 'projects',
+        label: repo.name,
+        emoji,
+        keywords,
+        target,
+        searchOnly: true,
+      }
+    }
+
+    return {
+      id: `repo-${repo.name}`,
+      group: 'projects',
+      label: repo.name,
+      icon: 'repositories',
+      keywords,
+      target,
+      searchOnly: true,
     }
   }),
   ...jobs.map((job): PaletteItem => {
@@ -68,12 +99,12 @@ const items: readonly PaletteItem[] = [
       id: `job-${job.id}`,
       group: 'experience',
       label: job.organization,
-      icon: 'work',
+      icon: 'changelog',
       keywords: [
         strings.experience.jobs[job.id].title,
         ...job.stack.map((item) => item.label),
       ].join(' '),
-      target: link(getAppUrl(desktopApps.experience.slug, job.id)),
+      target: link(getPageUrl('experience', `#job-${job.id}`)),
     }
   }),
   ...education.map((entry): PaletteItem => {
@@ -83,9 +114,9 @@ const items: readonly PaletteItem[] = [
       id: `education-${entry.id}`,
       group: 'experience',
       label: text.shortLabel,
-      icon: 'cap',
+      icon: 'about',
       keywords: `${text.what} ${text.where}`,
-      target: link(getAppUrl(desktopApps.experience.slug, 'education')),
+      target: link(getPageUrl('about')),
     }
   }),
   ...stackGroups.flatMap((group) =>
@@ -94,9 +125,9 @@ const items: readonly PaletteItem[] = [
         id: `stack-${item.label}`,
         group: 'stack',
         label: item.label,
-        icon: 'apps',
+        icon: 'technologies',
         keywords: strings.stack.groups[group.id],
-        target: link(getAppUrl(desktopApps.stack.slug, encodeURIComponent(item.label))),
+        target: link(getPageUrl('stack', `?tech=${encodeURIComponent(item.label)}`)),
       }
     }),
   ),
@@ -107,14 +138,14 @@ const items: readonly PaletteItem[] = [
       label: item.name,
       icon: 'trash',
       keywords: strings.trash.groups[item.group],
-      target: link(getAppUrl(desktopApps.trash.slug, item.id)),
+      target: link(getPageUrl('trash', `#${item.id}`)),
     }
   }),
   {
     id: 'action-copy-email',
     group: 'actions',
     label: palette.actions.copyEmail,
-    icon: 'copy',
+    icon: 'contact',
     keywords: `${profile.email} ${palette.keywords.copyEmail}`,
     target: { kind: 'action', action: 'copy-email' },
   },
@@ -140,7 +171,7 @@ const items: readonly PaletteItem[] = [
           id: 'action-close-window',
           group: 'actions',
           label: palette.actions.closeWindow,
-          icon: 'x',
+          icon: 'overview',
           keywords: palette.keywords.closeWindow,
           target: { kind: 'action', action: 'close-window' },
         } satisfies PaletteItem,
@@ -151,19 +182,11 @@ const items: readonly PaletteItem[] = [
       id: `link-${profileLink.id}`,
       group: 'links',
       label: `${palette.actions.openPrefix} ${profileLink.name}`,
-      icon: 'out',
+      icon: profileLink.id === 'blog' ? 'blog' : 'overview',
       keywords: profileLink.id,
-      target: link(profileLink.href, true),
+      target: link(fillTemplate(profileLink.href, { language }), true),
     }
   }),
-  {
-    id: 'link-notebook',
-    group: 'links',
-    label: `${palette.actions.openPrefix} ${strings.desktop.menuItems.notebook}`,
-    icon: 'out',
-    keywords: palette.keywords.notebook,
-    target: link(profile.notebookUrl, true),
-  },
 ]
 
 const groupIds: readonly PaletteGroupId[] = [
@@ -207,7 +230,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
 >
   <div class="panel">
     <div class="search">
-      <Icon name="search" size={18} />
+      <PixelIcon name="search" size={1.125} />
       <input
         class="query"
         type="text"
@@ -237,12 +260,20 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
               id={`palette-${item.id}`}
               role="option"
               aria-selected="false"
+              hidden={item.searchOnly || undefined}
               data-palette-item
+              data-palette-search-only={item.searchOnly ? 'true' : undefined}
               data-palette-label={normalizeSearchText(item.label)}
               data-palette-search={normalizeSearchText(`${item.label} ${item.keywords}`)}
               {...getItemAttributes(item)}
             >
-              <Icon name={item.icon} size={16} />
+              {'emoji' in item ? (
+                <span class="emoji" aria-hidden="true">
+                  {item.emoji}
+                </span>
+              ) : (
+                <PixelIcon name={item.icon} size={1} />
+              )}
               <span class="label">{item.label}</span>
             </div>
           ))}
@@ -287,6 +318,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
 
     dialog.dataset.initialized = 'true'
 
+    const panel = dialog.querySelector<HTMLElement>('.panel')
     const items = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-item]'))
     const groups = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-group]'))
     let activeIndex = 0
@@ -342,10 +374,13 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
 
       for (const item of items) {
         const when = item.dataset.paletteWhen
+        const isSearchOnly = item.dataset.paletteSearchOnly === 'true'
         const text = item.dataset.paletteSearch ?? ''
 
         item.hidden =
-          (when !== undefined && when !== mode) || !terms.every((term) => text.includes(term))
+          (when !== undefined && when !== mode) ||
+          (isSearchOnly && terms.length === 0) ||
+          !terms.every((term) => text.includes(term))
       }
 
       for (const group of groups) {
@@ -443,11 +478,6 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
     })
 
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) {
-        closePalette(true)
-        return
-      }
-
       const item =
         event.target instanceof Element
           ? event.target.closest<HTMLElement>('[data-palette-item]')
@@ -483,7 +513,15 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
           !event.altKey &&
           !isTyping(event.target)
 
-        if (isShortcut || isSlash) {
+        if (isShortcut) {
+          event.preventDefault()
+
+          if (dialog.open) {
+            closePalette(true)
+          } else {
+            open()
+          }
+        } else if (isSlash && !dialog.open) {
           event.preventDefault()
           open()
         }
@@ -494,6 +532,17 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
     document.addEventListener(
       'click',
       (event) => {
+        if (dialog.open) {
+          const isInsidePanel =
+            event.target instanceof Node && panel !== null && panel.contains(event.target)
+
+          if (!isInsidePanel) {
+            closePalette(true)
+          }
+
+          return
+        }
+
         if (event.target instanceof Element && event.target.closest('[data-palette-open]')) {
           open()
         }
@@ -515,6 +564,13 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
 </script>
 
 <style>
+  .emoji {
+    width: 1rem;
+    font-size: 0.875rem;
+    line-height: 1;
+    text-align: center;
+  }
+
   .palette {
     width: min(36rem, calc(100vw - 2rem));
     max-height: min(32rem, calc(100dvh - 8rem));
@@ -632,6 +688,13 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
   @media print {
     .palette {
       display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .item[aria-selected='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 </style>

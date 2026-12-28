@@ -1,19 +1,25 @@
 import type {
   AgentId,
   EducationId,
-  HomelabGroupId,
+  HomelabRoleId,
   HomelabServiceName,
   JobId,
+  JobPartGroupId,
+  JobPartId,
+  DocsAppId,
+  DocsSectionId,
+  ReadmeTraitId,
+  PortalQuestionId,
   ProfileLinkId,
   ProjectId,
+  SceneToolId,
+  WrittenAgentId,
   ProjectLinkKind,
-  ReadmeTraitId,
   StackGroupId,
-  TextSegment,
   TrashGroupId,
   TrashItemId,
 } from './content.types'
-import type { ActivityRangeId, ActivityTabId, AppId } from './desktop.types'
+import type { ActivityRangeId } from './desktop.types'
 import type { TerminalCommandId } from './terminal.types'
 
 type ErrorStrings = {
@@ -21,12 +27,6 @@ type ErrorStrings = {
   heading: string
   description: string
   back: string
-}
-
-type AppStrings = {
-  label: string
-  title: string
-  blurb: string
 }
 
 type JobStrings = {
@@ -51,13 +51,10 @@ type ProjectStrings = {
 
 type AgentStrings = {
   title: string
-  capabilities: readonly string[]
-  moreLabel: string
 }
 
 type TrashItemStrings = {
   deleted: string
-  size: string
   why: string
   kept: string
 }
@@ -88,59 +85,241 @@ type ResumeEducationStrings = {
   when: string
 }
 
+type HomeStrings = {
+  live: {
+    server: string
+    coding: string
+    github: string
+    /** With `{count}`. */
+    commits: string
+  }
+  activity: {
+    title: string
+    coding: string
+    /** With `{time}`. */
+    codingText: string
+    codingChart: string
+    languages: string
+    github: string
+    /** With `{count}`, `{days}`, `{date}` and `{most}`. */
+    githubText: string
+    changes: string
+  }
+  screens: {
+    portal: Record<PortalQuestionId, string>
+  }
+  contactLabel: string
+  search: string
+  theme: string
+  projectPage: string
+  jobs: Record<JobId, readonly string[]>
+  jobGroups: Record<JobPartGroupId, string>
+  parts: Record<JobPartId, { title: string; text: string }>
+  projects: Record<ProjectId, { text: string; more: readonly string[] }>
+  about: {
+    paragraphs: readonly string[]
+    life: { title: string; text: string }
+    education: string
+  }
+  contactNote: string
+  docs: {
+    rootLabel: string
+    back: string
+    toTop: string
+    openMenu: string
+    closeMenu: string
+    tocLabel: string
+    sectionLabels: Record<DocsSectionId, string>
+    routes: Record<Exclude<DocsSectionId, 'overview'>, string>
+    faces: Record<
+      | 'years'
+      | 'projects'
+      | 'mainProjects'
+      | 'period'
+      | 'hours'
+      | 'hello'
+      | 'studies'
+      | 'technologies'
+      | 'leastUsed'
+      | 'mostUsed'
+      | 'server'
+      | 'services'
+      | 'agents'
+      | 'agentCount',
+      string
+    >
+    now: string
+    clockLabel: string
+    /** What the crow says, in the letters that `dotGlyphs` has. */
+    welcome: string
+    pagerLabel: string
+    groupLabels: {
+      sections: string
+      elsewhere: string
+    }
+    newestFirst: string
+    copyEmail: string
+    emailCopied: string
+    copyFailed: string
+    checksSummary: string
+    unavailable: string
+    activeDaysLabel: string
+    longestStreakLabel: string
+    busiestDayLabel: string
+    daysUnit: string
+    contributionsUnit: string
+    portalLabel: string
+    latestPostLabel: string
+    noPostsLabel: string
+    noCommitsLabel: string
+    dayModeLabel: string
+    nightModeLabel: string
+    moreDetails: string
+    sceneTools: Record<SceneToolId, string>
+    /** What each of the agents that Demiurge wrote does. */
+    writtenAgents: Record<WrittenAgentId, string>
+  }
+}
+
+type TitledText = { title: string; text: string }
+
+/** The text of the pages that came after the first ones. */
+type PageStrings = {
+  languageSwitch: string
+  apps: {
+    title: string
+    lead: string
+    items: Record<DocsAppId | 'crow', TitledText>
+    /** What the key of the terminal does, shown under it. */
+    shortcut: string
+  }
+  homelab: {
+    title: string
+    lead: string
+    description: string
+    /** A name, and what the graph under the number shows. */
+    facts: Record<'up' | 'uptime' | 'checks' | 'backups', { label: string; note: string }>
+    checksEvery: string
+    backupsEvery: string
+    mapHeading: string
+    /** The two ways in: who comes, and what brings them. */
+    doors: Record<'internet' | 'devices', { from: string; text: string; through: string }>
+    roles: Record<HomelabRoleId, string>
+    machine: string
+    machineSpec: string
+    replyChart: string
+    /** With `{value}`. */
+    replyPeak: string
+    uptimeUnit: string
+    replyUnit: string
+    howHeading: string
+    how: readonly TitledText[]
+    commitsLabel: string
+  }
+  agents: {
+    title: string
+    lead: string
+    description: string
+    items: Record<
+      AgentId,
+      { role: string; asked: readonly string[]; works: readonly string[]; more: string }
+    >
+    askedLabel: string
+    worksLabel: string
+    codingUnit: string
+    chart: string
+    /** With `{opened}` and `{merged}`. */
+    pullRequests: string
+    latest: string
+    toolsHeading: string
+    toolsText: string
+    workHeading: string
+    workText: string
+    workSteps: readonly string[]
+    workReview: string
+    workLink: string
+  }
+  repositories: {
+    title: string
+    /** With `{count}`. */
+    lead: string
+    description: string
+    filterLabel: string
+    all: string
+    nameColumn: string
+    timeColumn: string
+    moreHeading: string
+    /** With `{count}`. */
+    seeAll: string
+    openSource: {
+      heading: string
+      lead: string
+      project: string
+      opened: string
+      state: string
+      date: string
+      states: Record<'open' | 'merged' | 'closed', string>
+    }
+    shownFirst: string
+  }
+  project: {
+    commitsChart: string
+    languages: string
+    started: string
+    lastChange: string
+    commits: string
+    stars: string
+    website: string
+    liveHomelab: string
+    liveAgents: string
+    readme: string
+    readMore: string
+  }
+  contact: {
+    lead: string
+    timeHeading: string
+    mine: string
+    yours: string
+    same: string
+    /** With `{hours}`. */
+    ahead: string
+    behind: string
+  }
+  blog: {
+    lead: string
+    read: string
+    /** With `{count}`. */
+    feeds: string
+  }
+  trash: { lead: string; stayed: string }
+  experience: {
+    services: string
+    servicesNote: string
+    servicesTitle: string
+    fix: string
+    fixBefore: string
+    fixAfter: string
+    assembly: string
+    assemblyBefore: string
+    assemblyAfter: string
+  }
+  stack: Record<'lead' | 'atWork' | 'inProjects' | 'otherProjects', string>
+  activity: Record<'weeks' | 'most' | 'weekdays' | 'weekdaysText' | 'legend', string>
+}
+
 export type Strings = {
+  home: HomeStrings
+  pages: PageStrings
   site: {
     name: string
-    language: string
     ogImageAlt: string
   }
   errors: Record<404 | 500, ErrorStrings>
   desktop: {
-    title: string
-    description: string
-    desktopLabel: string
     skipToContent: string
-    systemMenuLabel: string
-    closeWindow: string
-    backToHome: string
     dismissToast: string
-    emptyHintPrefix: string
-    menus: {
-      work: string
-      projects: string
-      lab: string
-      writing: string
-    }
-    menuItems: {
-      about: string
-      changelog: string
-      theme: string
-      allProjects: string
-      homelabStatus: string
-      rssEnglish: string
-      rssPortuguese: string
-      notebook: string
-    }
     status: {
-      labLabel: string
-      labAriaLabel: string
-      searchAriaLabel: string
       searchShortcut: string
-      themeAriaLabel: string
-      day: string
-      night: string
-      clockLocation: string
-      clockTooltip: string
-      labTooltipHeading: string
-      labTooltipBody: string
-      searchTooltipHeading: string
-      searchTooltipBody: string
-      themeTooltipBody: string
-    }
-    mobile: {
-      moreHeading: string
-      homelabWidgetSubtitle: string
-      latestChangeLabel: string
     }
     palette: {
       dialogLabel: string
@@ -170,7 +349,6 @@ export type Strings = {
         switchToDay: string
         switchToNight: string
         closeWindow: string
-        notebook: string
       }
     }
     greetings: {
@@ -179,57 +357,38 @@ export type Strings = {
       evening: string
       late: string
     }
-    welcomeToast: {
-      title: string
-      body: string
-    }
   }
-  apps: Record<AppId, AppStrings>
+  apps: {
+    about: { label: string }
+    contact: { label: string }
+    resume: { label: string }
+  }
   readme: {
     title: string
     description: string
     role: string
-    summary: string
-    greetingSuffix: string
     tldr: readonly string[]
-    ctaContact: string
-    ctaResume: string
+    greetingSuffix: string
+    /** The names of the lines in the short list of facts. */
+    sheet: Record<'work' | 'studies' | 'stack' | 'home' | 'languages', string>
+    home: string
+    languages: string
+    /** What he works with the most, in a few words. */
+    tech: readonly string[]
     whyHeading: string
+    aroundHeading: string
+    contactAction: string
+    writeAction: string
     traits: Record<
       ReadmeTraitId,
-      {
-        title: string
-        lines: readonly string[]
-      }
+      { title: string; text: string; steps: readonly string[]; link: string }
     >
-    traitLinks: {
-      meetAgents: string
-      metaHarness: string
-      agenticSkills: string
-      fintechWork: string
-      meetGlobals: string
-      jobByJob: string
-    }
-    technologiesHeading: string
-    aboutHeading: string
-    aboutParagraphs: readonly (readonly TextSegment[])[]
-    facts: readonly string[]
-    aboutLinks: {
-      peekHomelab: string
-      checkBlog: string
-      codeOnGithub: string
-    }
-    onThisComputerHeading: string
-    jumpYears: string
-    jumpPostsSuffix: string
-    jumpPostsSoon: string
-    lastUpdatedPrefix: string
   }
   resume: {
     title: string
     description: string
-    barNote: string
     printAction: string
+    downloadAction: string
     role: string
     locationLine: string
     contactLine: string
@@ -252,65 +411,25 @@ export type Strings = {
   experience: {
     title: string
     description: string
-    heading: string
-    intro: string
     timeline: {
-      work: string
-      study: string
       now: string
     }
-    educationLabel: string
-    educationSummary: string
-    stackLabel: string
-    trailResume: string
-    trailProjects: string
     jobs: Record<JobId, JobStrings>
     education: Record<EducationId, EducationStrings>
   }
   projects: {
     title: string
+    lead: string
     description: string
-    sidebarIntro: string
-    favoritesHeading: string
-    elsewhereHeading: string
-    featuredLabel: string
     allRepositoriesLabel: string
-    itemsCountSuffix: string
-    backToProjects: string
-    backToRepositories: string
-    emptyHeading: string
-    emptyIntro: string
-    emptyTrashLink: string
-    emptyTotalSuffix: string
-    readmeLabel: string
     noReadme: string
     readmeFallback: string
     readOnGithub: string
-    unavailable: string
-    metadata: {
-      started: string
-      language: string
-      lastPush: string
-    }
-    live: {
-      labSuffix: string
-      labAction: string
-      blogSuffix: string
-      blogAction: string
-      pypiTemplate: string
-    }
     linkLabels: Record<ProjectLinkKind, string>
     items: Record<ProjectId, ProjectStrings>
   }
   stack: {
-    title: string
     description: string
-    intro: string
-    usedTemplate: string
-    usedAtTemplate: string
-    usedInTemplate: string
-    usedAnd: string
-    usedFallback: string
     groups: Record<StackGroupId, string>
   }
   contact: {
@@ -320,119 +439,35 @@ export type Strings = {
     subjectLabel: string
     defaultSubject: string
     messageLabel: string
-    messagePlaceholder: string
     defaultBody: string
     sendAction: string
     copyAction: string
-    elsewhereHeading: string
-    note: string
     links: Record<ProfileLinkId, string>
     toasts: {
       openingMailTitle: string
-      openingMailBodyPrefix: string
       copiedTitle: string
       copyFailedTitle: string
     }
   }
   activity: {
-    title: string
     description: string
-    tabsLabel: string
-    rangeLabel: string
-    tabs: Record<ActivityTabId, string>
     ranges: Record<ActivityRangeId, string>
-    rangePhrases: {
-      week: string
-      month: string
-      allPrefix: string
-    }
     lab: {
       heading: string
-      intro: string
-      links: {
-        howItsBuilt: string
-        statusPage: string
-        aiAgents: string
-      }
-      groups: Record<HomelabGroupId, string>
       downLabel: string
       checksLabelTemplate: string
       serviceDescriptions: Record<HomelabServiceName, string>
     }
     coding: {
-      heading: string
-      intro: string
-      links: {
-        whereTrackerRuns: string
-        whatHoursBuilt: string
-      }
-      chartCaptionDay: string
-      chartCaptionWeek: string
-      last7Days: string
-      last30Days: string
-      beforeSuffix: string
-      pastYearHeading: string
-      activeDaysSuffix: string
-      bestDayPrefix: string
-      dayByDayHeading: string
-      languagesHeading: string
-      publicProjectsHeading: string
-      noProjectsInRange: string
-      todayPin: string
-      unavailable: string
-    }
-    commits: {
-      heading: string
-      intro: string
-      links: {
-        everyChange: string
-        everythingPublished: string
-      }
-      activeDays: string
-      longestStreak: string
-      daysSuffix: string
-      busiestDayPrefix: string
-      latestChangesHeading: string
-      todayPin: string
       unavailable: string
     }
     agents: {
-      heading: string
-      intro: string
-      whereTheyLive: string
-      latestPublicWork: string
-      lastActivePrefix: string
-      idleLabel: string
-      noPublicWork: string
-      unavailable: string
       items: Record<AgentId, AgentStrings>
-    }
-    relativeTime: {
-      today: string
-      yesterday: string
-      daysAgoTemplate: string
-      lastWeek: string
-      fewWeeksAgo: string
-      lastMonth: string
-      monthsAgoTemplate: string
-      overYearAgo: string
     }
   }
   blog: {
     title: string
     description: string
-    label: string
-    heading: string
-    text: string
-    note: string
-    readItIn: string
-    topicsLabel: string
-    rssFeedTitlePrefix: string
-    openBlog: string
-    rawNotes: string
-    backToPosts: string
-    readOnBlog: string
-    noPostsHeading: string
     noPostsText: string
   }
   terminal: {
@@ -453,54 +488,36 @@ export type Strings = {
     sudoResponse: string
     rmResponse: string
     hireResponse: string
+    /** Under the list of commands. */
+    secretHint: string
+    snakeKeys: string
+    snakeScore: string
+    crowResponse: string
+    themeDay: string
+    themeNight: string
   }
   trash: {
     title: string
     description: string
-    barLead: string
-    itemsCountSuffix: string
     emptyAction: string
     notEmptiedToast: string
-    backToTrash: string
-    getInfoHeading: string
-    getInfoPrompt: string
-    whatReplacedThem: string
-    kindLabel: string
-    deletedLabel: string
-    sizeLabel: string
-    whyHeading: string
-    keptHeading: string
     groups: Record<TrashGroupId, string>
-    singularGroups: Record<TrashGroupId, string>
     items: Record<TrashItemId, TrashItemStrings>
   }
   about: {
-    title: string
     description: string
-    version: string
     fields: {
       engineer: string
       role: string
       location: string
-      uptime: string
       languages: string
-      memory: string
-      storage: string
       shell: string
-      wallpaper: string
     }
     values: {
       role: string
       location: string
-      uptimeTemplate: string
       languages: string
-      memory: string
-      storageLink: string
-      storageSuffix: string
       shell: string
-      wallpaper: string
     }
-    experienceAction: string
-    changelogAction: string
   }
 }

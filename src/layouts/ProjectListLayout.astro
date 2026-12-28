@@ -1,0 +1,452 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DocsLayout from './DocsLayout.astro'
+import OpenSource from '@/components/home/OpenSource.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import PostSheet from '@/components/home/PostSheet.astro'
+import ProjectScene from '@/components/home/ProjectScene.astro'
+import RepositoryCard from '@/components/home/RepositoryCard.astro'
+import { agents } from '@/data/agent.data'
+import { desktopApps } from '@/data/desktop.data'
+import {
+  demiurgeAgents,
+  moreProjects,
+  portalQuestions,
+  portalTools,
+  projectOrder,
+  projectPages,
+} from '@/data/home.data'
+import { homelabServices } from '@/data/homelab.data'
+import { featuredProjects, projectEmojis } from '@/data/project.data'
+import { stackGroups } from '@/data/stack.data'
+import { getStrings } from '@/i18n/strings'
+import { getLabStatus } from '@/services/gatus.service'
+import { getAgentCommits, getGithubProjects, getOpenSourceItems } from '@/services/github.service'
+import { getBlogPosts } from '@/services/plog.service'
+import { getAgentCoding } from '@/services/wakapi.service'
+import type { AgentId, ProjectId } from '@/types/content.types'
+import { formatDuration } from '@/utils/coding.utils'
+import { formatShortDate } from '@/utils/date.utils'
+import { countServicesUp } from '@/utils/lab.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+import { getProjectPath, getRepositoryEmoji } from '@/utils/project.utils'
+import { getStackLabel } from '@/utils/stack.utils'
+import { fillTemplate } from '@/utils/text.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const { tag } = getLanguageDetails(language)
+const formatDate = (date: string): string => formatShortDate(date.slice(0, 10), tag)
+const stackUrl = getRelativeLocaleUrl(language, desktopApps.stack.slug)
+
+const [lab, posts, agentWork] = await Promise.all([
+  getLabStatus().catch(() => undefined),
+  getBlogPosts(language).catch(() => []),
+  Promise.all(
+    agents.map(async ({ id, name, botLogin }) => {
+      const [commits, hours] = await Promise.all([
+        getAgentCommits(botLogin).catch(() => []),
+        getAgentCoding(id).catch(() => undefined),
+      ])
+
+      return { id, name, commits, seconds: hours?.allSeconds ?? 0 }
+    }),
+  ),
+])
+
+const [repositories, openSource] = await Promise.all([
+  getGithubProjects().catch(() => []),
+  getOpenSourceItems().catch(() => []),
+])
+const more = moreProjects.flatMap((name) =>
+  repositories.filter((repository) => repository.name === name),
+)
+const shown = new Set<string>([...projectOrder, ...more.map(({ name }) => name)])
+const otherEmojis = repositories
+  .filter(({ name }) => !shown.has(name))
+  .flatMap(({ description }) => getRepositoryEmoji(description) ?? [])
+const servicesUp = lab ? countServicesUp(lab) : undefined
+
+const agentProjects: Record<AgentId, ProjectId> = { pepper: 'pepper', lemon: 'roblox-with-swe' }
+const [latestPost, ...olderPosts] = posts
+---
+
+<DocsLayout section="projects" description={strings.projects.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="projects" size={1.4375} />
+        <h1>{strings.projects.title}</h1>
+      </div>
+      <a class="section-link" href={getRelativeLocaleUrl(language, 'projects/all')}>
+        {strings.projects.allRepositoriesLabel} →
+      </a>
+    </div>
+    <p class="page-lead">{strings.projects.lead}</p>
+
+    <div class="projects-stack">
+      {projectOrder.map((id) =>
+        featuredProjects
+          .filter((project) => project.id === id)
+          .map((project) => (
+            <article class="project-row pair-row" id={`project-${id}`}>
+              <div class="pair-text">
+                <div class="title-row">
+                  <span class="emoji" aria-hidden="true">
+                    {projectEmojis[id]}
+                  </span>
+                  <h2>{strings.projects.items[id].name}</h2>
+                  <span class="year">{project.year}</span>
+                </div>
+                <p class="project-lead">{strings.home.projects[id].text}</p>
+
+                <details class="more-toggle">
+                  <summary>
+                    {strings.home.docs.moreDetails}
+                    <span class="sr-only"> — {strings.projects.items[id].name}</span>
+                  </summary>
+                  <div class="prose-stack">
+                    {strings.home.projects[id].more.map((paragraph) => (
+                      <p>{paragraph}</p>
+                    ))}
+                    <div class="chip-row">
+                      {project.stack.map((tech) => {
+                        const target = getStackLabel(tech.label, stackGroups)
+
+                        return target ? (
+                          <a
+                            href={`${stackUrl}?tech=${encodeURIComponent(target)}`}
+                            class="tech-chip"
+                          >
+                            {tech.label}
+                          </a>
+                        ) : (
+                          <span class="tech-chip">{tech.label}</span>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </details>
+
+                <div class="project-links">
+                  {project.links.map(({ kind, href }) => (
+                    <a
+                      href={fillTemplate(href, { language })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {kind === 'pypi' ? 'PyPI' : strings.projects.linkLabels[kind]}
+                      <span class="sr-only"> — {strings.projects.items[id].name}</span> ↗
+                    </a>
+                  ))}
+                  <a href={getRelativeLocaleUrl(language, projectPages[id] ?? `projects/${id}`)}>
+                    {strings.home.projectPage}
+                    <span class="sr-only"> — {strings.projects.items[id].name}</span> →
+                  </a>
+                </div>
+              </div>
+
+              <div class="quiet-card evidence-aside">
+                {id === 'lab' && (
+                  <div>
+                    <div class="aside-head">
+                      <strong>{strings.home.live.server}</strong>
+                      <span class="accent-num" data-live-count>
+                        {servicesUp !== undefined
+                          ? fillTemplate(strings.home.docs.checksSummary, {
+                              up: servicesUp,
+                              total: homelabServices.length,
+                            })
+                          : '–'}
+                      </span>
+                    </div>
+                    <ul class="lamps">
+                      {homelabServices.map(({ name }) => {
+                        const live = lab?.services.find((service) => service.name === name)
+
+                        return (
+                          <li>
+                            <i
+                              data-live-block={name}
+                              data-state={live ? (live.isUp ? 'up' : 'down') : 'unknown'}
+                            />
+                            {name}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    <div class="aside-foot">
+                      <a href={getRelativeLocaleUrl(language, 'homelab')}>
+                        {strings.pages.homelab.mapHeading} →
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {agentWork
+                  .filter((agent) => agentProjects[agent.id] === id)
+                  .map((agent) => (
+                    <div>
+                      <div class="aside-head">
+                        <strong>{agent.name}</strong>
+                        <span class="accent-num">{formatDuration(agent.seconds)}</span>
+                      </div>
+                      <ProjectScene scene={agent.id} labels={strings.home.docs.sceneTools} />
+                      {agent.commits.length > 0 ? (
+                        <ul class="compact-list">
+                          {agent.commits.slice(0, 2).map((commit) => (
+                            <li>
+                              <a
+                                class="sha"
+                                href={commit.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {commit.sha}
+                                <span class="sr-only" lang="en">
+                                  {' '}
+                                  — {commit.message}
+                                </span>
+                              </a>
+                              <span class="item-msg" lang="en">
+                                {commit.message}
+                              </span>
+                              <span class="item-date">{formatDate(commit.date)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p class="empty-note">{strings.home.docs.noCommitsLabel}</p>
+                      )}
+                    </div>
+                  ))}
+
+                {id === 'plog' && (
+                  <div>
+                    <div class="aside-head">
+                      <strong>{strings.home.docs.latestPostLabel}</strong>
+                    </div>
+                    {latestPost ? (
+                      <PostSheet post={latestPost} date={formatDate(latestPost.date)} />
+                    ) : (
+                      <p class="empty-note">{strings.home.docs.noPostsLabel}</p>
+                    )}
+                    {olderPosts.length > 0 && (
+                      <ul class="post-list">
+                        {olderPosts.slice(0, 2).map((post) => (
+                          <li>
+                            <a href={post.url} target="_blank" rel="noopener noreferrer">
+                              {post.title}
+                            </a>
+                            <span>{formatDate(post.date)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {id === 'demiurge' && (
+                  <div>
+                    <div class="aside-head">
+                      <strong>Demiurge</strong>
+                      <span class="accent-num">Claude Code</span>
+                    </div>
+                    <ProjectScene scene={id} labels={strings.home.docs.sceneTools} />
+                    <ul class="pairs">
+                      {demiurgeAgents.map((agent) => (
+                        <li>
+                          {strings.home.docs.writtenAgents[agent]}
+                          <code>{agent}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {id === 'fam-mcp' && (
+                  <div>
+                    <div class="aside-head">
+                      <strong>{strings.home.docs.portalLabel}</strong>
+                      <span class="accent-num">MCP</span>
+                    </div>
+                    <ProjectScene scene={id} labels={strings.home.docs.sceneTools} />
+                    <ul class="pairs">
+                      {portalQuestions.map((question) => (
+                        <li>
+                          {strings.home.screens.portal[question]}
+                          <code>{portalTools[question]}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </article>
+          )),
+      )}
+    </div>
+
+    {more.length > 0 && (
+      <>
+        <h2 class="part-title">{strings.pages.repositories.moreHeading}</h2>
+        <ul class="card-grid">
+          {more.map((project) => (
+            <RepositoryCard
+              project={project}
+              href={getRelativeLocaleUrl(language, getProjectPath(project.name))}
+            />
+          ))}
+        </ul>
+        <a class="see-all" href={getRelativeLocaleUrl(language, 'projects/all')}>
+          <span class="others" aria-hidden="true">
+            {otherEmojis.map((emoji) => (
+              <i>{emoji}</i>
+            ))}
+          </span>
+          <strong>
+            {fillTemplate(strings.pages.repositories.seeAll, { count: repositories.length })} →
+          </strong>
+        </a>
+      </>
+    )}
+
+    {openSource.length > 0 && (
+      <>
+        <h2 class="part-title">{strings.pages.repositories.openSource.heading}</h2>
+        <p class="page-lead">{strings.pages.repositories.openSource.lead}</p>
+        <OpenSource items={openSource} strings={strings.pages.repositories.openSource} tag={tag} />
+      </>
+    )}
+  </div>
+</DocsLayout>
+
+<style>
+  .emoji {
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+
+  .year {
+    margin-left: auto;
+    color: var(--docs-muted);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .more-toggle {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .see-all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1.5rem;
+    margin-top: 0.625rem;
+    padding: 0.75rem 0.9375rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-paper);
+    color: var(--docs-accent);
+    font: 500 0.8125rem/1.4 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .see-all:hover {
+    border-color: var(--docs-ink);
+  }
+
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.625rem;
+  }
+
+  .others i {
+    font:
+      1.0625rem/1.2 'Noto Color Emoji',
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      sans-serif;
+  }
+
+  .pairs {
+    margin: 0;
+    padding: 0;
+    color: var(--docs-ink);
+    font-size: 0.78rem;
+    list-style: none;
+  }
+
+  .pairs li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding: 0.35rem 0;
+  }
+
+  .pairs li + li {
+    border-top: 1px solid var(--docs-rule);
+  }
+
+  .pairs code {
+    color: var(--docs-accent);
+    font: 500 0.75rem/1.6 var(--docs-font-mono);
+  }
+
+  .lamps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3125rem 1rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    color: var(--docs-ink);
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+    list-style: none;
+  }
+
+  .lamps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .lamps i {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--docs-rule-strong);
+  }
+
+  .lamps i[data-state='up'] {
+    background: var(--docs-ok-bar);
+  }
+
+  .lamps i[data-state='down'] {
+    background: var(--docs-signal);
+  }
+
+  @container (width < 18rem) {
+    .lamps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .lamps i {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+
+    .lamps i[data-state='up'] {
+      background: CanvasText;
+    }
+
+    .lamps i[data-state='down'] {
+      background: Highlight;
+    }
+  }
+</style>

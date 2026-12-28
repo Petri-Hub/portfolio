@@ -1,0 +1,88 @@
+---
+import PixelDrawing from './PixelDrawing.astro'
+import { penDrawing } from '@/data/scene.data'
+import type { BlogPost } from '@/types/blog.types'
+
+type Props = {
+  post: BlogPost
+  date: string
+}
+
+const { post, date } = Astro.props
+---
+
+<div class="desk">
+  <a class="sheet" href={post.url} target="_blank" rel="noopener noreferrer">
+    <span class="sheet-head">
+      <strong>PLOG</strong>
+      <span>{date}</span>
+    </span>
+    <span class="title">{post.title}</span>
+    <span class="tags">{post.tags.map((tag) => `#${tag}`).join(' ')}</span>
+  </a>
+  <span class="pen">
+    <PixelDrawing {...penDrawing} />
+  </span>
+</div>
+<p>{post.excerpt}</p>
+
+<style>
+  /* The blog looks like ink on paper, so its colors stay the same day and night. */
+  .desk {
+    position: relative;
+    padding: 0.75rem 1.5rem 0;
+    border-bottom: 1px solid var(--docs-rule);
+  }
+
+  .sheet {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+    background: #f5eee1;
+    color: #a3152f;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px dashed #7f9ac4;
+  }
+
+  .sheet-head span {
+    color: #70461f;
+  }
+
+  .title {
+    font: 600 0.9375rem/1.35 var(--docs-font-text);
+  }
+
+  .sheet:hover .title {
+    text-decoration: underline;
+  }
+
+  .tags {
+    padding-right: 1.5rem;
+    color: #1f4fa0;
+  }
+
+  .pen {
+    position: absolute;
+    right: 0;
+    bottom: 0.25rem;
+    pointer-events: none;
+  }
+
+  .pen :global(svg) {
+    display: block;
+  }
+
+  p {
+    margin: 0;
+    padding-top: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+</style>

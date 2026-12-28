@@ -1,0 +1,112 @@
+<div class="desk" transition:persist="desk" aria-hidden="true">
+  <canvas class="reveal" data-desk-reveal></canvas>
+</div>
+
+<script>
+  import { createReveal } from '@/device/reveal'
+
+  const readColor = (element: HTMLElement, name: string): string => {
+    const [red, green, blue] = getComputedStyle(element).getPropertyValue(name).trim().split(/\s+/)
+
+    return `${red}, ${green}, ${blue}`
+  }
+
+  /* The accent color, as the numbers of an `rgb()`. */
+  const readAccent = (element: HTMLElement): string =>
+    (getComputedStyle(element).color.match(/\d+/g) ?? []).slice(0, 3).join(', ')
+
+  document.addEventListener('astro:page-load', () => {
+    const surface = document.querySelector<HTMLCanvasElement>('[data-desk-reveal]')
+
+    if (!surface || surface.dataset.initialized === 'true') {
+      return
+    }
+
+    surface.dataset.initialized = 'true'
+    const reveal = createReveal(surface)
+    const isDark = matchMedia('(prefers-color-scheme: dark)')
+    let size = ''
+    let painted = ''
+    const repaint = (): void => {
+      /* A page change touches the same attributes without changing them. */
+      const { theme } = document.documentElement.dataset
+      const wanted = [size, theme, isDark.matches].join()
+
+      if (wanted === painted) {
+        return
+      }
+
+      painted = wanted
+      reveal.paint(
+        {
+          ink: readColor(surface, '--desk-line'),
+          accent: readAccent(surface),
+          font: getComputedStyle(surface).font,
+        },
+        document.querySelector('[data-device]')?.getBoundingClientRect(),
+      )
+    }
+    const sizes = new ResizeObserver(() => {
+      size = `${surface.clientWidth} ${window.innerHeight}`
+      repaint()
+    })
+    sizes.observe(surface)
+    new MutationObserver(repaint).observe(document.documentElement, {
+      attributeFilter: ['data-theme'],
+    })
+    isDark.addEventListener('change', repaint)
+    const isStill = matchMedia('(prefers-reduced-motion: reduce)')
+    window.addEventListener(
+      'pointermove',
+      ({ clientX, clientY }) => {
+        if (!isStill.matches) {
+          reveal.touch(clientX, clientY)
+        }
+      },
+      { passive: true },
+    )
+  })
+</script>
+
+<style>
+  .desk {
+    display: none;
+  }
+
+  @media (width >= 60rem) {
+    .desk {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+  }
+
+  .desk {
+    --desk-line: 24 30 26;
+
+    color: var(--docs-accent);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global([data-theme='dark']) .desk {
+    --desk-line: 226 240 230;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .desk {
+      --desk-line: 226 240 230;
+    }
+  }
+
+  .reveal {
+    font: 500 0.8125rem/1 var(--docs-font-mono);
+  }
+</style>

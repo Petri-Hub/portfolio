@@ -107,7 +107,7 @@ const { dismissLabel } = Astro.props
     position: fixed;
     z-index: 980;
     left: 50%;
-    bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    bottom: max(var(--toast-bottom, 1.25rem), env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     display: grid;
     gap: 0.5rem;

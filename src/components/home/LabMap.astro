@@ -1,0 +1,545 @@
+---
+import DotText from './DotText.astro'
+import PixelDrawing from './PixelDrawing.astro'
+import PixelIcon from './PixelIcon.astro'
+import { homelabRoles, homelabServices } from '@/data/homelab.data'
+import { doorDrawings } from '@/data/sticker.data'
+import type { Strings } from '@/types/i18n.types'
+import type { LabServiceHistory, LabStatus } from '@/types/lab.types'
+import { fillTemplate } from '@/utils/text.utils'
+
+type Props = {
+  lab?: LabStatus
+  history: readonly LabServiceHistory[]
+  strings: Strings['pages']['homelab']
+  labels: Strings['activity']['lab']
+  tag: string
+  /** The service that is open first. */
+  initial: string
+}
+
+const { lab, history, strings, labels, tag, initial } = Astro.props
+const percent = new Intl.NumberFormat(tag, { style: 'percent', maximumFractionDigits: 2 })
+const hour = new Intl.DateTimeFormat(tag, {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'America/Sao_Paulo',
+})
+
+/* A reply can take less than the millisecond the monitor counts in. */
+const toReply = (milliseconds: number): string => (milliseconds < 1 ? '<1' : `${milliseconds}`)
+
+const services = homelabServices.map(({ name, role }) => {
+  const live = lab?.services.find((service) => service.name === name)
+  const past = history.find((service) => service.name === name)
+  const hours = past?.hours ?? []
+  const total = hours.reduce((sum, { latencyMs }) => sum + latencyMs, 0)
+
+  return {
+    name,
+    role,
+    state: live ? (live.isUp ? 'up' : 'down') : 'unknown',
+    text: labels.serviceDescriptions[name],
+    uptime: past ? percent.format(past.uptime) : '–',
+    reply: hours.length > 0 ? Math.round(total / hours.length) : undefined,
+    peak: Math.max(0, ...hours.map(({ latencyMs }) => latencyMs)),
+    hours,
+  }
+})
+/* Below this many milliseconds the bars stay low, so a change of one doesn't look like much. */
+const smallestScale = 4
+const doors = [
+  { drawing: doorDrawings.internet, ...strings.doors.internet },
+  { drawing: doorDrawings.devices, ...strings.doors.devices },
+]
+---
+
+<div class="room" data-lab-map>
+  <div class="map">
+    <ul class="doors">
+      {doors.map(({ drawing, from, text, through }) => (
+        <li class="door">
+          <div class="card">
+            <PixelDrawing {...drawing} />
+            <h3>{from}</h3>
+            <p>{text}</p>
+          </div>
+          <span class="way">
+            <span>{through}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="machine">
+      <p class="spec">
+        <strong>
+          <PixelIcon name="homelab" size={1.125} />
+          {strings.machine}
+        </strong>
+        <span>{strings.machineSpec}</span>
+      </p>
+      <div class="groups">
+        {homelabRoles.map((role) => (
+          <div class="group">
+            <h3>{strings.roles[role]}</h3>
+            <div class="services">
+              {services
+                .filter((service) => service.role === role)
+                .map(({ name, state }) => (
+                  <button
+                    type="button"
+                    class="service"
+                    aria-pressed={name === initial ? 'true' : 'false'}
+                    data-lab-service={name}
+                  >
+                    <i class="lamp" data-live-block={name} data-state={state} />
+                    {name}
+                  </button>
+                ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="screen" aria-live="polite" data-lab-screen>
+        {services.map(({ name, text, uptime, reply, peak, hours }) => (
+          <div class="view" data-lab-view-of={name} data-open={name === initial ? '' : undefined}>
+            <div class="about">
+              <strong>{name}</strong>
+              <p>{text}</p>
+              <dl>
+                <div>
+                  <dt>{uptime}</dt>
+                  <dd>{strings.uptimeUnit}</dd>
+                </div>
+                <div>
+                  <dt>{reply === undefined ? '–' : `${toReply(reply)} ms`}</dt>
+                  <dd>{strings.replyUnit}</dd>
+                </div>
+              </dl>
+            </div>
+            <figure class="replies">
+              <figcaption>
+                <span>{strings.replyChart}</span>
+                <span class="last">
+                  <DotText text={toReply(hours.at(-1)?.latencyMs ?? 0)} height={1.0625} /> ms
+                </span>
+              </figcaption>
+              <div class="hours" aria-hidden="true">
+                {hours.map(({ at, latencyMs }) => (
+                  <i
+                    title={`${hour.format(at)}: ${toReply(latencyMs)} ms`}
+                    style={`--share: ${latencyMs / Math.max(smallestScale, peak)}`}
+                  ></i>
+                ))}
+              </div>
+              <p class="peak">{fillTemplate(strings.replyPeak, { value: toReply(peak) })}</p>
+            </figure>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const map = document.querySelector<HTMLElement>('[data-lab-map]')
+    const screen = map?.querySelector<HTMLElement>('[data-lab-screen]')
+    const services = [...(map?.querySelectorAll<HTMLElement>('[data-lab-service]') ?? [])]
+    const views = [...(map?.querySelectorAll<HTMLElement>('[data-lab-view-of]') ?? [])]
+
+    services.forEach((service) => {
+      service.addEventListener('click', () => {
+        services.forEach((other) => other.setAttribute('aria-pressed', `${other === service}`))
+        views.forEach((view) => {
+          view.toggleAttribute('data-open', view.dataset.labViewOf === service.dataset.labService)
+        })
+
+        if (screen && matchMedia('(width < 60rem)').matches) {
+          const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+          screen.scrollIntoView({ block: 'nearest', behavior: isStill ? 'auto' : 'smooth' })
+        }
+      })
+    })
+  })
+</script>
+
+<style>
+  .room {
+    container-type: inline-size;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .doors {
+    display: grid;
+    grid-template: auto auto / repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Both cards are as tall as each other, so the arrows begin on one line. */
+  .door {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .card {
+    display: grid;
+    grid-template-rows: 3.25rem auto 1fr;
+    justify-items: center;
+    align-items: end;
+    justify-self: center;
+    width: min(100%, 15rem);
+    padding: 1.5rem 1.25rem 1.25rem;
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-paper);
+    box-shadow: 0 2px 0 var(--docs-line);
+    text-align: center;
+  }
+
+  .card h3,
+  .spec strong {
+    margin: 0;
+    color: var(--docs-ink);
+    font: 700 0.8125rem/1.4 var(--docs-font-mono);
+  }
+
+  .card h3 {
+    margin-top: 1rem;
+  }
+
+  .card p {
+    align-self: start;
+    margin: 0.375rem 0 0;
+    color: var(--docs-muted);
+    text-wrap: balance;
+  }
+
+  /* The way in, from the middle of the card down into the laptop. */
+  .way {
+    position: relative;
+    width: 50%;
+    margin-left: 50%;
+    padding: 0.6875rem 0 0.6875rem 0.875rem;
+    color: var(--docs-ink);
+  }
+
+  .way::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0.25rem -1px;
+    width: 2px;
+    background: var(--docs-ink);
+  }
+
+  .way::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -5px;
+    border: solid transparent;
+    border-width: 7px 5px 0;
+    border-top-color: var(--docs-ink);
+  }
+
+  .machine {
+    padding: 0.625rem;
+    border: 1.5px solid var(--docs-line);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    box-shadow: 0 3px 0 var(--docs-line);
+  }
+
+  .spec {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0.25rem 0.75rem 0.75rem;
+    color: var(--docs-muted);
+  }
+
+  .spec strong {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Each kind of service is one unit of the rack. */
+  .group {
+    display: grid;
+    gap: 0.375rem 0.75rem;
+    margin-bottom: 0.3125rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-paper);
+  }
+
+  .group h3 {
+    margin: 0;
+    color: var(--docs-muted);
+    font: inherit;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3125rem;
+  }
+
+  .service {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.5625rem;
+    border: 1px solid var(--docs-line);
+    background: var(--docs-key-bottom) linear-gradient(var(--docs-key-top), var(--docs-key-bottom));
+    color: var(--docs-ink);
+    font: inherit;
+    text-align: left;
+  }
+
+  .service:hover {
+    border-color: var(--docs-ink);
+  }
+
+  .service[aria-pressed='true'] {
+    border-color: var(--docs-ink);
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  .lamp {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: var(--docs-radius-lamp);
+    background: var(--docs-rule-strong);
+  }
+
+  .lamp[data-state='up'] {
+    background: var(--docs-ok-bar);
+  }
+
+  .service[aria-pressed='true'] .lamp[data-state='up'] {
+    background: var(--docs-glass-lamp);
+  }
+
+  .lamp[data-state='down'] {
+    background: var(--docs-signal);
+  }
+
+  .screen {
+    display: grid;
+    padding: 1rem;
+    background: var(--docs-glass);
+    box-shadow:
+      inset 0 0 0 1.5px var(--docs-edge),
+      inset 0 3px 9px rgb(0 0 0 / 0.5);
+    color: var(--docs-glass-dim);
+  }
+
+  @media (width < 60rem) {
+    .screen {
+      scroll-margin-bottom: 3.5rem;
+    }
+  }
+
+  /* All in the same place, so the screen is as tall as the longest one and never changes size. */
+  .view {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1rem 2rem;
+    visibility: hidden;
+  }
+
+  .view[data-open] {
+    visibility: visible;
+  }
+
+  .about {
+    display: flex;
+    flex-direction: column;
+    min-height: 7rem;
+  }
+
+  .about strong {
+    color: var(--docs-glass-ink);
+    font-size: 0.875rem;
+  }
+
+  .about p {
+    margin: 0.125rem 0 0.75rem;
+  }
+
+  .about dl {
+    display: flex;
+    gap: 1.5rem;
+    margin: auto 0 0;
+  }
+
+  .about dt {
+    color: var(--docs-glass-ink);
+    font-size: 0.875rem;
+  }
+
+  .about dd {
+    margin: 0;
+  }
+
+  .replies {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .replies figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .last {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 0.375rem;
+  }
+
+  .replies :global(.dots) {
+    color: var(--docs-glass-ink);
+  }
+
+  .hours {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    flex: 1;
+    min-height: 4rem;
+    margin-top: 0.625rem;
+    border-bottom: 1px solid var(--docs-glass-dim);
+  }
+
+  .hours i {
+    flex: 1;
+    height: max(3px, var(--share) * 100%);
+    background: var(--docs-glass-lamp);
+  }
+
+  .hours i:hover {
+    background: var(--docs-signal);
+  }
+
+  .peak {
+    margin: 0.375rem 0 0;
+  }
+
+  @container (width < 30rem) {
+    .view {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .doors {
+      column-gap: 0.5rem;
+    }
+
+    .card {
+      padding: 1rem 0.625rem;
+    }
+
+    .way {
+      width: auto;
+      margin-left: 2rem;
+    }
+  }
+
+  @container (width >= 30rem) {
+    .group {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+
+    .group h3 {
+      padding-top: 0.4375rem;
+    }
+  }
+
+  /* With room, the way in goes from the left to the right. */
+  @container (width >= 44rem) {
+    .map {
+      display: grid;
+      grid-template-columns: 19.5rem minmax(0, 1fr);
+    }
+
+    .doors {
+      grid-template: 1fr 1fr / minmax(0, 1fr);
+    }
+
+    .door {
+      grid-row: auto;
+      grid-template: auto / 11.5rem minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .way {
+      width: auto;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .way span {
+      position: absolute;
+      inset: auto 0.625rem 0.375rem 0.375rem;
+    }
+
+    .way::before {
+      inset: -1px 0.25rem auto 0;
+      width: auto;
+      height: 2px;
+    }
+
+    .way::after {
+      top: -5px;
+      right: 0;
+      bottom: auto;
+      left: auto;
+      border-width: 5px 0 5px 7px;
+      border-color: transparent transparent transparent var(--docs-ink);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .service[aria-pressed='true'] {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    .lamp {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+
+    .lamp[data-state='up'] {
+      background: CanvasText;
+    }
+
+    .lamp[data-state='down'] {
+      background: Highlight;
+    }
+
+    .hours i,
+    .way::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

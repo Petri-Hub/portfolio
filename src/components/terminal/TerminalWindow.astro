@@ -1,10 +1,12 @@
 ---
+import PixelIcon from '@/components/home/PixelIcon.astro'
 import { profile, profileLinks } from '@/data/profile.data'
 import { featuredProjects } from '@/data/project.data'
 import { stackGroups } from '@/data/stack.data'
 import { terminalCommands, terminalFiles } from '@/data/terminal.data'
 import { agents } from '@/data/agent.data'
 import type { CodingStats } from '@/types/coding.types'
+import type { GithubProject } from '@/types/github.types'
 import type { Strings } from '@/types/i18n.types'
 import type { LabStatus } from '@/types/lab.types'
 import type { Language } from '@/types/language.types'
@@ -20,11 +22,12 @@ type Props = {
   apps: readonly TerminalApp[]
   coding?: CodingStats
   status?: LabStatus
+  repositories: readonly GithubProject[]
   exitHref: string
   contactHref: string
 }
 
-const { language, strings, apps, coding, status, exitHref, contactHref } = Astro.props
+const { language, strings, apps, coding, status, repositories, exitHref, contactHref } = Astro.props
 
 const terminal = strings.terminal
 const { tag } = getLanguageDetails(language)
@@ -37,7 +40,7 @@ const labHeading = fillTemplate(strings.activity.lab.heading, {
   up: status ? countServicesUp(status) : '–',
   total: status ? status.services.length : serviceCount,
 })
-const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] as const
+const neofetchFields = ['role', 'location', 'languages', 'shell'] as const
 ---
 
 <div
@@ -47,6 +50,8 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   data-contact-href={contactHref}
   data-locale-tag={tag}
   data-timezone={profile.timezone}
+  data-theme-day={terminal.themeDay}
+  data-theme-night={terminal.themeNight}
 >
   <h1 class="sr-only">{terminal.title}</h1>
 
@@ -78,6 +83,9 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   <ul class="apps" hidden>
     {apps.map((app) => (
       <li data-terminal-app={app.id} data-href={app.href} data-label={app.label}></li>
+    ))}
+    {terminalCommands.map((command) => (
+      <li data-command={command}></li>
     ))}
   </ul>
 
@@ -129,7 +137,7 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   </template>
 
   <template data-terminal-output="file-about.txt">
-    {strings.readme.tldr.map((line) => (
+    {[strings.readme.role, ...strings.readme.tldr].map((line) => (
       <p class="line">{line}</p>
     ))}
   </template>
@@ -144,6 +152,7 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
         </>
       ))}
     </dl>
+    <p class="line muted">{terminal.secretHint}</p>
   </template>
 
   <template data-terminal-output="whoami">
@@ -172,6 +181,32 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
         </>
       ))}
     </dl>
+  </template>
+
+  <template data-terminal-output="repos">
+    <dl class="table">
+      {repositories.map(({ name, language, description }) => (
+        <>
+          <dt>{name}</dt>
+          <dd lang="en">{description ?? language}</dd>
+        </>
+      ))}
+    </dl>
+  </template>
+
+  <template data-terminal-output="snake">
+    <p class="line muted">{terminal.snakeKeys}</p>
+    <canvas class="snake"></canvas>
+  </template>
+
+  <template data-terminal-output="score">
+    <p class="line accent">
+      {terminal.snakeScore} <span data-terminal-slot></span>
+    </p>
+  </template>
+
+  <template data-terminal-output="crow">
+    <p class="line">{terminal.crowResponse}</p>
   </template>
 
   <template data-terminal-output="stack">
@@ -216,17 +251,19 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   </template>
 
   <template data-terminal-output="neofetch">
-    <p class="line accent">{host}</p>
-    <dl class="table">
-      <dt>{strings.about.fields.engineer}</dt>
-      <dd>{profile.name}</dd>
-      {neofetchFields.map((field) => (
-        <>
-          <dt>{strings.about.fields[field]}</dt>
-          <dd>{strings.about.values[field]}</dd>
-        </>
-      ))}
-    </dl>
+    <div class="fetch">
+      <PixelIcon name="crow" size={7} />
+      <dl class="table">
+        <dt>{strings.about.fields.engineer}</dt>
+        <dd>{profile.name}</dd>
+        {neofetchFields.map((field) => (
+          <>
+            <dt>{strings.about.fields[field]}</dt>
+            <dd>{strings.about.values[field]}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
   </template>
 
   <template data-terminal-output="contact">
@@ -239,8 +276,8 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
         <>
           <dt>{link.name}</dt>
           <dd>
-            <a href={link.href} target="_blank" rel="noopener">
-              {link.href}
+            <a href={fillTemplate(link.href, { language })} target="_blank" rel="noopener">
+              {fillTemplate(link.href, { language })}
             </a>
           </dd>
         </>
@@ -263,6 +300,7 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
 
 <script>
   import { navigate } from 'astro:transitions/client'
+  import { playSnake } from '@/device/snake'
 
   const bindTerminal = (): void => {
     const root = document.querySelector<HTMLElement>('[data-terminal-root]')
@@ -322,21 +360,46 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
       log.append(fragment)
     }
 
+    const appAliases: Readonly<Record<string, string>> = { lab: 'homelab' }
+
     const openApp = (name: string | undefined): void => {
       if (!name) {
         print('open-usage')
         return
       }
 
-      const app = root.querySelector<HTMLElement>(`[data-terminal-app="${CSS.escape(name)}"]`)
+      const cleaned = name.replace(/\/+$/, '')
+      const target = appAliases[cleaned] ?? cleaned
+      const app = target
+        ? root.querySelector<HTMLElement>(`[data-terminal-app="${CSS.escape(target)}"]`)
+        : null
 
       if (!app?.dataset.href) {
         print('open-missing', name)
         return
       }
 
-      print('opening', app.dataset.label ?? name)
+      print('opening', app.dataset.label ?? target)
       void navigate(app.dataset.href)
+    }
+
+    /* Finishes the word being typed, when only one command or page starts like it. */
+    const complete = (): void => {
+      const words = input.value.split(' ')
+      const typed = words.at(-1) ?? ''
+      const names =
+        words.length > 1
+          ? [...root.querySelectorAll<HTMLElement>('[data-terminal-app]')].map(
+              ({ dataset }) => dataset.terminalApp ?? '',
+            )
+          : [...root.querySelectorAll<HTMLElement>('[data-command]')].map(
+              ({ dataset }) => dataset.command ?? '',
+            )
+      const matches = names.filter((name) => name.startsWith(typed))
+
+      if (matches.length === 1) {
+        input.value = [...words.slice(0, -1), matches[0]].join(' ')
+      }
     }
 
     const printDate = (): void => {
@@ -349,6 +412,22 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
       print('text', formatted)
     }
 
+    const startSnake = (): void => {
+      print('snake')
+      const canvas = [...log.querySelectorAll('canvas')].at(-1)
+
+      if (canvas) {
+        input.blur()
+        form.hidden = true
+        canvas.scrollIntoView({ block: 'nearest' })
+        void playSnake(canvas).then((score) => {
+          print('score', `${score}`)
+          form.hidden = false
+          input.focus()
+        })
+      }
+    }
+
     const run = (line: string): void => {
       const [command = '', ...args] = line.split(/\s+/)
 
@@ -358,6 +437,16 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
         void navigate(root.dataset.exitHref)
       } else if (command === 'open') {
         openApp(args[0])
+      } else if (command === 'cd') {
+        const target = args[0]?.replace(/\/+$/, '')
+
+        if (!args[0] || target === '..' || target === '~') {
+          if (root.dataset.exitHref) {
+            void navigate(root.dataset.exitHref)
+          }
+        } else {
+          openApp(args[0])
+        }
       } else if (command === 'cat') {
         const file = args[0]
 
@@ -373,12 +462,28 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
       } else if (command === 'hire' && root.dataset.contactHref) {
         print('hire')
         void navigate(root.dataset.contactHref)
+      } else if (command === 'snake') {
+        startSnake()
+      } else if (command === 'crow') {
+        print('crow')
+        document.dispatchEvent(new Event('petri:crow'))
+      } else if (command === 'theme') {
+        document.querySelector<HTMLElement>('.theme-btn')?.click()
+        const mode = document.documentElement.dataset.theme
+        const message = mode === 'dark' ? root.dataset.themeNight : root.dataset.themeDay
+
+        if (message) {
+          print('text', message)
+        }
       } else if (findTemplate(command) && !command.startsWith('file-')) {
         print(command)
       } else {
         print('not-found', command)
       }
     }
+
+    echo('neofetch')
+    print('neofetch')
 
     form.addEventListener('submit', (event) => {
       event.preventDefault()
@@ -399,6 +504,12 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
     })
 
     input.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab' && input.value.trim() !== '') {
+        event.preventDefault()
+        complete()
+        return
+      }
+
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
         return
       }
@@ -430,10 +541,10 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
     display: flex;
     flex-direction: column;
     min-height: 100%;
-    padding: 1rem 1.125rem;
-    background: var(--color-shell);
-    color: var(--color-shell-text);
-    font-family: var(--font-mono);
+    padding: 1.5rem 1.75rem;
+    background: var(--docs-glass);
+    color: var(--docs-glass-ink);
+    font-family: var(--docs-font-mono);
     font-size: 0.8125rem;
     line-height: 1.6;
   }
@@ -462,12 +573,12 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   }
 
   .muted {
-    color: var(--color-shell-muted);
+    color: var(--docs-glass-dim);
   }
 
   .accent,
   .prompt {
-    color: var(--color-accent);
+    color: var(--docs-glass-lamp);
   }
 
   .table {
@@ -478,7 +589,7 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
   }
 
   .table dt {
-    color: var(--color-accent);
+    color: var(--docs-glass-lamp);
   }
 
   .table dd {
@@ -510,12 +621,35 @@ const neofetchFields = ['role', 'location', 'languages', 'shell', 'wallpaper'] a
     background: transparent;
     font: inherit;
     color: inherit;
-    caret-color: var(--color-accent);
+    caret-color: var(--docs-glass-lamp);
   }
 
   .input:focus,
   .input:focus-visible {
     outline: none;
+  }
+
+  .fetch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin: 0.75rem 0;
+    color: var(--docs-glass-lamp);
+  }
+
+  .fetch dd {
+    color: var(--docs-glass-ink);
+  }
+
+  /* The outline color is what the snake eats. */
+  .snake {
+    width: min(100%, 26.25rem);
+    margin: 0.5rem 0;
+    border: 1px solid var(--docs-glass-dim);
+    color: var(--docs-glass-lamp);
+    outline-color: var(--docs-signal);
+    touch-action: none;
   }
 
   @media (width <= 47.5rem) {

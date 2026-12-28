@@ -1,0 +1,67 @@
+---
+import { pixelIcons } from '@/data/pixel.data'
+import type { PixelIconId } from '@/types/pixel.types'
+
+type Props = {
+  name: PixelIconId
+  /** The width in rem. */
+  size?: number
+}
+
+const { name, size = 0.9375 } = Astro.props
+const pixelsPerRem = 16
+
+/* The squares go in a few diagonal bands, which is light to load and enough for the ripple. */
+const bandCount = 6
+
+const toDrawing = (rows: readonly string[]) => {
+  const side = rows.length
+  const bands = Array.from({ length: bandCount }, () => '')
+
+  rows.forEach((row, y) =>
+    [...row].forEach((mark, x) => {
+      if (mark === '#') {
+        bands[Math.floor(((x + y) / (side * 2 - 1)) * bandCount)] += `M${x} ${y}h1.02v1.02h-1.02z`
+      }
+    }),
+  )
+
+  return { side, bands }
+}
+
+const { side, bands } = toDrawing(pixelIcons[name])
+/* A whole number of pixels for each square, and at least two, or the squares blur. */
+const step = Math.max(2, Math.round((size * pixelsPerRem) / side))
+const width = (step * side) / pixelsPerRem
+---
+
+<svg
+  class="pixels"
+  viewBox={`0 0 ${side} ${side}`}
+  style={`--size: ${width}rem`}
+  aria-hidden="true"
+>
+  {bands.map((band, index) => band && <path d={band} style={`--turn: ${index}`} />)}
+</svg>
+
+<style>
+  .pixels {
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    overflow: visible;
+    fill: currentColor;
+    shape-rendering: crispEdges;
+  }
+
+  /* The squares ripple from one corner to the other while its link or key is pointed at. */
+  :is(a, button, summary):is(:hover, :focus-visible) path {
+    animation: ripple 0.42s calc(var(--turn) * 55ms) ease-out both;
+  }
+
+  @keyframes ripple {
+    40% {
+      opacity: 0.12;
+    }
+  }
+</style>

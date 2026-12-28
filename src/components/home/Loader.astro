@@ -1,0 +1,345 @@
+---
+import { dotGlyphs } from '@/data/pixel.data'
+import { toDots } from '@/utils/dots.utils'
+
+type Props = {
+  /** What the crow says once it lands. */
+  message: string
+}
+
+const { message } = Astro.props
+/* One list of dots for each letter, so the script can type them. */
+const letters = [...message].map((letter) => {
+  const { columns, dots } = toDots(letter, dotGlyphs)
+
+  return { columns, dots: dots.flatMap(({ x, y, isOn }) => (isOn ? [[x, y]] : [])) }
+})
+---
+
+<div class="loader" data-loader data-letters={JSON.stringify(letters)} aria-hidden="true">
+  <canvas data-loader-dots></canvas>
+</div>
+
+<script>
+  import { createCrow } from '@/device/crow'
+  import { cutHoles, holesMs } from '@/device/turn'
+  import {
+    getGroundDistance,
+    getLandingDebris,
+    getLandingGround,
+    getLandingPose,
+    getShake,
+    landingTimes,
+  } from '@/device/landing'
+
+  type Letter = { columns: number; dots: [number, number][] }
+
+  /** The size of a dot in the units of the drawing. */
+  const dot = 2.7
+  /** The scene moves in steps, like an old game, while each dot fades on its own. */
+  const stepMs = 62
+  const letterMs = 95
+  const restMs = 600
+  const crowUnits = 70
+  const largestCrow = 380
+  const textRows = 7
+  const textPadding = 4
+
+  let stop: (() => void) | undefined
+
+  const play = (): void => {
+    stop?.()
+    const page = document.documentElement
+    page.setAttribute('data-starting', '')
+
+    const loader = document.querySelector<HTMLElement>('[data-loader]')
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-loader-dots]')
+    const context = canvas?.getContext('2d')
+    const crow = createCrow(dot)
+
+    if (!loader || !canvas || !context || !crow) {
+      page.removeAttribute('data-starting')
+
+      return
+    }
+
+    const letters: Letter[] = JSON.parse(loader.dataset.letters ?? '[]')
+    const { clientWidth: width, clientHeight: height } = loader
+    const pitch = Math.max(
+      3,
+      Math.floor((Math.min(largestCrow, width * 0.74, height * 0.6) * dot) / crowUnits),
+    )
+    const columns = Math.ceil(width / pitch)
+    const rows = Math.ceil(height / pitch)
+    const left = Math.round((columns - crow.columns) / 2)
+    const top = Math.round((rows - crow.rows) / 2)
+    const groundRow = Math.round(84 / dot)
+    const ground = groundRow * dot
+    const levels = new Float32Array(columns * rows)
+    const targets = new Float32Array(columns * rows)
+    const endsAt = landingTimes.speak + letters.length * letterMs + restMs
+    const ratio = window.devicePixelRatio
+    const controller = new AbortController()
+    const start = performance.now()
+    let last = start
+    let step = -1
+    let frame = 0
+
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+    context.scale(ratio, ratio)
+    const ink = getComputedStyle(canvas).color
+    const cover = getComputedStyle(loader).backgroundColor
+    let leftAt: number | undefined
+    context.fillStyle = ink
+
+    const finish = (): void => {
+      cancelAnimationFrame(frame)
+      controller.abort()
+      stop = undefined
+      page.removeAttribute('data-starting')
+      delete loader.dataset.leaving
+    }
+
+    /* The page appears through the same holes as when it changes. */
+    const leave = (): void => {
+      /* Without motion there is no animation to wait for. */
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish()
+
+        return
+      }
+
+      if (loader.dataset.leaving === undefined) {
+        loader.dataset.leaving = ''
+      }
+    }
+
+    const light = (column: number, row: number, size: number): void => {
+      if (column >= 0 && column < columns && row >= 0 && row < rows) {
+        const index = row * columns + column
+        targets[index] = Math.max(targets[index] ?? 0, size)
+      }
+    }
+
+    const setScene = (time: number): void => {
+      targets.fill(0)
+      const typed = (time - landingTimes.speak) / letterMs
+      const isSpeaking = typed > 0 && typed < letters.length
+      const pose = getLandingPose(time, ground)
+      const dots = crow.read({ ...pose, isBeakOpen: isSpeaking && Math.floor(typed) % 2 === 0 })
+      const line = top + groundRow + getShake(time)
+
+      dots.forEach((size, index) => {
+        if (size > 0 && index < groundRow * crow.columns) {
+          light(
+            left + (index % crow.columns),
+            top + getShake(time) + Math.floor(index / crow.columns),
+            size,
+          )
+        }
+      })
+
+      const away = getGroundDistance(time)
+
+      if (away < 1) {
+        const groundAt = line + Math.round((away * 26) / dot)
+        const heightLeft = Math.min(1, Math.max(0, (ground - 19 - pose.y) / 18))
+
+        for (let column = 0; column < columns; column += 1) {
+          const { size, lift } = getLandingGround(time, (column - left) * dot, heightLeft)
+          light(column, groundAt - lift, size * (1 - away))
+        }
+
+        getLandingDebris(time).forEach(({ x, y, size }) => {
+          light(left + Math.floor(x / dot), groundAt - 1 - Math.round(y / dot), size * (1 - away))
+        })
+      }
+    }
+
+    /* The dots of a frame are filled at once, since one by one they are slow on a phone. */
+    const drawDot = (x: number, y: number, radius: number): void => {
+      context.moveTo(x + radius, y)
+      context.arc(x, y, radius, 0, Math.PI * 2)
+    }
+
+    /* What it says goes in a box over its head, typed one letter at a time. */
+    const lettersWidth = letters.reduce((total, letter) => total + letter.columns + 1, 5)
+    /* An odd number, so it opens evenly from the middle. */
+    const boxColumns = (lettersWidth + textPadding * 2) | 1
+    const boxRows = textRows + textPadding * 2
+    const small = Math.min(7, Math.floor((width * 0.9) / boxColumns))
+    const boxLeft = Math.round((width - boxColumns * small) / 2)
+    const headTop = (top + (ground - 41) / dot) * pitch
+    const boxTop = Math.max(small, Math.round(headTop - (boxRows + 5) * small))
+
+    const drawSpeech = (time: number): void => {
+      const since = time - landingTimes.speak + 160
+
+      if (since < 0) {
+        return
+      }
+
+      const drawSmall = (x: number, y: number): void =>
+        drawDot(boxLeft + (x + 0.5) * small, boxTop + (y + 0.5) * small, small * 0.43)
+      const opened = Math.min(1, since / 130)
+      const half = Math.round(((boxColumns - 1) / 2) * opened)
+      const middle = Math.floor((boxColumns - 1) / 2)
+
+      for (let x = middle - half; x <= middle + half; x += 1) {
+        const isTail = x > middle + 3 && x < middle + 7
+        drawSmall(x, 0)
+
+        if (!isTail) {
+          drawSmall(x, boxRows - 1)
+        }
+      }
+
+      for (let y = 1; y < boxRows - 1; y += 1) {
+        drawSmall(middle - half, y)
+        drawSmall(middle + half, y)
+      }
+
+      if (opened < 1) {
+        return
+      }
+
+      /* The point of the box, towards the beak. */
+      ;[0, 1, 2].forEach((down) => {
+        drawSmall(middle + 3 + down * 0.5 + 0.5, boxRows - 1 + down)
+        drawSmall(middle + 7 - down * 0.5 - 0.5, boxRows - 1 + down)
+      })
+      drawSmall(middle + 5, boxRows + 2)
+
+      const typed = Math.floor((time - landingTimes.speak) / letterMs)
+      let x = textPadding
+
+      letters.slice(0, Math.max(0, typed)).forEach((letter) => {
+        letter.dots.forEach(([column, row]) => drawSmall(x + column, textPadding + row))
+        x += letter.columns + 1
+      })
+
+      if (typed < letters.length || Math.floor(time / 260) % 2 === 0) {
+        for (let row = 0; row < textRows; row += 1) {
+          ;[0, 1, 2].forEach((column) => drawSmall(x + column, textPadding + row))
+        }
+      }
+    }
+
+    const draw = (now: number): void => {
+      const time = now - start
+      const at = Math.floor(time / stepMs)
+      const ease = 1 - Math.exp(-(now - last) / 24)
+      last = now
+
+      if (at !== step) {
+        step = at
+        setScene(at * stepMs)
+      }
+
+      context.clearRect(0, 0, width, height)
+      context.beginPath()
+      levels.forEach((level, index) => {
+        const next = level + ((targets[index] ?? 0) - level) * ease
+        levels[index] = next
+
+        if (next > 0.05) {
+          const [x, y] = [index % columns, Math.floor(index / columns)]
+          drawDot((x + 0.5) * pitch, (y + 0.5) * pitch, pitch * 0.42 * next)
+        }
+      })
+      drawSpeech(time)
+      context.fill()
+
+      if (time > endsAt) {
+        leave()
+      }
+
+      if (loader.dataset.leaving !== undefined) {
+        leftAt ??= now
+        const progress = (now - leftAt) / holesMs
+
+        if (progress >= 1) {
+          finish()
+
+          return
+        }
+
+        /* The cover moves to the canvas, where the holes can be cut. */
+        context.globalCompositeOperation = 'destination-over'
+        context.fillStyle = cover
+        context.fillRect(0, 0, width, height)
+        context.globalCompositeOperation = 'source-over'
+        context.fillStyle = ink
+        cutHoles(context, width, height, progress)
+      }
+
+      if (!controller.signal.aborted) {
+        frame = requestAnimationFrame(draw)
+      }
+    }
+
+    const { signal } = controller
+    loader.addEventListener('pointerdown', leave, { signal })
+    loader.addEventListener('wheel', leave, { signal, passive: true })
+    document.addEventListener('keydown', leave, { signal })
+    document.addEventListener('astro:before-swap', finish, { signal })
+    stop = finish
+    frame = requestAnimationFrame(draw)
+  }
+
+  if (document.documentElement.dataset.starting !== undefined) {
+    play()
+  }
+
+  document.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && target.closest('[data-loader-play]')) {
+      play()
+    }
+  })
+  document.addEventListener('petri:crow', play)
+</script>
+
+<style>
+  .loader {
+    position: fixed;
+    z-index: 70;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--docs-bg);
+    color: var(--docs-ink);
+    cursor: pointer;
+  }
+
+  :global([data-starting]) .loader {
+    display: block;
+
+    /* If the script never comes, the page shows anyway. */
+    animation: give-up 0s 9s forwards;
+  }
+
+  .loader[data-leaving] {
+    background: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (width >= 60rem) {
+    .loader {
+      position: absolute;
+      box-shadow: inset 0 0 0 1px var(--docs-rim);
+    }
+  }
+
+  @keyframes give-up {
+    to {
+      visibility: hidden;
+    }
+  }
+</style>

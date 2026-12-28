@@ -1,0 +1,156 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import DocsLayout from './DocsLayout.astro'
+import AgentCard from '@/components/home/AgentCard.astro'
+import PixelIcon from '@/components/home/PixelIcon.astro'
+import RepositoryCard from '@/components/home/RepositoryCard.astro'
+import { agents } from '@/data/agent.data'
+import { agentTools } from '@/data/home.data'
+import { getStrings } from '@/i18n/strings'
+import { getAgentCommits, getAgentPullRequests, getGithubProjects } from '@/services/github.service'
+import { getAgentCoding } from '@/services/wakapi.service'
+import { toWeeks } from '@/utils/chart.utils'
+import { getLanguageDetails, toLanguage } from '@/utils/locale.utils'
+import { getProjectPath } from '@/utils/project.utils'
+
+const language = toLanguage(Astro.currentLocale)
+const strings = getStrings(language)
+const { tag } = getLanguageDetails(language)
+const text = strings.pages.agents
+
+const [projects, work] = await Promise.all([
+  getGithubProjects().catch(() => []),
+  Promise.all(
+    agents.map(async (agent) => {
+      const [coding, pullRequests, commits] = await Promise.all([
+        getAgentCoding(agent.id).catch(() => undefined),
+        getAgentPullRequests(agent.botLogin).catch(() => undefined),
+        getAgentCommits(agent.botLogin).catch(() => []),
+      ])
+
+      return { agent, coding, pullRequests, commits }
+    }),
+  ),
+])
+/* The same scale for both, so five hours never look like twenty-five. */
+const mostWeekSeconds = Math.max(
+  1,
+  ...work.flatMap(({ coding }) =>
+    toWeeks((coding?.days ?? []).map(({ date, seconds }) => ({ date, value: seconds }))).map(
+      ({ value }) => value,
+    ),
+  ),
+)
+const tools = agentTools.flatMap((id) => projects.filter(({ name }) => name === id))
+---
+
+<DocsLayout section="agents" description={text.description}>
+  <div class="docs-page">
+    <div class="section-head">
+      <div class="title-row">
+        <PixelIcon name="agents" size={1.4375} />
+        <h1>{text.title}</h1>
+      </div>
+    </div>
+    <p class="page-lead">{text.lead}</p>
+
+    <div class="agents">
+      {work.map((entry) => (
+        <AgentCard
+          {...entry}
+          strings={text}
+          now={strings.home.docs.now}
+          tag={tag}
+          scale={mostWeekSeconds}
+          peakText={strings.pages.activity.most}
+        />
+      ))}
+    </div>
+
+    <h2 class="part-title">{text.workHeading}</h2>
+    <p class="page-lead">
+      {text.workText}{' '}
+      <a href={`${getRelativeLocaleUrl(language, 'experience')}#job-globals`}>{text.workLink} →</a>
+    </p>
+    <ol class="steps">
+      {text.workSteps.map((step) => (
+        <li>
+          <strong>{step}</strong>
+          <span>{text.workReview}</span>
+        </li>
+      ))}
+    </ol>
+
+    {tools.length > 0 && (
+      <>
+        <h2 class="part-title">{text.toolsHeading}</h2>
+        <p class="page-lead">{text.toolsText}</p>
+        <ul class="card-grid">
+          {tools.map((project) => (
+            <RepositoryCard
+              project={project}
+              href={getRelativeLocaleUrl(language, getProjectPath(project.name))}
+            />
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</DocsLayout>
+
+<style>
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .page-lead a {
+    color: var(--docs-accent);
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
+  /* One step after the other, each with the check that follows it. */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    row-gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 0.75rem/1.4 var(--docs-font-mono);
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    gap: 1.125rem;
+    padding: 0.75rem 0.5rem 0 0;
+    border-top: 1.5px solid var(--docs-ink);
+  }
+
+  .steps li::before {
+    content: '';
+    position: absolute;
+    top: -0.3125rem;
+    left: 0;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    background: var(--docs-ink);
+  }
+
+  .steps span {
+    position: relative;
+    color: var(--docs-muted);
+  }
+
+  .steps span::before {
+    content: '';
+    position: absolute;
+    top: -1rem;
+    left: 0.21875rem;
+    height: 0.875rem;
+    border-left: 1px dashed var(--docs-rule-strong);
+  }
+</style>

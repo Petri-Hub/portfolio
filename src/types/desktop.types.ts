@@ -13,8 +13,6 @@ export type AppId =
   | 'trash'
   | 'about'
 
-export type ActivityTabId = 'lab' | 'coding' | 'commits' | 'agents'
-
 export type ActivityRangeId = 'week' | 'month' | 'all'
 
 export type IconId =
@@ -49,10 +47,5 @@ export type DesktopApp = {
   id: AppId
   slug: string
   icon: IconId
-  size: readonly [number, number]
-  aliasOf?: {
-    app: 'activity'
-    tab: ActivityTabId
-  }
   searchKeywords?: readonly string[]
 }

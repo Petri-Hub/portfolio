@@ -1,23 +1,11 @@
 :root {
   color-scheme: light dark;
 
+  --font-display: var(--font-mono);
+
   --color-background: light-dark(#ebe8e1, #0b0c0f);
-  --color-glass-base: light-dark(#f9f9f6, #0c0c0d);
   --color-plate-base: light-dark(#fafaf7, #0a0a0b);
-
-  --glass-alpha: 86%;
-  --plate-alpha: 90%;
-
-  --color-glass: color-mix(in srgb, var(--color-glass-base) var(--glass-alpha), transparent);
-  --color-plate: color-mix(in srgb, var(--color-plate-base) var(--plate-alpha), transparent);
   --color-glass-raised: light-dark(rgba(252, 252, 250, 0.94), rgba(17, 17, 18, 0.94));
-  --color-glass-subtle: light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.035));
-
-  --color-tile: light-dark(rgba(255, 255, 255, 0.86), rgba(18, 18, 19, 0.88));
-  --color-tile-hover: light-dark(#ffffff, rgba(30, 30, 32, 0.95));
-  --color-icon-label-bg: light-dark(rgba(15, 17, 21, 0.72), rgba(0, 0, 0, 0.68));
-  --color-icon-label-active-bg: light-dark(rgba(15, 17, 21, 0.9), rgba(0, 0, 0, 0.88));
-  --color-icon-label-text: #ffffff;
 
   --color-text: light-dark(#15171b, #ededed);
   --color-muted: light-dark(#4c525c, #a3a3a3);
@@ -28,67 +16,138 @@
   --color-hair-strong: light-dark(rgba(20, 22, 27, 0.2), rgba(255, 255, 255, 0.16));
   --color-well: light-dark(rgba(20, 22, 27, 0.05), rgba(255, 255, 255, 0.055));
   --color-selection: light-dark(rgba(20, 22, 27, 0.085), rgba(255, 255, 255, 0.09));
-  --color-heat-empty: light-dark(rgba(20, 22, 27, 0.07), rgba(255, 255, 255, 0.06));
 
   --color-accent: #f2b705;
-  --color-on-accent: #141414;
   --color-accent-ink: light-dark(
     color-mix(in srgb, var(--color-accent) 42%, #15171b),
     color-mix(in srgb, var(--color-accent) 82%, #ededed)
   );
-  --color-accent-ring: color-mix(in srgb, var(--color-accent) 55%, transparent);
   --color-focus: light-dark(
     color-mix(in srgb, var(--color-accent) 60%, #15171b),
     var(--color-accent)
   );
 
-  --color-shell: #0e0f12;
-  --color-shell-text: #e8e8e6;
-  --color-shell-muted: #a0a4ab;
-
   --color-ok: light-dark(#1f7a44, #4cc47e);
   --color-warn: light-dark(#8f4c09, #e59946);
-  --color-danger: #c4272d;
   --color-danger-ink: light-dark(#c4272d, #f26b70);
-  --color-on-danger: #ffffff;
   --color-terra: light-dark(#a83f24, #ec7a5a);
 
   --color-plog-blue: light-dark(#24539e, #8fa5be);
-  --color-plog-crimson: light-dark(#a3172f, #c98272);
 
   --color-paper: #ffffff;
-  --color-paper-ink: #16181c;
-
-  --shadow-bar: light-dark(
-    0 10px 30px -14px rgba(10, 16, 24, 0.28),
-    0 10px 30px -14px rgba(0, 0, 0, 0.65)
-  );
-  --shadow-window: light-dark(
-    0 28px 64px -20px rgba(18, 24, 33, 0.35),
-    0 28px 70px -20px rgba(0, 0, 0, 0.85)
-  );
   --shadow-popover: light-dark(
     0 20px 48px -16px rgba(18, 24, 33, 0.32),
     0 24px 60px -16px rgba(0, 0, 0, 0.82)
   );
 
   --radius-scale: 0;
-  --radius-window: calc(1.25rem * var(--radius-scale));
   --radius-chrome: calc(0.875rem * var(--radius-scale));
   --radius-control: calc(0.625rem * var(--radius-scale));
   --radius-chip: calc(0.375rem * var(--radius-scale));
   --radius-pill: calc(999px * var(--radius-scale));
 
   --icon-stroke: 1;
+}
 
-  --bar-height: 2.75rem;
-  --bar-gap: 0.625rem;
-  --rail-width: 6.5rem;
-  --space-pad-x: 1.5rem;
-  --space-pad-y: 1.125rem;
-  --space-cell-x: 1.125rem;
-  --space-cell-y: 1.125rem;
-  --width-column: 40rem;
+/* Docs home theme (Field Manual). */
+:root {
+  --docs-bg: light-dark(#f3f0e8, #141311);
+  --docs-paper: light-dark(#fbf9f4, #1b1916);
+  --docs-sunken: light-dark(#ebe6da, #23201c);
+  --docs-ink: light-dark(#1a1815, #ede8df);
+  --docs-muted: light-dark(#4f4a41, #b3ab9e);
+  --docs-faint: light-dark(#5f594f, #9c9487);
+  --docs-rule: light-dark(#d5cec0, #322e28);
+  --docs-rule-strong: light-dark(#9e9583, #4a443b);
+  --docs-accent: light-dark(#b03d0a, #e87a42);
+  --docs-accent-soft: light-dark(#f8eae2, #2f2018);
+  --docs-on-accent: light-dark(#fbf9f4, #141311);
+  --docs-ok-bar: light-dark(#247c4b, #4db072);
+  --docs-heat-0: light-dark(#e3ddd0, #28241f);
+  --docs-heat-1: light-dark(#e7c2ab, #4e2b1d);
+  --docs-heat-2: light-dark(#d88f68, #7d4026);
+  --docs-heat-4: light-dark(#873009, #e57a44);
+  --docs-shadow: light-dark(
+    0 14px 36px -18px rgba(26, 24, 21, 0.24),
+    0 16px 40px -18px rgba(0, 0, 0, 0.72)
+  );
+}
+
+/* The body of the device, its keys and its glass. */
+:root {
+  --docs-body: light-dark(var(--docs-paper), var(--docs-sunken));
+  --docs-glow: light-dark(
+    color-mix(in oklab, var(--docs-paper) 16%, transparent),
+    color-mix(in oklab, var(--docs-accent) 7%, transparent)
+  );
+  --docs-edge: light-dark(
+    color-mix(in oklab, var(--docs-ink) 88%, var(--docs-paper)),
+    color-mix(in oklab, var(--docs-ink) 26%, var(--docs-bg))
+  );
+  --docs-line: var(--docs-rule);
+  --docs-key-top: light-dark(
+    var(--docs-paper),
+    color-mix(in oklab, var(--docs-sunken), var(--docs-ink) 5%)
+  );
+  --docs-key-bottom: light-dark(
+    color-mix(in oklab, var(--docs-paper) 70%, var(--docs-sunken)),
+    var(--docs-sunken)
+  );
+  --docs-body-low: light-dark(
+    color-mix(in oklab, var(--docs-paper) 65%, var(--docs-sunken)),
+    color-mix(in oklab, var(--docs-sunken) 80%, #000000)
+  );
+  --docs-lip: light-dark(
+    color-mix(in oklab, var(--docs-sunken) 60%, #8b8c89),
+    color-mix(in oklab, var(--docs-sunken) 45%, #000000)
+  );
+  --docs-front: light-dark(
+    color-mix(in oklab, var(--docs-sunken) 82%, #8b8c89),
+    color-mix(in oklab, var(--docs-sunken) 82%, #000000)
+  );
+  --docs-hole: light-dark(color-mix(in oklab, var(--docs-ink) 82%, var(--docs-sunken)), #000000);
+  --docs-port: light-dark(var(--docs-faint), var(--docs-rule-strong));
+  --docs-corner: light-dark(
+    color-mix(in oklab, var(--docs-body) 45%, var(--docs-sunken)),
+    color-mix(in oklab, var(--docs-body) 86%, var(--docs-ink))
+  );
+  --docs-corner-line: light-dark(rgb(20 32 31 / 0.6), rgb(0 0 0 / 0.7));
+  --docs-plug: light-dark(#26302f, #46524f);
+  --docs-rim: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+  --docs-desk-near: light-dark(
+    color-mix(in oklab, var(--docs-sunken) 18%, #e9e9e7),
+    color-mix(in oklab, var(--docs-sunken) 40%, #474a48)
+  );
+  --docs-desk-far: light-dark(
+    color-mix(in oklab, var(--docs-sunken) 22%, #bfc0bd),
+    color-mix(in oklab, var(--docs-bg) 45%, #1d1f1e)
+  );
+  --docs-shine: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.07));
+  --docs-shade: light-dark(
+    color-mix(in oklab, var(--docs-ink) 18%, transparent),
+    rgb(0 0 0 / 0.45)
+  );
+  --docs-glass: light-dark(
+    color-mix(in oklab, var(--docs-ink) 45%, #000000),
+    color-mix(in oklab, var(--docs-bg) 60%, #000000)
+  );
+  --docs-glass-ink: light-dark(var(--docs-paper), var(--docs-ink));
+  --docs-glass-dim: light-dark(
+    color-mix(in oklab, var(--docs-paper) 62%, var(--docs-ink)),
+    var(--docs-faint)
+  );
+  --docs-glass-lamp: #4be37a;
+  --docs-glass-coding: #ff8a5c;
+  --docs-glass-github: #7fb0ff;
+  --docs-glass-hot: #a3a08c;
+  --docs-signal: #ff5a1f;
+  --docs-signal-deep: #c93c0a;
+  --docs-radius-large: 0;
+  --docs-radius: 0;
+  --docs-radius-small: 0;
+  --docs-radius-glass: 0;
+  --docs-radius-device: 0;
+  --docs-radius-lamp: 0;
 }
 
 :root[data-theme='light'] {

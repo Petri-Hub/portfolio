@@ -1,0 +1,135 @@
+---
+import PixelIcon from './PixelIcon.astro'
+import type { PixelIconId } from '@/types/pixel.types'
+
+type Props = {
+  href: string
+  icon: PixelIconId
+  title: string
+  text: string
+  isWide?: boolean
+}
+
+const { href, icon, title, text, isWide = false } = Astro.props
+---
+
+<li class="tile" data-tile data-wide={isWide ? '' : undefined}>
+  <a class="link" href={href}>
+    <span class="title">{title}</span>
+    <span class="icon">
+      <PixelIcon name={icon} size={0.9375} />
+    </span>
+  </a>
+  <p class="text">{text}</p>
+  <div class="face">
+    <slot />
+  </div>
+</li>
+
+<script>
+  document.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && target.closest('[data-wave]')) {
+      target.closest('[data-tile]')?.querySelector('a')?.click()
+    }
+  })
+</script>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.9375rem 1.0625rem 1rem;
+    border: 1.5px solid var(--docs-line);
+    border-radius: var(--docs-radius-large);
+    background: var(--docs-paper);
+    transition:
+      translate 0.16s,
+      box-shadow 0.16s;
+    box-shadow: 0 3px 0 var(--docs-line);
+  }
+
+  .tile[data-wide] {
+    grid-column: 1 / -1;
+  }
+
+  /* It goes down like a key. */
+  .tile:has(.link:hover) {
+    translate: 0 1.5px;
+    box-shadow: 0 1.5px 0 var(--docs-line);
+  }
+
+  .tile:has(.link:active) {
+    translate: 0 3px;
+    box-shadow: 0 0 0 var(--docs-line);
+  }
+
+  .link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    color: var(--docs-ink);
+    text-decoration: none;
+  }
+
+  /* The whole tile leads to the page, apart from what works on its own. */
+  .link::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .link:focus-visible {
+    outline: none;
+  }
+
+  .link:focus-visible::after {
+    outline: 2px solid var(--docs-accent);
+    outline-offset: 3px;
+  }
+
+  .title {
+    font: 700 1.125rem/1.25 var(--docs-font-display);
+    letter-spacing: var(--docs-heading-tracking);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    background: var(--docs-sunken);
+    transition:
+      background 0.16s,
+      color 0.16s;
+  }
+
+  .link:hover .icon {
+    background: var(--docs-ink);
+    color: var(--docs-paper);
+  }
+
+  .text {
+    margin: 0.125rem 0 1rem;
+    color: var(--docs-muted);
+    font-size: 0.84375rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .face {
+    display: grid;
+    gap: 0.8125rem;
+    margin-top: auto;
+  }
+
+  /* It answers to the pointer, so it stays over the link, and passes the click on to it. */
+  .face :global([data-wave]) {
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+  }
+</style>
