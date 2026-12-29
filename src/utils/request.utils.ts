@@ -21,7 +21,11 @@ export const createCachedRequest = <Args extends readonly string[], Value>(
     const value = request(...args)
 
     entries.set(key, { value, expiresAt: Date.now() + cacheDurationMs })
-    value.catch(() => entries.delete(key))
+    value.catch((error: unknown) => {
+      entries.delete(key)
+      /* A page without this data still builds, so the log is the only place that says why. */
+      process.emitWarning(error instanceof Error ? error : String(error))
+    })
 
     return value
   }
