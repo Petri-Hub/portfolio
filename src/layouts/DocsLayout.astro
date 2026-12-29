@@ -665,14 +665,15 @@ const contactKeys = [
       })
     }
 
-    /* The wheel also moves the page while the pointer is on the device, outside the glass. */
+    /* The wheel also moves the page while the pointer is on the device, outside the glass.
+       Dialogs scroll their own content, so the wheel over one leaves the page alone. */
     root.addEventListener(
       'wheel',
       (event) => {
         const scroller = getScroller()
         const isOutside =
           event.target instanceof Element &&
-          !event.target.closest('[data-scroller], [data-docs-sidebar]')
+          !event.target.closest('[data-scroller], [data-docs-sidebar], dialog')
 
         if (isOutside && scroller !== document.documentElement) {
           scroller.scrollBy({ top: event.deltaY })
