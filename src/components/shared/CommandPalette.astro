@@ -284,6 +284,7 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
 
 <script>
   import { navigate } from 'astro:transitions/client'
+  import { isCurrentPageLink } from '@/device/link'
   import { normalizeSearchText } from '@/utils/text.utils'
 
   const isTyping = (target: EventTarget | null): boolean => {
@@ -413,7 +414,9 @@ const getItemAttributes = (item: PaletteItem): Record<string, string | undefined
       if (paletteHref && paletteExternal) {
         window.open(paletteHref, '_blank', 'noopener,noreferrer')
       } else if (paletteHref) {
-        void navigate(paletteHref)
+        if (!isCurrentPageLink(paletteHref)) {
+          void navigate(paletteHref)
+        }
       } else if (paletteAction === 'copy-email') {
         void copyEmail()
       } else if (paletteAction === 'theme') {

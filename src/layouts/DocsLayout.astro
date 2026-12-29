@@ -399,6 +399,7 @@ const contactKeys = [
 
 <script>
   import { navigate } from 'astro:transitions/client'
+  import { isCurrentPageLink } from '@/device/link'
   import {
     countServicesUp,
     labStatusEvent,
@@ -731,6 +732,38 @@ const contactKeys = [
   /* Astro brings back the scroll of the window. This does the same for the glass. */
   const places = new Map<string, number>()
   let returningTo: number | undefined
+
+  /* A link to the page already open has nowhere to go, so the page stays still. */
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return
+      }
+
+      const link =
+        event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+
+      if (
+        !link ||
+        (link.target && link.target !== '_self') ||
+        link.hasAttribute('download') ||
+        !isCurrentPageLink(link.href)
+      ) {
+        return
+      }
+
+      event.preventDefault()
+    },
+    true,
+  )
 
   /* The key answers the press at once, while the page is still on its way. */
   document.addEventListener('astro:before-preparation', ({ to }) => {
