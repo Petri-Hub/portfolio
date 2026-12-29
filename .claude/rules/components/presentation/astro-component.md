@@ -43,7 +43,7 @@ paths:
 | `<style>`           | In the browser, scoped to the component | Its styles (`styling.md`)       |
 | `<script>`          | In the browser, once per page load      | Its behavior                    |
 
-The site uses `<ClientRouter />` with `swapPage` (`src/device/swap.ts`, ADRs 0020 and 0021), so component scripts bind on `astro:page-load`, clean up document-level listeners on `astro:before-swap` and guard persisted elements (`Desk`, `Exterior`) against duplicate initialization. Keep `src/device/` modules gated on `prefers-reduced-motion: reduce` for motion and on first user interaction for audio.
+The site uses `<ClientRouter />` with `swapPage` (`src/device/swap.ts`, ADRs 0020 and 0021), so component scripts bind on `astro:page-load`, clean up document-level listeners on `astro:before-swap` and guard persisted elements (`Desk`, `Exterior`) against duplicate initialization. The language switch is one of these page changes, so a persisted element that holds translated text carries the language in its name, as `ToastRegion` does; otherwise it stays in the old language. Keep `src/device/` modules gated on `prefers-reduced-motion: reduce` for motion and on first user interaction for audio.
 
 ## Patterns
 
