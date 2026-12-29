@@ -120,4 +120,5 @@ Redesign the portfolio from the Bloom desktop shell into a documentation site in
 Planned pull requests:
 
 1. **The device:** the redesigned shell, pages, `src/device/` modules, Field Manual tokens and fonts, and updated project documentation. [#30](https://github.com/Petri-Hub/portfolio/pull/30), merged.
-2. **Page changes in Firefox:** keep the styles in the `<head>`, put the styles of each page inside it, fold READMEs from the start and report the sources that fail during a build. [#31](https://github.com/Petri-Hub/portfolio/pull/31), open.
+2. **Page changes in Firefox:** keep the styles in the `<head>`, put the styles of each page inside it, fold READMEs from the start and report the sources that fail during a build. [#31](https://github.com/Petri-Hub/portfolio/pull/31), merged.
+3. **Language switch:** change language like any other page, so the device around the screen stays in place. [#32](https://github.com/Petri-Hub/portfolio/pull/32), open.

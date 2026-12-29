@@ -24,7 +24,6 @@ const { current, links, label } = Astro.props
         title={name}
         aria-label={name}
         aria-current={language === current ? 'true' : undefined}
-        data-astro-reload
       >
         {language.slice(0, 2)}
       </a>
