@@ -1,11 +1,13 @@
 ---
 import PixelIcon from '@/components/home/PixelIcon.astro'
+import type { Language } from '@/types/language.types'
 
 type Props = {
+  language: Language
   dismissLabel: string
 }
 
-const { dismissLabel } = Astro.props
+const { language, dismissLabel } = Astro.props
 ---
 
 <div
@@ -13,7 +15,7 @@ const { dismissLabel } = Astro.props
   role="status"
   aria-live="polite"
   data-toast-region
-  transition:persist="toast-region"
+  transition:persist={`toast-region-${language}`}
 >
   <template data-toast-template>
     <div class="toast">
