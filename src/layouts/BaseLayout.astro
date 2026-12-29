@@ -118,10 +118,11 @@ const isVercelBuild = process.env.VERCEL === '1'
     <ClientRouter />
     <slot name="head" />
     <PostHog />
-    {isVercelBuild && <SpeedInsights />}
   </head>
   <body>
     <slot />
     <Sounds />
+    {/* It renders a custom tag, and a browser ends the head at the first tag it doesn't expect. */}
+    {isVercelBuild && <SpeedInsights />}
   </body>
 </html>
