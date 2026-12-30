@@ -39,7 +39,7 @@ Some tasks need a rule or doc before any matching file is open. Read these while
 
 ## Development
 
-Copy `.env.example` to `.env` and fill in `GITHUB_TOKEN`, which the pages need to build (ADR 0023). Without the PostHog values, PostHog stays off and its script throws an error in the browser console during development. Without the Wakapi keys, the coding hours stay empty. Then start the dev server in the background, so it doesn't block your session:
+Copy `.env.example` to `.env` and fill in `GITHUB_TOKEN`, which the pages need to build (ADR 0023). Without the PostHog token, PostHog stays off quietly so local runs never send events to production (ADR 0024). Without the Wakapi keys, the coding hours stay empty. Then start the dev server in the background, so it doesn't block your session:
 
 ```sh
 pnpm astro dev --background
